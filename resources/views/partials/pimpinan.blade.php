@@ -12,16 +12,28 @@
         return strtoupper(mb_substr($meaningful[0] ?? 'KB', 0, 2));
     };
 
-    $resolveUnitBadge = static function (string $jabatan): string {
+    $resolveUnitMeta = static function (string $jabatan): array {
         $upper = strtoupper($jabatan);
         if (str_contains($upper, 'MABICAB')) {
-            return 'MABICAB KAB. BOGOR';
+            return [
+                'group' => 'mabicab',
+                'short' => 'Mabicab Kab. Bogor',
+                'full' => 'Majelis Pembimbing Cabang',
+            ];
         }
         if (str_contains($upper, 'LPK')) {
-            return 'LPK KWARCAB BOGOR';
+            return [
+                'group' => 'kwarcab',
+                'short' => 'LPK Kwarcab Bogor',
+                'full' => 'Lembaga Pemeriksa Keuangan',
+            ];
         }
 
-        return 'KWARCAB KAB. BOGOR';
+        return [
+            'group' => 'kwarcab',
+            'short' => 'Kwarcab Kab. Bogor',
+            'full' => 'Kwartir Cabang Kab. Bogor',
+        ];
     };
 
     $resolveLeaderPhoto = static function ($leader): string {
@@ -63,16 +75,50 @@
 
         return asset($fallbackByOrder[(int) ($leader->urutan ?? 1)] ?? 'images/leaders/ka_kwarcab.png');
     };
+
+    $preparedLeaders = $leaders->values()->map(static function ($leader, int $idx) use ($buildInitials, $resolveUnitMeta, $resolveLeaderPhoto): array {
+        $unit = $resolveUnitMeta((string) $leader->jabatan);
+
+        return [
+            'index' => $idx,
+            'id' => $leader->id ?? ($idx + 1),
+            'nama' => (string) $leader->nama,
+            'jabatan' => (string) $leader->jabatan,
+            'tag' => (string) ($leader->tag ?: $leader->jabatan),
+            'periode' => (string) ($leader->periode ?: '2025 - 2030'),
+            'bio' => $leader->bio ? (string) $leader->bio : '',
+            'initials' => $buildInitials((string) $leader->nama),
+            'group' => $unit['group'],
+            'unitLabel' => $unit['short'],
+            'unitFullName' => $unit['full'],
+            'portraitUrl' => $resolveLeaderPhoto($leader),
+        ];
+    })->all();
+
+    $leaderGroups = collect([
+        [
+            'key' => 'mabicab',
+            'title' => 'Majelis Pembimbing Cabang',
+            'subtitle' => 'Unsur pimpinan Pemerintah Kabupaten Bogor selaku pembimbing Gerakan Pramuka',
+            'items' => array_values(array_filter($preparedLeaders, static fn (array $item): bool => $item['group'] === 'mabicab')),
+        ],
+        [
+            'key' => 'kwarcab',
+            'title' => 'Kwartir Cabang & Lembaga Pemeriksa Keuangan',
+            'subtitle' => 'Pimpinan pelaksana organisasi dan pengawasan keuangan Kwartir Cabang',
+            'items' => array_values(array_filter($preparedLeaders, static fn (array $item): bool => $item['group'] !== 'mabicab')),
+        ],
+    ])->filter(static fn (array $group): bool => count($group['items']) > 0)->values()->all();
 @endphp
 
-<!-- ================= 2. PIMPINAN GERAKAN PRAMUKA SECTION (HUMAN STUDIO PORTRAITS + 3D PARALLAX) ================= -->
-<section id="pimpinan" class="py-20 lg:py-28 bg-canvas border-b border-scout-200/80">
+<!-- ================= 2. PIMPINAN GERAKAN PRAMUKA SECTION (ARCHIVAL EDITORIAL PORTRAIT PLATES) ================= -->
+<section id="pimpinan" class="py-14 sm:py-20 lg:py-28 bg-canvas border-b border-scout-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <!-- Section Header -->
-        <div data-lazy-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-10 border-b border-scout-200/90">
-            <div class="space-y-2.5 max-w-2xl">
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-scout-950 heading-tight leading-[1.12] text-balance">
+        <!-- Section Masthead -->
+        <div data-lazy-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 pb-8 sm:pb-10 border-b border-scout-200/90">
+            <div class="space-y-2 sm:space-y-2.5 max-w-2xl">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-scout-950 heading-tight leading-[1.14] text-balance">
                     Pimpinan Gerakan Pramuka Kabupaten Bogor
                 </h2>
                 <p class="text-sm sm:text-base text-stone-600 leading-relaxed max-w-[60ch]">
@@ -80,142 +126,102 @@
                 </p>
             </div>
 
-            <div class="flex-shrink-0">
-                <div class="inline-flex items-center gap-2.5 px-4 py-2.5 bg-white border border-scout-200 rounded-xl text-xs font-bold text-scout-950 shadow-sm">
-                    <span class="text-stone-500 font-semibold">Masa Bakti</span>
-                    <span class="h-3.5 w-px bg-scout-200" aria-hidden="true"></span>
-                    <span class="tabular-nums text-scout-900">{{ $leaders->first()?->periode ?? '2025 - 2030' }}</span>
-                </div>
+            <div class="flex-shrink-0 md:text-right flex items-baseline gap-2 md:block">
+                <p class="text-xs font-medium text-stone-500">Masa Bakti</p>
+                <p class="md:mt-0.5 text-sm sm:text-base font-extrabold text-scout-950 tracking-tight tabular-nums">
+                    {{ $leaders->first()?->periode ?? '2025 - 2030' }}
+                </p>
             </div>
         </div>
 
-        <!-- Premium 3D-Parallax Official Human Portrait Grid -->
-        <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-            @forelse($leaders as $leader)
-                @php
-                    $initials = $buildInitials($leader->nama);
-                    $unitLabel = $resolveUnitBadge($leader->jabatan);
-                    $portraitUrl = $resolveLeaderPhoto($leader);
-                @endphp
-                <article
-                    data-lazy-reveal
-                    data-reveal-delay="{{ min(320, $loop->index * 65) }}ms"
-                    class="leader-dossier-card group rounded-2xl bg-white border border-scout-200/90 overflow-hidden flex flex-col justify-between"
-                >
-                    <!-- Interactive Light-Studio Human Portrait Stage -->
-                    <div
-                        @click="openLeaderModal({{ json_encode($leader) }}, '{{ $initials }}', '{{ $portraitUrl }}')"
-                        class="relative h-72 sm:h-80 overflow-hidden cursor-pointer select-none"
-                        style="background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #F5F1EA 62%, #E9E0D2 100%);"
-                    >
-                        <!-- Plane 1: Subtle Topographic Contour Backdrop (Parallax Opposite Cursor) -->
-                        <svg
-                            class="leader-topo-bg absolute inset-0 w-full h-full text-scout-600/15 pointer-events-none"
-                            viewBox="0 0 420 320"
-                            fill="none"
-                            preserveAspectRatio="xMidYMid slice"
-                            aria-hidden="true"
-                        >
-                            <path d="M-30 250 C 60 190, 140 285, 235 215 C 320 150, 370 210, 460 140" stroke="currentColor" stroke-width="1" />
-                            <path d="M-20 205 C 75 135, 155 235, 250 165 C 335 100, 385 160, 460 95" stroke="currentColor" stroke-width="0.9" />
-                            <path d="M-10 155 C 85 90, 170 180, 265 115 C 345 60, 400 105, 465 45" stroke="currentColor" stroke-width="0.75" />
-                            <path d="M10 100 C 110 42, 195 125, 290 68 C 360 28, 415 62, 465 18" stroke="currentColor" stroke-width="0.65" />
-                        </svg>
-
-                        <!-- Plane 2: Subtle Concentric Brass Reticle Halo behind Subject -->
-                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
-                            <div class="leader-reticle w-56 h-56 rounded-full border border-dashed border-amberScout-600/50"></div>
-                        </div>
-
-                        <!-- Plane 3: Real Official Human Portrait (Blended seamlessly into warm studio ground) -->
-                        <div class="relative z-10 w-full h-full flex items-end justify-center px-4 pt-6 overflow-hidden">
-                            <img
-                                src="{{ $portraitUrl }}"
-                                alt="Potret Resmi {{ $leader->nama }} - {{ $leader->jabatan }}"
-                                width="560"
-                                height="560"
-                                loading="lazy"
-                                decoding="async"
-                                class="leader-photo w-full h-full object-contain object-bottom mix-blend-multiply"
-                            >
-                        </div>
-
-                        <!-- Dynamic Pointer-Tracked Specular Glow -->
-                        <div class="leader-spotlight absolute inset-0 z-10 pointer-events-none" aria-hidden="true"></div>
-
-                        <!-- One-Pass Studio Metallic Glint Sweep -->
-                        <div class="leader-sheen absolute inset-0 z-10 pointer-events-none" aria-hidden="true"></div>
-
-                        <!-- Plane 4: Machined Corner Registration Ticks -->
-                        <span class="leader-corner leader-corner-tl absolute top-3.5 left-3.5 z-20 w-3.5 h-3.5 border-t-[1.5px] border-l-[1.5px] border-scout-700/45 pointer-events-none" aria-hidden="true"></span>
-                        <span class="leader-corner leader-corner-tr absolute top-3.5 right-3.5 z-20 w-3.5 h-3.5 border-t-[1.5px] border-r-[1.5px] border-scout-700/45 pointer-events-none" aria-hidden="true"></span>
-                        <span class="leader-corner leader-corner-bl absolute bottom-3.5 left-3.5 z-20 w-3.5 h-3.5 border-b-[1.5px] border-l-[1.5px] border-scout-700/45 pointer-events-none" aria-hidden="true"></span>
-                        <span class="leader-corner leader-corner-br absolute bottom-3.5 right-3.5 z-20 w-3.5 h-3.5 border-b-[1.5px] border-r-[1.5px] border-scout-700/45 pointer-events-none" aria-hidden="true"></span>
-
-                        <!-- Top Floating Tag & Period inside Studio Frame -->
-                        <div class="absolute top-0 inset-x-0 z-20 flex items-center justify-between gap-2 px-4 pt-4 pointer-events-none">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-extrabold tracking-wide bg-scout-950/85 backdrop-blur-md text-amberScout-200 border border-white/15 shadow-sm">
-                                {{ $leader->tag }}
-                            </span>
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold text-scout-900 bg-white/80 backdrop-blur-sm border border-scout-200/80">
-                                {{ $leader->periode }}
-                            </span>
-                        </div>
-
-                        <!-- Plane 5: Kinetic Frosted Dark-Glass Dossier Curtain on Hover/Focus -->
-                        <div class="leader-curtain absolute inset-x-0 bottom-0 z-20 px-5 py-3.5 bg-scout-950/90 backdrop-blur-md border-t border-white/15 flex items-center justify-between gap-3">
-                            <span class="text-[11px] font-semibold text-scout-200 truncate">
-                                {{ $unitLabel }}
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amberScout-400 whitespace-nowrap">
-                                <span>Buka Dossier</span>
-                                <svg class="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                                </svg>
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Lower Crisp Architectural Identity Block -->
-                    <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 border-t border-scout-100">
-                        <div class="space-y-1.5">
-                            <p class="text-[11px] font-bold text-scout-600">
-                                {{ $unitLabel }}
-                            </p>
-                            <h3 class="text-lg font-extrabold text-scout-950 leading-snug tracking-tight group-hover:text-scout-700 transition-colors">
-                                {{ $leader->nama }}
+        <!-- Grouped Editorial Portrait Plates (1-Col Phone, Balanced 2-Col Small Tablet, 3-Col Tablet/Desktop Zero Orphans) -->
+        @if(count($leaderGroups) > 0)
+            <div class="mt-9 sm:mt-12 space-y-10 sm:space-y-14">
+                @foreach($leaderGroups as $group)
+                    <div class="space-y-4 sm:space-y-6">
+                        <div data-lazy-reveal class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                            <h3 class="text-sm sm:text-[15px] font-extrabold text-scout-950 tracking-tight">
+                                {{ $group['title'] }}
                             </h3>
-                            <p class="text-sm font-medium text-stone-600 leading-relaxed">
-                                {{ $leader->jabatan }}
+                            <p class="text-xs text-stone-500 leading-relaxed">
+                                {{ $group['subtitle'] }}
                             </p>
                         </div>
 
-                        <div class="pt-4 border-t border-scout-100 flex items-center justify-between gap-3 text-xs">
-                            <span class="text-stone-500 font-medium tabular-nums">
-                                Periode {{ $leader->periode }}
-                            </span>
-                            <button
-                                type="button"
-                                @click="openLeaderModal({{ json_encode($leader) }}, '{{ $initials }}', '{{ $portraitUrl }}')"
-                                class="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg font-bold text-scout-900 bg-scout-50 hover:bg-scout-950 hover:text-white border border-scout-200/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
-                            >
-                                <span>Lihat Profil</span>
-                                <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                </svg>
-                            </button>
+                        <div class="leader-cards-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 lg:gap-7">
+                            @foreach($group['items'] as $leader)
+                                <button
+                                    type="button"
+                                    data-lazy-reveal
+                                    data-reveal-delay="{{ min(240, $loop->index * 70) }}ms"
+                                    @click="openLeaderModalByIndex({{ $leader['index'] }}, $el)"
+                                    :aria-expanded="leaderModalOpen && activeLeaderIndex === {{ $leader['index'] }}"
+                                    :class="leaderModalOpen && activeLeaderIndex === {{ $leader['index'] }} ? 'is-selected' : ''"
+                                    class="leader-dossier-card group w-full text-left rounded-2xl bg-white border border-scout-200/85 overflow-hidden flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-800 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-[0.988] {{ count($group['items']) === 3 && $loop->last ? 'sm:col-span-2 sm:max-w-[calc(50%-0.625rem)] sm:mx-auto md:col-span-1 md:max-w-none md:mx-0' : '' }}"
+                                >
+                                    <!-- Pure Archival Studio Portrait Stage (Balanced Height on Phones & Tablets, Zero Overlays) -->
+                                    <div class="leader-portrait-stage relative w-full aspect-[4/3.1] sm:aspect-[1/0.88] pt-4 sm:pt-5 lg:pt-6 overflow-hidden flex items-end justify-center select-none">
+                                        <span class="leader-studio-light" aria-hidden="true"></span>
+                                        <img
+                                            src="{{ $leader['portraitUrl'] }}"
+                                            alt="Potret Resmi {{ $leader['nama'] }} - {{ $leader['jabatan'] }}"
+                                            width="560"
+                                            height="560"
+                                            loading="lazy"
+                                            decoding="async"
+                                            class="leader-photo w-full h-full object-contain object-bottom"
+                                        >
+                                    </div>
+
+                                    <!-- Precision Brass Seam Line (Draws Left-to-Right on Hover) -->
+                                    <div class="relative h-px w-full bg-scout-200/80" aria-hidden="true">
+                                        <span class="leader-seam-accent"></span>
+                                    </div>
+
+                                    <!-- Clean Architectural Typographic Nameplate (Scales Comfortably from 320px to 768px Tablet to Desktop) -->
+                                    <div class="p-4 sm:p-5 lg:p-6 flex-1 w-full flex flex-col justify-between gap-3.5 sm:gap-4 bg-white">
+                                        <div class="space-y-1">
+                                            <h4 class="text-base md:text-[15px] lg:text-[1.125rem] font-extrabold text-scout-950 leading-snug tracking-[-0.02em] group-hover:text-scout-700 transition-colors">
+                                                {{ $leader['nama'] }}
+                                            </h4>
+                                            <p class="text-[13px] lg:text-sm font-medium text-stone-600 leading-snug">
+                                                {{ $leader['jabatan'] }}
+                                            </p>
+                                        </div>
+
+                                        <div class="pt-3 sm:pt-3.5 border-t border-scout-100 flex items-center justify-between gap-2">
+                                            <span class="text-[11px] lg:text-xs font-semibold text-scout-600/90 truncate">
+                                                {{ $leader['unitLabel'] }}
+                                            </span>
+                                            <span class="inline-flex items-center gap-1.5 lg:gap-2 text-xs font-bold text-scout-800 group-hover:text-scout-950 transition-colors flex-shrink-0">
+                                                <span class="md:hidden lg:inline">Lihat Profil</span>
+                                                <span class="hidden md:inline lg:hidden">Profil</span>
+                                                <span class="leader-action-island" aria-hidden="true">
+                                                    <svg class="leader-arrow-out w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M5 12h14m-6-6l6 6-6 6"></path>
+                                                    </svg>
+                                                    <svg class="leader-arrow-in w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M5 12h14m-6-6l6 6-6 6"></path>
+                                                    </svg>
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </button>
+                            @endforeach
                         </div>
                     </div>
-
-                    <!-- Bottom Gold Precision Sweep Bar -->
-                    <div class="leader-gold-rail h-[3px] w-full bg-amberScout-500" aria-hidden="true"></div>
-                </article>
-            @empty
-                <div class="md:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-white border border-scout-200 text-center text-sm text-stone-600">
-                    Data pimpinan Kwartir Cabang belum tersedia saat ini.
-                </div>
-            @endforelse
-        </div>
+                @endforeach
+            </div>
+        @else
+            <div class="mt-10 p-8 rounded-2xl bg-white border border-scout-200 text-center text-sm text-stone-600">
+                Data pimpinan Kwartir Cabang belum tersedia saat ini.
+            </div>
+        @endif
 
     </div>
 </section>
+
+<script>
+    window.__SCOUT_LEADERS__ = @json($preparedLeaders);
+</script>

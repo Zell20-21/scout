@@ -31,16 +31,16 @@
 <section
     id="epusda"
     x-data="{ activeTier: 'kwarcab' }"
-    class="py-16 lg:py-24 bg-surface border-b border-scout-200/80"
+    class="py-14 sm:py-16 lg:py-24 bg-surface border-b border-scout-200/80"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
 
             <!-- Left Column (7 cols): Interactive Hairline Role Index (Zero 01/02/03/04 Boxes) -->
-            <div data-lazy-reveal class="lg:col-span-7 space-y-7">
-                <div class="space-y-2.5 max-w-2xl">
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-scout-950 heading-tight leading-[1.12] text-balance">
+            <div data-lazy-reveal class="lg:col-span-7 space-y-6 sm:space-y-7">
+                <div class="space-y-2 sm:space-y-2.5 max-w-2xl">
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-scout-950 heading-tight leading-[1.14] text-balance">
                         Portal e-Pusda Kwarcab Kabupaten Bogor
                     </h2>
                     <p class="text-sm sm:text-base text-stone-600 leading-relaxed max-w-[60ch]">
@@ -48,7 +48,7 @@
                     </p>
                 </div>
 
-                <!-- Selectable Typographic Role Rows -->
+                <!-- Selectable Typographic Role Rows (Crisp Top-Right State on Mobile & Tablet) -->
                 <div class="border-t border-scout-200 divide-y divide-scout-200" role="radiogroup" aria-label="Tingkatan hak akses Portal e-Pusda">
                     @foreach($portalTiers as $tier)
                         <button
@@ -57,12 +57,12 @@
                             @click="activeTier = '{{ $tier['key'] }}'"
                             :aria-checked="activeTier === '{{ $tier['key'] }}'"
                             :class="activeTier === '{{ $tier['key'] }}'
-                                ? 'bg-white border-l-scout-950 pl-5'
+                                ? 'bg-white border-l-scout-950 pl-4 sm:pl-5'
                                 : 'bg-transparent border-l-transparent hover:bg-white/60 pl-3'"
-                            class="w-full text-left py-4 pr-4 border-l-[3px] transition-all flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-scout-700"
+                            class="w-full min-h-[60px] text-left py-4 pr-3.5 sm:pr-4 border-l-[3px] transition-all flex items-start justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-scout-700"
                         >
-                            <div class="space-y-1 max-w-lg">
-                                <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="space-y-1 min-w-0 max-w-lg">
+                                <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                                     <span class="text-sm font-extrabold text-scout-950">{{ $tier['title'] }}</span>
                                     <span class="text-[11px] font-semibold text-scout-600">{{ $tier['scope'] }}</span>
                                 </div>
@@ -72,8 +72,8 @@
                             </div>
 
                             <span
-                                :class="activeTier === '{{ $tier['key'] }}' ? 'text-scout-950 opacity-100' : 'text-stone-400 opacity-60'"
-                                class="text-xs font-bold whitespace-nowrap transition-opacity self-start sm:self-center"
+                                :class="activeTier === '{{ $tier['key'] }}' ? 'text-scout-950 opacity-100' : 'text-stone-400 opacity-70'"
+                                class="text-xs font-bold whitespace-nowrap transition-opacity flex-shrink-0 pt-0.5"
                                 x-text="activeTier === '{{ $tier['key'] }}' ? 'Dipilih' : 'Pilih'"
                             ></span>
                         </button>
@@ -87,8 +87,8 @@
 
             <!-- Right Column (5 cols): Dedicated Login Page Doorway -->
             <div data-lazy-reveal data-reveal-delay="80ms" class="lg:col-span-5 lg:mt-2">
-                <div class="rounded-2xl bg-scout-950 text-white border border-scout-800 p-7 sm:p-8 shadow-xl space-y-6">
-                    <div class="flex items-center gap-3.5 pb-5 border-b border-white/10">
+                <div class="rounded-2xl bg-scout-950 text-white border border-scout-800 p-5 sm:p-7 lg:p-8 shadow-xl space-y-5 sm:space-y-6">
+                    <div class="flex items-center gap-3.5 pb-4 sm:pb-5 border-b border-white/10">
                         <div class="w-11 h-11 rounded-xl bg-white/[0.07] border border-white/15 p-2 flex items-center justify-center flex-shrink-0">
                             <img
                                 src="{{ asset('images/logo-kab-bogor.svg') }}"
@@ -103,7 +103,7 @@
                             <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amberScout-400">
                                 Akses Internal Pengurus
                             </p>
-                            <h3 class="text-xl font-extrabold text-white tracking-tight leading-snug">
+                            <h3 class="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-snug">
                                 Halaman Masuk e-Pusda
                             </h3>
                         </div>
@@ -113,7 +113,7 @@
                         <p>
                             Formulir autentikasi e-Pusda kini tersedia pada halaman khusus dengan pilihan hak akses, verifikasi kode keamanan, dan dukungan akun uji coba lokal.
                         </p>
-                        <div class="flex items-center justify-between py-2.5 px-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 px-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs">
                             <span class="text-scout-300">Peran terpilih</span>
                             <span
                                 class="font-bold text-amberScout-200"

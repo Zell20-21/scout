@@ -116,49 +116,70 @@
     </aside>
 
     <!-- ================= RIGHT FOCUSED AUTHENTICATION WORKSPACE ================= -->
-    <main id="main-content" class="lg:col-span-7 xl:col-span-6 flex flex-col justify-between px-5 sm:px-8 lg:px-14 py-6 sm:py-10">
+    <main id="main-content" class="scout-sheet-safe lg:col-span-7 xl:col-span-6 flex flex-col justify-between px-4 sm:px-8 lg:px-14 pt-5 sm:pt-8 lg:py-10">
 
-        <!-- Mobile Header (< lg) -->
-        <div class="lg:hidden flex items-center justify-between gap-3 pb-6 border-b border-scout-200/80">
-            <a
-                href="{{ route('home') }}"
-                data-route-veil="home"
-                data-veil-title="Beranda Smart Scout"
-                data-veil-subtitle="Kembali ke halaman utama Kabupaten Bogor..."
-                class="flex items-center gap-2.5"
-            >
-                <div class="w-9 h-9 rounded-xl bg-white border border-scout-200 p-1.5 flex items-center justify-center flex-shrink-0">
-                    <img
-                        src="{{ asset('images/logo-kab-bogor.svg') }}"
-                        alt="Lambang Pemerintah Kabupaten Bogor"
-                        width="28"
-                        height="35"
-                        class="w-full h-full object-contain"
-                    >
-                </div>
-                <div class="leading-none">
-                    <div class="flex items-baseline gap-1">
-                        <span class="text-sm font-extrabold tracking-tight text-scout-950">Smart</span>
-                        <span class="text-sm font-extrabold tracking-tight text-scout-600">Scout</span>
+        <!-- Mobile & Tablet Header (< lg) -->
+        <div class="lg:hidden space-y-4">
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-scout-200/80">
+                <a
+                    href="{{ route('home') }}"
+                    data-route-veil="home"
+                    data-veil-title="Beranda Smart Scout"
+                    data-veil-subtitle="Kembali ke halaman utama Kabupaten Bogor..."
+                    class="flex items-center gap-2.5 min-w-0"
+                >
+                    <div class="w-9 h-9 rounded-xl bg-white border border-scout-200 p-1.5 flex items-center justify-center flex-shrink-0">
+                        <img
+                            src="{{ asset('images/logo-kab-bogor.svg') }}"
+                            alt="Lambang Pemerintah Kabupaten Bogor"
+                            width="28"
+                            height="35"
+                            class="w-full h-full object-contain"
+                        >
                     </div>
-                    <p class="text-[10px] font-semibold text-stone-500 mt-0.5">Portal e-Pusda</p>
-                </div>
-            </a>
+                    <div class="leading-none min-w-0">
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-sm font-extrabold tracking-tight text-scout-950">Smart</span>
+                            <span class="text-sm font-extrabold tracking-tight text-scout-600">Scout</span>
+                        </div>
+                        <p class="text-[10px] font-semibold text-stone-500 mt-0.5 truncate">Portal e-Pusda Kab. Bogor</p>
+                    </div>
+                </a>
 
-            <a
-                href="{{ route('home') }}"
-                data-route-veil="home"
-                data-veil-title="Beranda Smart Scout"
-                data-veil-subtitle="Kembali ke halaman utama Kabupaten Bogor..."
-                class="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-scout-200 text-xs font-bold text-scout-900 hover:bg-surface"
-            >
-                <span>&larr; Beranda</span>
-            </a>
+                <a
+                    href="{{ route('home') }}"
+                    data-route-veil="home"
+                    data-veil-title="Beranda Smart Scout"
+                    data-veil-subtitle="Kembali ke halaman utama Kabupaten Bogor..."
+                    class="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl bg-white border border-scout-200 text-xs font-bold text-scout-900 hover:bg-surface flex-shrink-0"
+                >
+                    <span>&larr; Beranda</span>
+                </a>
+            </div>
+
+            <!-- Compact Tablet Institutional Context Strip (640px - 1023px) -->
+            <div class="hidden sm:flex items-center justify-between gap-4 px-5 py-3.5 rounded-2xl bg-scout-950 text-white border border-scout-800 max-w-xl mx-auto w-full">
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-amberScout-400">Akses Internal Pengurus</p>
+                    <p class="text-sm font-extrabold tracking-tight truncate mt-0.5">Portal e-Pusda Kabupaten Bogor</p>
+                </div>
+                <div class="flex items-center gap-4 text-right flex-shrink-0 tabular-nums">
+                    <div>
+                        <div class="text-sm font-extrabold text-white">{{ number_format($portalSummary['total_kwarran']) }}</div>
+                        <div class="text-[10px] text-scout-300">Kecamatan</div>
+                    </div>
+                    <div class="h-6 w-px bg-white/15" aria-hidden="true"></div>
+                    <div>
+                        <div class="text-sm font-extrabold text-amberScout-400">{{ number_format($portalSummary['total_gudep']) }}</div>
+                        <div class="text-[10px] text-scout-300">Gudep</div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Centered Form Container -->
-        <div data-page-enter class="w-full max-w-[27.5rem] mx-auto my-auto py-8 sm:py-10 space-y-6">
-            <div class="space-y-2">
+        <div data-page-enter class="w-full max-w-[27.5rem] mx-auto my-auto py-6 sm:py-8 lg:py-10 space-y-5 sm:space-y-6">
+            <div class="space-y-1.5 sm:space-y-2">
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-scout-950 heading-tight leading-tight">
                     Masuk ke Portal e-Pusda
                 </h1>
@@ -197,7 +218,7 @@
                                 :class="form.role === '{{ $option['value'] }}'
                                     ? 'bg-scout-950 text-white border-scout-950 shadow-sm'
                                     : 'bg-white text-scout-950 border-scout-200 hover:border-scout-400'"
-                                class="relative flex flex-col px-3.5 py-2.5 rounded-xl border cursor-pointer transition-all select-none focus-within:ring-2 focus-within:ring-scout-700 focus-within:ring-offset-1"
+                                class="relative flex flex-col justify-center min-h-[56px] px-3 sm:px-3.5 py-2.5 rounded-xl border cursor-pointer transition-all select-none focus-within:ring-2 focus-within:ring-scout-700 focus-within:ring-offset-1"
                             >
                                 <input
                                     type="radio"
@@ -210,7 +231,7 @@
                                 <span class="text-xs font-extrabold leading-snug">{{ $option['label'] }}</span>
                                 <span
                                     :class="form.role === '{{ $option['value'] }}' ? 'text-scout-300' : 'text-stone-500'"
-                                    class="text-[11px] font-medium mt-0.5"
+                                    class="text-[11px] font-medium mt-0.5 leading-tight"
                                 >{{ $option['hint'] }}</span>
                             </label>
                         @endforeach
@@ -220,7 +241,7 @@
                     @enderror
                 </fieldset>
 
-                <!-- NIA / Email -->
+                <!-- NIA / Email (16px Mobile Base -> Prevents iOS Auto-Zoom) -->
                 <div class="space-y-1.5">
                     <label for="identifier" class="block text-xs font-bold text-scout-950">
                         Nomor Induk Anggota (NIA) atau Email
@@ -231,9 +252,10 @@
                         name="identifier"
                         x-model="form.identifier"
                         autocomplete="username"
+                        autocapitalize="none"
                         required
                         placeholder="contoh: admin@pramukakabbogor.or.id"
-                        class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border border-scout-200 text-sm text-scout-950 placeholder:text-stone-400 focus:border-scout-800 focus:ring-2 focus:ring-scout-800/15 focus:outline-none transition-colors"
+                        class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-white border border-scout-200 text-base sm:text-sm text-scout-950 placeholder:text-stone-400 focus:border-scout-800 focus:ring-2 focus:ring-scout-800/15 focus:outline-none transition-colors"
                     >
                     @error('identifier')
                         <p class="text-xs font-semibold text-rose-700">{{ $message }}</p>
@@ -254,13 +276,13 @@
                             autocomplete="current-password"
                             required
                             placeholder="Masukkan kata sandi akun Anda"
-                            class="w-full min-h-[46px] pl-3.5 pr-12 py-2.5 rounded-xl bg-white border border-scout-200 text-sm text-scout-950 placeholder:text-stone-400 focus:border-scout-800 focus:ring-2 focus:ring-scout-800/15 focus:outline-none transition-colors"
+                            class="w-full min-h-[48px] pl-3.5 pr-12 py-2.5 rounded-xl bg-white border border-scout-200 text-base sm:text-sm text-scout-950 placeholder:text-stone-400 focus:border-scout-800 focus:ring-2 focus:ring-scout-800/15 focus:outline-none transition-colors"
                         >
                         <button
                             type="button"
                             @click="showPassword = !showPassword"
                             :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
-                            class="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-stone-500 hover:bg-surface hover:text-scout-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
+                            class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-stone-500 hover:bg-surface hover:text-scout-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
                         >
                             <svg x-show="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -276,21 +298,21 @@
                     @enderror
                 </div>
 
-                <!-- Security Code Verification -->
+                <!-- Security Code Verification (Stacks Cleanly Below 360px) -->
                 <div class="space-y-1.5">
                     <label for="captcha" class="block text-xs font-bold text-scout-950">
                         Kode Keamanan (4 Digit)
                     </label>
-                    <div class="flex items-stretch gap-2.5">
-                        <div class="inline-flex items-center gap-2.5 pl-4 pr-2 min-h-[46px] bg-scout-950 rounded-xl text-amberScout-200 border border-scout-800 select-none flex-shrink-0">
-                            <span class="font-mono text-base font-bold tracking-[0.26em] tabular-nums" x-text="captchaCode">{{ $captchaCode }}</span>
+                    <div class="flex flex-col min-[360px]:flex-row items-stretch gap-2.5">
+                        <div class="inline-flex items-center justify-between min-[360px]:justify-start gap-2.5 pl-4 pr-1.5 min-h-[48px] bg-scout-950 rounded-xl text-amberScout-200 border border-scout-800 select-none flex-shrink-0">
+                            <span class="font-mono text-base font-bold tracking-[0.24em] tabular-nums" x-text="captchaCode">{{ $captchaCode }}</span>
                             <button
                                 type="button"
                                 @click="refreshCaptcha()"
                                 :disabled="refreshingCaptcha"
                                 aria-label="Muat ulang kode keamanan"
                                 title="Muat ulang kode"
-                                class="w-8 h-8 flex items-center justify-center rounded-lg text-amberScout-200 hover:bg-white/10 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                                class="w-10 h-10 flex items-center justify-center rounded-lg text-amberScout-200 hover:bg-white/10 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                             >
                                 <svg
                                     :class="refreshingCaptcha ? 'animate-spin' : ''"
@@ -315,7 +337,7 @@
                             maxlength="6"
                             required
                             placeholder="Ketik 4 digit"
-                            class="flex-1 min-w-0 min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border border-scout-200 text-sm font-mono font-semibold text-scout-950 placeholder:font-sans placeholder:font-normal placeholder:text-stone-400 focus:border-scout-800 focus:ring-2 focus:ring-scout-800/15 focus:outline-none transition-colors"
+                            class="flex-1 min-w-0 min-h-[48px] px-3.5 py-2.5 rounded-xl bg-white border border-scout-200 text-base sm:text-sm font-mono font-semibold text-scout-950 placeholder:font-sans placeholder:font-normal placeholder:text-stone-400 focus:border-scout-800 focus:ring-2 focus:ring-scout-800/15 focus:outline-none transition-colors"
                         >
                     </div>
                     @error('captcha')
@@ -325,7 +347,7 @@
 
                 <!-- Remember + Inline Recovery Disclosure -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
-                    <label class="inline-flex items-center gap-2 min-h-[36px] text-stone-700 cursor-pointer font-medium">
+                    <label class="inline-flex items-center gap-2.5 min-h-[44px] text-stone-700 cursor-pointer font-medium">
                         <input type="checkbox" name="remember" class="w-4 h-4 rounded border-scout-300 text-scout-900 accent-scout-900 focus:ring-scout-700">
                         <span>Ingat sesi masuk saya</span>
                     </label>
@@ -333,7 +355,7 @@
                         type="button"
                         @click="showResetHelp = !showResetHelp"
                         :aria-expanded="showResetHelp"
-                        class="min-h-[36px] px-1 font-bold text-scout-800 hover:text-scout-950 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700 rounded"
+                        class="min-h-[44px] px-1 font-bold text-scout-800 hover:text-scout-950 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700 rounded"
                     >
                         Lupa Kata Sandi?
                     </button>
@@ -363,18 +385,18 @@
                 </button>
             </form>
 
-            <!-- Discreet Collapsible Local Demo Accounts Tray (Clean Production Hierarchy) -->
+            <!-- Discreet Collapsible Local Demo Accounts Tray (1-Col Phone, 3-Col Tablet/Desktop -> Zero Overflow) -->
             <div class="pt-4 border-t border-scout-200/90">
                 <button
                     type="button"
                     @click="demoDrawerOpen = !demoDrawerOpen"
                     :aria-expanded="demoDrawerOpen"
-                    class="w-full flex items-center justify-between gap-3 py-1.5 text-xs font-bold text-stone-600 hover:text-scout-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700 rounded-lg"
+                    class="w-full min-h-[44px] flex items-center justify-between gap-3 py-1.5 text-xs font-bold text-stone-600 hover:text-scout-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700 rounded-lg"
                 >
                     <span>Akun Demo (Khusus Uji Coba Lokal)</span>
                     <svg
                         :class="demoDrawerOpen ? 'rotate-180 text-scout-950' : ''"
-                        class="w-4 h-4 transition-transform duration-200"
+                        class="w-4 h-4 flex-shrink-0 transition-transform duration-200"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -388,17 +410,17 @@
                     x-show="demoDrawerOpen"
                     x-cloak
                     x-transition
-                    class="mt-3 p-3.5 rounded-xl bg-surface border border-scout-200 space-y-2.5"
+                    class="mt-2.5 p-3.5 rounded-xl bg-surface border border-scout-200 space-y-2.5"
                 >
                     <p class="text-[11px] text-stone-600 leading-relaxed">
                         Bukan akun produksi. Pilih salah satu peran uji coba di bawah untuk mengisi formulir dan kode keamanan secara otomatis.
                     </p>
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <button
                             type="button"
                             @click="fillDemo('kwarcab', 'admin@pramukakabbogor.or.id', 'password')"
                             :class="selectedDemo === 'kwarcab' ? 'bg-scout-950 text-white border-scout-950' : 'bg-white text-scout-950 border-scout-200 hover:border-scout-500'"
-                            class="min-h-[38px] px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-colors whitespace-nowrap"
+                            class="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-lg border text-xs sm:text-[11px] font-bold transition-colors whitespace-nowrap"
                         >
                             Demo Kwarcab
                         </button>
@@ -406,7 +428,7 @@
                             type="button"
                             @click="fillDemo('kwarran', 'cibinong@pramukakabbogor.or.id', 'password')"
                             :class="selectedDemo === 'kwarran' ? 'bg-scout-950 text-white border-scout-950' : 'bg-white text-scout-950 border-scout-200 hover:border-scout-500'"
-                            class="min-h-[38px] px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-colors whitespace-nowrap"
+                            class="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-lg border text-xs sm:text-[11px] font-bold transition-colors whitespace-nowrap"
                         >
                             Demo Kwarran
                         </button>
@@ -414,7 +436,7 @@
                             type="button"
                             @click="fillDemo('gudep', 'pembina@pramukakabbogor.or.id', 'password')"
                             :class="selectedDemo === 'gudep' ? 'bg-scout-950 text-white border-scout-950' : 'bg-white text-scout-950 border-scout-200 hover:border-scout-500'"
-                            class="min-h-[38px] px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-colors whitespace-nowrap"
+                            class="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-lg border text-xs sm:text-[11px] font-bold transition-colors whitespace-nowrap"
                         >
                             Demo Pembina
                         </button>

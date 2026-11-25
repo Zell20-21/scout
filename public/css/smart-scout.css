@@ -17,10 +17,57 @@
 }
 
 html {
-    scroll-padding-top: 5.75rem;
+    scroll-padding-top: calc(5.25rem + env(safe-area-inset-top, 0px));
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
     text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    overflow-x: clip;
+}
+
+button,
+a,
+label,
+[role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Safe-Area Helpers for Notched Phones & Mobile Gesture Home Indicators */
+.scout-safe-header {
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 640px) {
+    .scout-safe-header {
+        padding-top: calc(0.875rem + env(safe-area-inset-top, 0px));
+        padding-left: calc(1.25rem + env(safe-area-inset-left, 0px));
+        padding-right: calc(1.25rem + env(safe-area-inset-right, 0px));
+    }
+}
+
+@media (min-width: 1024px) {
+    .scout-safe-header {
+        padding-left: calc(2rem + env(safe-area-inset-left, 0px));
+        padding-right: calc(2rem + env(safe-area-inset-right, 0px));
+    }
+}
+
+.scout-toast-safe {
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+.scout-sheet-safe {
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.scout-footer-safe {
+    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 .text-balance {
@@ -66,36 +113,250 @@ html {
 }
 
 /* ==========================================================================
-   2. ADAPTIVE FROSTED-GLASS NAVBAR (Floating over Hero -> Docked Light Glass)
+   2. ADAPTIVE FROSTED-GLASS NAVBAR (Headroom Auto-Hide + Sliding Pill Rail)
    ========================================================================== */
 
-.scout-nav-shell {
+.scout-nav-header {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
     transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.24s ease;
+    will-change: transform, opacity;
+}
+
+.scout-nav-header.is-nav-hidden {
+    transform: translate3d(0, calc(-100% - 20px), 0);
+    opacity: 0;
+    transition:
+        transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.2s ease;
+}
+
+.scout-nav-header.is-nav-hidden .scout-nav-shell {
+    pointer-events: none;
+}
+
+.scout-nav-shell {
+    position: relative;
+    overflow: hidden;
+    transition:
+        background 0.38s var(--ease-expo),
         background-color 0.38s var(--ease-expo),
         border-color 0.38s var(--ease-expo),
         box-shadow 0.38s var(--ease-expo),
-        transform 0.38s var(--ease-expo),
-        border-radius 0.38s var(--ease-expo);
+        transform 0.38s var(--ease-expo);
 }
 
 .scout-nav-shell.is-over-hero {
-    background: linear-gradient(180deg, rgba(22, 15, 10, 0.54) 0%, rgba(22, 15, 10, 0.34) 100%);
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
-    backdrop-filter: blur(22px) saturate(165%);
+    background: linear-gradient(
+        180deg,
+        rgba(28, 20, 14, 0.68) 0%,
+        rgba(19, 13, 9, 0.50) 100%
+    );
+    -webkit-backdrop-filter: blur(24px) saturate(175%);
+    backdrop-filter: blur(24px) saturate(175%);
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        0 18px 42px -18px rgba(0, 0, 0, 0.55);
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+        0 20px 44px -18px rgba(0, 0, 0, 0.62),
+        0 4px 12px -4px rgba(0, 0, 0, 0.35);
 }
 
 .scout-nav-shell.is-scrolled {
-    background: rgba(250, 250, 248, 0.84);
-    -webkit-backdrop-filter: blur(24px) saturate(185%);
-    backdrop-filter: blur(24px) saturate(185%);
-    border: 1px solid rgba(36, 25, 17, 0.10);
+    background: linear-gradient(
+        180deg,
+        rgba(252, 251, 249, 0.90) 0%,
+        rgba(247, 244, 238, 0.84) 100%
+    );
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    backdrop-filter: blur(26px) saturate(190%);
+    border: 1px solid rgba(36, 25, 17, 0.11);
     box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.90),
-        0 12px 32px -14px rgba(23, 17, 12, 0.14);
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(36, 25, 17, 0.04),
+        0 16px 36px -14px rgba(23, 17, 12, 0.18),
+        0 4px 10px -4px rgba(23, 17, 12, 0.07);
+}
+
+/* Recessed Desktop Navigation Track */
+.scout-nav-rail {
+    position: relative;
+    transition:
+        background-color 0.32s var(--ease-expo),
+        border-color 0.32s var(--ease-expo),
+        box-shadow 0.32s var(--ease-expo);
+}
+
+.scout-nav-shell.is-over-hero .scout-nav-rail {
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+.scout-nav-shell.is-scrolled .scout-nav-rail {
+    background: rgba(36, 25, 17, 0.045);
+    border: 1px solid rgba(36, 25, 17, 0.07);
+    box-shadow: inset 0 1px 2px rgba(23, 17, 12, 0.05);
+}
+
+/* Fluid Sliding Active Pill Indicator */
+.scout-nav-indicator {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    border-radius: 0.6875rem;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.22s ease,
+        background-color 0.32s ease,
+        border-color 0.32s ease,
+        box-shadow 0.32s ease;
+    will-change: transform, width;
+}
+
+.scout-nav-indicator.is-ready {
+    opacity: 1;
+}
+
+.scout-nav-indicator::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 18px;
+    height: 2px;
+    border-radius: 9999px;
+    transform: translateX(-50%);
+    transition: background-color 0.3s ease, opacity 0.3s ease;
+}
+
+.scout-nav-shell.is-over-hero .scout-nav-indicator {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.19) 0%,
+        rgba(255, 255, 255, 0.11) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+        0 4px 12px -4px rgba(0, 0, 0, 0.35);
+}
+
+.scout-nav-shell.is-over-hero .scout-nav-indicator::after {
+    background-color: #F5C451;
+}
+
+.scout-nav-shell.is-scrolled .scout-nav-indicator {
+    background: #FFFFFF;
+    border: 1px solid rgba(36, 25, 17, 0.09);
+    box-shadow:
+        0 2px 8px -2px rgba(23, 17, 12, 0.12),
+        0 1px 2px rgba(23, 17, 12, 0.06);
+}
+
+.scout-nav-shell.is-scrolled .scout-nav-indicator::after {
+    background-color: #B46909;
+}
+
+/* Tactile Navigation Links */
+.scout-nav-link {
+    position: relative;
+    z-index: 1;
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease,
+        transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scout-nav-link:active {
+    transform: scale(0.96);
+}
+
+/* Tactile Primary CTA Button in Navbar */
+.scout-nav-cta {
+    transition:
+        background-color 0.22s ease,
+        color 0.22s ease,
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s var(--ease-expo);
+}
+
+.scout-nav-shell.is-over-hero .scout-nav-cta {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 8px 20px -6px rgba(0, 0, 0, 0.48),
+        0 2px 6px -2px rgba(245, 196, 81, 0.28);
+}
+
+.scout-nav-shell.is-over-hero .scout-nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 12px 24px -8px rgba(0, 0, 0, 0.52),
+        0 4px 12px -2px rgba(245, 196, 81, 0.36);
+}
+
+.scout-nav-shell.is-scrolled .scout-nav-cta {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 6px 16px -6px rgba(23, 17, 12, 0.36);
+}
+
+.scout-nav-shell.is-scrolled .scout-nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 10px 20px -8px rgba(23, 17, 12, 0.42);
+}
+
+.scout-nav-cta:active {
+    transform: translateY(0) scale(0.97) !important;
+}
+
+/* Subtle Integrated Reading Progress Hairline */
+.scout-nav-progress {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 9999px;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.scout-nav-shell.is-scrolled .scout-nav-progress {
+    opacity: 1;
+}
+
+.scout-nav-progress-fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, #936B42 0%, #D9910F 65%, #F5C451 100%);
+    will-change: transform;
+}
+
+/* Animated Mobile Trigger Bars */
+.scout-menu-bar {
+    display: block;
+    width: 15px;
+    height: 1.75px;
+    border-radius: 9999px;
+    background-color: currentColor;
+    transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.18s ease,
+        width 0.24s ease;
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -112,248 +373,523 @@ html {
 }
 
 /* ==========================================================================
-   3. PREMIUM HUMAN LEADERSHIP PROFILE CARDS (3D Parallax, Sheen & Curtain)
+   3. LEADERSHIP EDITORIAL PORTRAIT PLATES & HARMONIZED PROFILE MODAL
    ========================================================================== */
 
-.leader-dossier-card {
-    --rx: 0deg;
-    --ry: 0deg;
-    --gx: 50%;
-    --gy: 35%;
-    --px: 0px;
-    --py: 0px;
+/* Choreographed Pulse inside Harmonized Editorial Leader Sheet */
+.showcase-gold-beam {
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+
+.leader-showcase-card.is-pulsing .showcase-gold-beam {
+    animation: showcaseBeamDraw 0.65s var(--ease-expo) forwards;
+}
+
+/* Studio Cyclorama for Modal Portrait (Isolated on stage so img multiply blends cleanly) */
+.leader-modal-stage {
+    isolation: isolate;
+    background:
+        radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.72) 0%, transparent 62%),
+        linear-gradient(180deg, #FAF8F4 0%, #F4EFE6 78%, #ECE5D8 100%);
+}
+
+.leader-modal-stage::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 26px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, rgba(236, 229, 216, 0.55) 100%);
+}
+
+.leader-modal-photo {
     position: relative;
-    transform-style: preserve-3d;
-    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
-    transition:
-        transform 0.55s var(--ease-expo),
-        border-color 0.35s ease,
-        box-shadow 0.45s var(--ease-expo);
+    mix-blend-mode: multiply;
+    /* Normalizes #F7F7F7 & #FFFFFF studio backdrops identically to pure 255 for 0% edge seam */
+    filter: brightness(1.038) contrast(1.045) saturate(1.03);
 }
 
-.leader-dossier-card.is-tilting {
-    transition:
-        transform 0.08s linear,
-        border-color 0.35s ease,
-        box-shadow 0.35s ease;
-}
-
-.leader-dossier-card:hover,
-.leader-dossier-card:focus-within {
-    border-color: rgba(185, 134, 62, 0.58);
-    box-shadow:
-        0 28px 54px -24px rgba(23, 17, 12, 0.28),
-        0 8px 20px -10px rgba(110, 69, 31, 0.18);
-}
-
-/* Plane 1: Topographic contour background parallax (moves opposite cursor) */
-.leader-topo-bg {
-    transform: translate3d(calc(var(--px) * -1), calc(var(--py) * -1), 0) scale(1.06);
-    transition: transform 0.65s var(--ease-expo), opacity 0.45s ease;
-    opacity: 0.45;
-}
-
-.leader-dossier-card:hover .leader-topo-bg,
-.leader-dossier-card:focus-within .leader-topo-bg {
-    opacity: 0.85;
-}
-
-/* Human portrait photo subtle depth zoom + pointer parallax + warm editorial grade */
-.leader-photo {
-    transform: scale(1.02) translate3d(calc(var(--px) * 0.42), calc(var(--py) * 0.35), 0);
-    filter: contrast(1.03) saturate(0.96);
-    transition:
-        transform 0.72s var(--ease-expo),
-        filter 0.52s ease;
-}
-
-.leader-dossier-card:hover .leader-photo,
-.leader-dossier-card:focus-within .leader-photo {
-    transform: scale(1.075) translate3d(calc(var(--px) * 0.55), calc(var(--py) * 0.42 - 4px), 0);
-    filter: contrast(1.06) saturate(1.05);
-}
-
-/* Dynamic pointer spotlight over portrait stage */
-.leader-spotlight {
-    background: radial-gradient(
-        280px circle at var(--gx) var(--gy),
-        rgba(245, 196, 81, 0.24),
-        rgba(154, 109, 67, 0.08) 45%,
-        transparent 72%
-    );
+.showcase-portrait-reveal {
     opacity: 0;
-    transition: opacity 0.38s var(--ease-expo);
+    transform: translate3d(0, 14px, 0) scale(0.975);
 }
 
-.leader-dossier-card:hover .leader-spotlight,
-.leader-dossier-card:focus-within .leader-spotlight {
-    opacity: 1;
+.leader-showcase-card.is-pulsing .showcase-portrait-reveal {
+    animation: showcasePortraitSettle 0.58s var(--ease-expo) 0.04s forwards;
 }
 
-/* Diagonal studio metallic glint sweep across portrait */
-.leader-sheen {
-    background: linear-gradient(
-        118deg,
-        transparent 24%,
-        rgba(255, 244, 214, 0.24) 48%,
-        transparent 64%
-    );
-    transform: translateX(-145%) skewX(-18deg);
-    transition: transform 0.9s var(--ease-expo);
-}
-
-.leader-dossier-card:hover .leader-sheen,
-.leader-dossier-card:focus-within .leader-sheen {
-    transform: translateX(155%) skewX(-18deg);
-}
-
-/* Precision golden lens ring framing portrait center subtly on hover */
-.leader-reticle {
+.showcase-stagger {
     opacity: 0;
-    transform: scale(1.12) rotate(-14deg);
-    transition: transform 0.75s var(--ease-expo), opacity 0.45s ease;
+    transform: translate3d(0, 10px, 0);
 }
 
-.leader-dossier-card:hover .leader-reticle,
-.leader-dossier-card:focus-within .leader-reticle {
-    opacity: 0.45;
-    transform: scale(1) rotate(0deg);
+.leader-showcase-card.is-pulsing .showcase-stagger {
+    animation: showcaseStaggerRise 0.48s var(--ease-expo) forwards;
 }
 
-/* Machined corner registration ticks */
-.leader-corner {
-    transition: transform 0.42s var(--ease-expo), opacity 0.35s ease, border-color 0.35s ease;
-    opacity: 0.48;
+.leader-showcase-card.is-pulsing .showcase-stagger-1 { animation-delay: 45ms; }
+.leader-showcase-card.is-pulsing .showcase-stagger-2 { animation-delay: 95ms; }
+.leader-showcase-card.is-pulsing .showcase-stagger-3 { animation-delay: 145ms; }
+.leader-showcase-card.is-pulsing .showcase-stagger-4 { animation-delay: 195ms; }
+.leader-showcase-card.is-pulsing .showcase-stagger-5 { animation-delay: 245ms; }
+
+@keyframes showcaseBeamDraw {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
 }
 
-.leader-dossier-card:hover .leader-corner,
-.leader-dossier-card:focus-within .leader-corner {
-    opacity: 1;
-    border-color: #F5C451;
-}
-
-.leader-dossier-card:hover .leader-corner-tl,
-.leader-dossier-card:focus-within .leader-corner-tl { transform: translate3d(5px, 5px, 0); }
-.leader-dossier-card:hover .leader-corner-tr,
-.leader-dossier-card:focus-within .leader-corner-tr { transform: translate3d(-5px, 5px, 0); }
-.leader-dossier-card:hover .leader-corner-bl,
-.leader-dossier-card:focus-within .leader-corner-bl { transform: translate3d(5px, -5px, 0); }
-.leader-dossier-card:hover .leader-corner-br,
-.leader-dossier-card:focus-within .leader-corner-br { transform: translate3d(-5px, -5px, 0); }
-
-/* Kinetic frosted-glass dossier curtain */
-.leader-curtain {
-    transform: translate3d(0, 102%, 0);
-    opacity: 0;
-    transition: transform 0.46s var(--ease-expo), opacity 0.32s ease;
-}
-
-.leader-dossier-card:hover .leader-curtain,
-.leader-dossier-card:focus-within .leader-curtain {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-}
-
-@media (hover: none) {
-    .leader-curtain {
-        transform: translate3d(0, 0, 0);
+@keyframes showcasePortraitSettle {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.975);
+    }
+    to {
         opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
     }
 }
 
-/* Bottom gold accent sweep rail */
-.leader-gold-rail {
+@keyframes showcaseStaggerRise {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Archival Editorial Leadership Portrait Plate (Zero Plastic Tilt, Sharp at Rest) */
+.leader-dossier-card {
+    --gx: 50%;
+    --gy: 32%;
+    --px: 0px;
+    --py: 0px;
+    position: relative;
+    transition:
+        transform 0.48s var(--ease-expo),
+        border-color 0.3s ease,
+        box-shadow 0.48s var(--ease-expo),
+        opacity 0.32s ease;
+}
+
+.leader-dossier-card:hover,
+.leader-dossier-card:focus-visible,
+.leader-dossier-card.is-selected {
+    transform: translate3d(0, -4px, 0);
+    border-color: rgba(110, 69, 31, 0.36);
+    box-shadow:
+        0 24px 48px -24px rgba(23, 17, 12, 0.24),
+        0 8px 18px -10px rgba(110, 69, 31, 0.14);
+}
+
+.leader-dossier-card.is-selected {
+    box-shadow:
+        0 0 0 1.5px rgba(180, 105, 9, 0.55),
+        0 24px 48px -24px rgba(23, 17, 12, 0.24);
+}
+
+/* Studio Cyclorama Backdrop: Isolated here so img multiply blends directly with zero seams */
+.leader-portrait-stage {
+    isolation: isolate;
+    background:
+        radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.78) 0%, transparent 64%),
+        linear-gradient(180deg, #FAF8F4 0%, #F4EFE6 78%, #ECE5D8 100%);
+}
+
+/* Subtle bottom floor feathering anchoring uniform crop into seam */
+.leader-portrait-stage::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 24px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, rgba(236, 229, 216, 0.52) 100%);
+}
+
+/* Pointer-Tracked Warm Gallery Key-Light behind Subject */
+.leader-studio-light {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        260px circle at var(--gx) var(--gy),
+        rgba(245, 196, 81, 0.22) 0%,
+        rgba(217, 145, 15, 0.06) 46%,
+        transparent 72%
+    );
+    opacity: 0;
+    transition: opacity 0.42s var(--ease-expo);
+}
+
+.leader-dossier-card:hover .leader-studio-light,
+.leader-dossier-card:focus-visible .leader-studio-light,
+.leader-dossier-card.is-selected .leader-studio-light {
+    opacity: 1;
+}
+
+/* Official Human Portrait: Razor-Sharp at Rest, Calibrated Seamless Multiply, Dignified Hover Glide */
+.leader-photo {
+    position: relative;
+    mix-blend-mode: multiply;
+    transform-origin: center bottom;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1.038) contrast(1.035) saturate(1.0);
+    transition:
+        transform 0.65s var(--ease-expo),
+        filter 0.45s var(--ease-expo);
+}
+
+.leader-dossier-card:hover .leader-photo,
+.leader-dossier-card:focus-visible .leader-photo,
+.leader-dossier-card.is-selected .leader-photo {
+    transform: translate3d(calc(var(--px) * 0.42), -3px, 0) scale(1.045);
+    filter: brightness(1.045) contrast(1.06) saturate(1.05);
+}
+
+/* Calm Editorial Spotlight: Gently tone down sibling saturation on desktop hover (Never Blur) */
+@media (hover: hover) and (pointer: fine) {
+    .leader-cards-grid:has(.leader-dossier-card:hover) .leader-dossier-card:not(:hover):not(.is-selected) {
+        opacity: 0.90;
+    }
+
+    .leader-cards-grid:has(.leader-dossier-card:hover) .leader-dossier-card:not(:hover):not(.is-selected) .leader-photo {
+        filter: brightness(1.038) contrast(1.01) saturate(0.82);
+    }
+}
+
+/* Precision Brass Museum Seam Line between Portrait & Nameplate */
+.leader-seam-accent {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, #593A1D 0%, #D9910F 65%, #F5C451 100%);
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform 0.52s var(--ease-expo);
 }
 
-.leader-dossier-card:hover .leader-gold-rail,
-.leader-dossier-card:focus-within .leader-gold-rail {
+.leader-dossier-card:hover .leader-seam-accent,
+.leader-dossier-card:focus-visible .leader-seam-accent,
+.leader-dossier-card.is-selected .leader-seam-accent {
     transform: scaleX(1);
 }
 
+/* Trailing Circular Action Island with Dual-Glyph Glide Micro-Interaction */
+.leader-action-island {
+    position: relative;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(110, 69, 31, 0.22);
+    background-color: #FAFAF8;
+    color: #25180E;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition:
+        background-color 0.28s var(--ease-expo),
+        border-color 0.28s var(--ease-expo),
+        color 0.28s var(--ease-expo),
+        transform 0.28s var(--ease-expo);
+}
+
+.leader-arrow-out,
+.leader-arrow-in {
+    position: absolute;
+    transition: transform 0.36s var(--ease-expo), opacity 0.26s ease;
+}
+
+.leader-arrow-out {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+}
+
+.leader-arrow-in {
+    transform: translate3d(-135%, 0, 0);
+    opacity: 0;
+}
+
+.leader-dossier-card:hover .leader-action-island,
+.leader-dossier-card:focus-visible .leader-action-island,
+.leader-dossier-card.is-selected .leader-action-island {
+    background-color: #17110C;
+    border-color: #17110C;
+    color: #FDE68A;
+}
+
+.leader-dossier-card:hover .leader-arrow-out,
+.leader-dossier-card:focus-visible .leader-arrow-out,
+.leader-dossier-card.is-selected .leader-arrow-out {
+    transform: translate3d(135%, 0, 0);
+    opacity: 0;
+}
+
+.leader-dossier-card:hover .leader-arrow-in,
+.leader-dossier-card:focus-visible .leader-arrow-in,
+.leader-dossier-card.is-selected .leader-arrow-in {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+}
+
 /* ==========================================================================
-   4. 3-SECOND CREATIVE LOGIN LAZY LOADER & BIDIRECTIONAL PAGE TRANSITIONS
+   4. GPU-COMPOSITED BIDIRECTIONAL WOVEN SCROLL & STICKMAN TRANSITION
+   Zero backdrop-filter repaint, zero SVG CSS drop-shadow, zero fake loader.
    ========================================================================== */
 
-/* Outgoing Curtain Veil */
 .scout-route-veil {
     position: fixed;
     inset: 0;
     z-index: 90;
-    background:
-        radial-gradient(circle at 50% 42%, rgba(110, 69, 31, 0.28) 0%, transparent 58%),
-        linear-gradient(to right, rgba(245, 196, 81, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(245, 196, 81, 0.04) 1px, transparent 1px),
-        #150F0B;
-    background-size: auto, 44px 44px, 44px 44px, auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     pointer-events: none;
+    visibility: hidden;
     opacity: 0;
-    transform: translate3d(0, 100%, 0);
-    transition: transform 0.52s var(--ease-curtain), opacity 0.26s ease;
-}
-
-/* Reverse direction wipe when leaving Login -> returning to Home */
-.scout-route-veil.is-reverse {
-    transform: translate3d(-100%, 0, 0);
+    contain: strict;
 }
 
 .scout-route-veil.is-active {
     pointer-events: auto;
+    visibility: visible;
     opacity: 1;
-    transform: translate3d(0, 0, 0);
 }
 
-/* Outer orbit ring on veil emblem */
-.scout-veil-ring {
-    animation: scoutVeilSpin 8s linear infinite;
+.scout-mat-stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
 }
 
-.scout-veil-progress-circle {
-    stroke-dasharray: 289.03;
-    stroke-dashoffset: 289.03;
-    transition: stroke 0.3s ease;
-}
-
-.scout-route-veil.is-complete .scout-veil-progress-circle {
-    stroke: #34D399;
-}
-
-.scout-veil-check {
+/* Pure GPU Opacity Scrim (No Full-Screen Backdrop Blur Repaint Jank) */
+.scout-mat-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(13, 9, 6, 0.72);
     opacity: 0;
-    transform: scale(0.5);
-    transition: opacity 0.32s var(--ease-expo), transform 0.38s var(--ease-expo);
+    transition: opacity 0.36s var(--ease-expo);
+    will-change: opacity;
 }
 
-.scout-route-veil.is-complete .scout-veil-check {
+.scout-route-veil.is-active .scout-mat-backdrop {
     opacity: 1;
-    transform: scale(1);
 }
 
-.scout-veil-emblem-wrap {
-    transition: transform 0.45s var(--ease-expo);
+/* Shared Archival Espresso-Linen Scroll Surface (Wider Pitch = Zero Moire Shimmer) */
+.scout-mat-curtain,
+.scout-entry-panel {
+    background-color: #16100B;
+    background-image:
+        radial-gradient(circle at 50% 44%, rgba(147, 107, 66, 0.22) 0%, transparent 56%),
+        repeating-linear-gradient(
+            0deg,
+            rgba(245, 196, 81, 0.032) 0px,
+            rgba(245, 196, 81, 0.032) 1px,
+            transparent 1px,
+            transparent 24px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.018) 0px,
+            rgba(255, 255, 255, 0.018) 1px,
+            transparent 1px,
+            transparent 64px
+        ),
+        linear-gradient(180deg, #1B130D 0%, #140E09 64%, #1D140E 100%);
 }
 
-.scout-route-veil.is-complete .scout-veil-emblem-wrap {
-    transform: scale(1.06);
+.scout-mat-curtain {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100dvh;
+    transform: translate3d(0, -100%, 0);
+    will-change: transform;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.78);
+    contain: layout style;
 }
 
-@keyframes scoutVeilSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+.scout-route-veil.is-return-mode .scout-mat-curtain {
+    box-shadow: 0 -24px 60px -12px rgba(0, 0, 0, 0.78);
 }
 
-/* Incoming Seamless Entry Reveal Curtain (eliminates hard white flash!) */
+/* Clean Architectural Matte-Brass Vertical Border Seams */
+.scout-mat-selvedge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    pointer-events: none;
+    border-left: 1px solid rgba(245, 196, 81, 0.20);
+    border-right: 1px solid rgba(245, 196, 81, 0.12);
+    background: linear-gradient(180deg, rgba(245, 196, 81, 0.06), rgba(147, 107, 66, 0.04));
+}
+
+.scout-mat-selvedge-left { left: 16px; }
+.scout-mat-selvedge-right { right: 16px; }
+
+/* Centered Quiet Editorial Crest */
+.scout-mat-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 1.5rem 2.25rem;
+    width: 100%;
+    max-width: 26rem;
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    will-change: transform, opacity;
+}
+
+.scout-crest-medallion {
+    position: relative;
+    width: 4.75rem;
+    height: 4.75rem;
+    border-radius: 9999px;
+    background: #20160F;
+    border: 1px solid rgba(245, 196, 81, 0.34);
+    box-shadow:
+        0 0 0 6px rgba(245, 196, 81, 0.06),
+        0 18px 36px -14px rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.scout-mat-rule {
+    display: block;
+    width: 44px;
+    height: 1.5px;
+    margin: 0.75rem auto;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, transparent, #F5C451, transparent);
+    transform: scaleX(0);
+    transform-origin: center;
+    will-change: transform;
+}
+
+/* 3D Cylindrical Bamboo Roller Bars (Top for Return Up, Bottom for Pull Down) */
+.scout-mat-roller {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 24px;
+    border-radius: 9999px;
+    background: linear-gradient(
+        180deg,
+        #C99647 0%,
+        #F5C451 24%,
+        #8D5C23 58%,
+        #492D10 88%,
+        #261608 100%
+    );
+    border-top: 1px solid rgba(255, 245, 214, 0.52);
+    border-bottom: 1px solid rgba(23, 14, 7, 0.92);
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.65),
+        0 2px 8px rgba(245, 196, 81, 0.20);
+}
+
+.scout-mat-roller-bottom {
+    bottom: -12px;
+    display: none;
+}
+
+.scout-mat-roller-top {
+    top: -12px;
+    display: none;
+    box-shadow:
+        0 -10px 26px rgba(0, 0, 0, 0.65),
+        0 2px 8px rgba(245, 196, 81, 0.20);
+}
+
+.scout-route-veil.is-mat-mode .scout-mat-roller-bottom {
+    display: block;
+}
+
+.scout-route-veil.is-return-mode .scout-mat-roller-top {
+    display: block;
+}
+
+/* Pure-GPU Translating Roller Grain (Replaces Laggy background-position Repaint) */
+.scout-mat-roller-clip {
+    position: absolute;
+    inset: 0 20px;
+    border-radius: 9999px;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.scout-mat-roller-grain {
+    position: absolute;
+    top: -18px;
+    left: 0;
+    right: 0;
+    height: 72px;
+    opacity: 0.42;
+    background-image: repeating-linear-gradient(
+        180deg,
+        rgba(23, 15, 9, 0.52) 0px,
+        rgba(23, 15, 9, 0.52) 2px,
+        rgba(255, 243, 205, 0.22) 2px,
+        rgba(255, 243, 205, 0.22) 6px
+    );
+    background-size: 100% 18px;
+    will-change: transform;
+}
+
+.scout-mat-roller-cap {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 20px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #FDE68A 0%, #B46909 55%, #4A2B0D 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.scout-mat-roller-cap-left { left: 6px; }
+.scout-mat-roller-cap-right { right: 6px; }
+
+.scout-mat-roller-knot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 26px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    border-radius: 6px;
+    background: linear-gradient(180deg, #593A1D 0%, #261A11 100%);
+    border: 1.5px solid #F5C451;
+}
+
+/* Articulated 60/120fps Scout Stickman Actor (Pure GPU Transform + Opacity, Zero CSS Filter) */
+.scout-stickman-actor {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 160px;
+    height: 190px;
+    margin-left: -80px;
+    z-index: 25;
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+/* Incoming Seamless Entry Reveal Curtain (Exact Pixel Match, Smooth Upward Lift on Both Pages) */
 .scout-entry-curtain {
     position: fixed;
     inset: 0;
     z-index: 88;
     pointer-events: none;
     display: none;
+    contain: strict;
 }
 
 html.scout-entry-to-login .scout-entry-curtain,
@@ -364,55 +900,65 @@ html.scout-entry-to-home .scout-entry-curtain {
 .scout-entry-panel {
     position: absolute;
     inset: 0;
-    background:
-        radial-gradient(circle at 50% 42%, rgba(110, 69, 31, 0.26) 0%, transparent 58%),
-        #150F0B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.72s var(--ease-curtain);
+    will-change: transform;
+    box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.78);
+}
+
+.scout-entry-brand {
+    opacity: 0.95;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 0.3s ease, transform 0.48s var(--ease-expo);
     will-change: transform, opacity;
 }
 
-.scout-entry-gold-edge {
-    position: absolute;
-    background: linear-gradient(90deg, transparent, #F5C451, transparent);
-    opacity: 0.85;
+html.scout-entry-reveal .scout-entry-brand {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0) scale(0.95);
 }
 
-/* Login arrival: lifts smoothly upward revealing the auth split canvas */
-html.scout-entry-to-login .scout-entry-panel {
-    transform: translate3d(0, 0, 0);
-    transition: transform 0.78s var(--ease-curtain), opacity 0.55s ease;
-}
-html.scout-entry-to-login .scout-entry-gold-edge {
+.scout-entry-roller {
+    position: absolute;
     left: 0;
     right: 0;
-    bottom: 0;
-    height: 2px;
-}
-html.scout-entry-to-login.scout-entry-reveal .scout-entry-panel {
-    transform: translate3d(0, -104%, 0);
+    bottom: -12px;
+    height: 24px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #C99647 0%, #F5C451 24%, #8D5C23 58%, #492D10 88%, #261608 100%);
+    border-top: 1px solid rgba(255, 245, 214, 0.52);
+    border-bottom: 1px solid rgba(23, 14, 7, 0.92);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
 }
 
-/* Home arrival (returning from Login): wipes smoothly to the right revealing fullscreen Hero */
-html.scout-entry-to-home .scout-entry-panel {
-    transform: translate3d(0, 0, 0);
-    transition: transform 0.76s var(--ease-curtain), opacity 0.55s ease;
+.scout-entry-roller-cap {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 20px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #FDE68A 0%, #B46909 55%, #4A2B0D 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
 }
-html.scout-entry-to-home .scout-entry-gold-edge {
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 2px;
-    background: linear-gradient(180deg, transparent, #F5C451, transparent);
-}
+
+.scout-entry-roller-cap-left { left: 6px; }
+.scout-entry-roller-cap-right { right: 6px; }
+
+/* Both Login arrival and Home return lift cleanly UPWARD out of frame with zero cut */
+html.scout-entry-to-login.scout-entry-reveal .scout-entry-panel,
 html.scout-entry-to-home.scout-entry-reveal .scout-entry-panel {
-    transform: translate3d(104%, 0, 0);
+    transform: translate3d(0, -108%, 0);
 }
 
 /* Subtle content settle during incoming arrival */
 html.scout-entry-to-login [data-page-enter],
 html.scout-entry-to-home [data-page-enter] {
     opacity: 0;
-    transform: translate3d(0, 18px, 0);
-    transition: opacity 0.7s var(--ease-expo) 0.22s, transform 0.75s var(--ease-expo) 0.22s;
+    transform: translate3d(0, 12px, 0);
+    transition: opacity 0.54s var(--ease-expo) 0.18s, transform 0.6s var(--ease-expo) 0.18s;
 }
 
 html.scout-entry-to-login.scout-entry-reveal [data-page-enter],
@@ -422,6 +968,15 @@ html.scout-entry-to-home.scout-entry-reveal [data-page-enter] {
 }
 
 /* Bespoke Cartographic Topographic Skeleton for Lazy-Loaded Leaflet Map */
+.scout-veil-ring {
+    animation: scoutVeilSpin 8s linear infinite;
+}
+
+@keyframes scoutVeilSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
 .scout-map-skeleton {
     background:
         radial-gradient(circle at 52% 48%, rgba(217, 145, 15, 0.14) 0%, transparent 56%),
@@ -514,6 +1069,44 @@ html.js-lazy-ready [data-lazy-reveal].is-revealed {
     background: #6E451F;
 }
 
+/* Mobile & Short-Viewport Adjustments for Stickman Mat Transition & Leaflet Controls */
+@media (max-width: 639px) {
+    .scout-mat-selvedge {
+        width: 8px;
+    }
+
+    .scout-mat-selvedge-left { left: 6px; }
+    .scout-mat-selvedge-right { right: 6px; }
+
+    .scout-mat-content {
+        padding: 0 1.25rem 3.5rem;
+    }
+
+    .leaflet-popup-content {
+        margin: 10px 12px !important;
+    }
+
+    .leaflet-control-zoom a {
+        width: 36px !important;
+        height: 36px !important;
+        line-height: 36px !important;
+        font-size: 16px !important;
+    }
+}
+
+@media (max-height: 540px) {
+    .scout-mat-content {
+        padding-bottom: 1rem;
+        transform: scale(0.86);
+    }
+
+    .scout-stickman-actor {
+        width: 124px;
+        height: 148px;
+        margin-left: -62px;
+    }
+}
+
 /* ==========================================================================
    6. REDUCED MOTION ACCESSIBILITY GUARD (MANDATORY)
    ========================================================================== */
@@ -535,20 +1128,53 @@ html.js-lazy-ready [data-lazy-reveal].is-revealed {
         display: none !important;
     }
 
+    .leader-showcase-card,
+    .showcase-gold-beam,
+    .showcase-portrait-reveal,
+    .showcase-stagger,
+    .scout-nav-header,
+    .scout-nav-indicator,
+    .scout-nav-link,
+    .scout-nav-cta,
+    .scout-menu-bar,
     .hero-bg-slide,
     .hero-slide-progress,
     .leader-dossier-card,
     .leader-photo,
-    .leader-sheen,
-    .leader-reticle,
-    .leader-corner,
-    .leader-curtain,
-    .leader-gold-rail,
+    .leader-studio-light,
+    .leader-seam-accent,
+    .leader-action-island,
+    .leader-arrow-out,
+    .leader-arrow-in,
     .scout-route-veil,
     .scout-veil-ring,
     .scout-map-scanline {
         animation: none !important;
         transition: none !important;
+    }
+
+    .showcase-gold-beam {
+        transform: scaleX(1) !important;
+    }
+
+    .showcase-portrait-reveal,
+    .showcase-stagger {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .scout-nav-header.is-nav-hidden {
+        transform: translate3d(0, calc(-100% - 20px), 0);
+        opacity: 0;
+    }
+
+    .hero-bg-slide,
+    .leader-dossier-card,
+    .leader-photo,
+    .leader-seam-accent,
+    .scout-route-veil,
+    .scout-veil-ring,
+    .scout-map-scanline {
         transform: none !important;
     }
 }
