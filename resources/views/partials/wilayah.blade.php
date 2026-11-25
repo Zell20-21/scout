@@ -100,13 +100,20 @@
         </div>
 
         <!-- Unified Geospatial Atlas + 40 Kecamatan Workbench -->
-        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+        <div
+            class="mt-5 grid grid-cols-1 gap-5 lg:gap-6 items-stretch"
+            :class="isMapFullView ? 'lg:grid-cols-1' : 'lg:grid-cols-12'"
+        >
 
             <!-- Left (7 cols): Lazy-Loaded Interactive Leaflet Map Canvas -->
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-scout-200/90 p-2.5 sm:p-3 shadow-sm flex flex-col justify-between space-y-2.5 min-w-0">
+            <div
+                :class="isMapFullView ? 'lg:col-span-12' : 'lg:col-span-7'"
+                class="bg-white rounded-2xl border border-scout-200/90 p-2.5 sm:p-3 shadow-sm flex flex-col justify-between space-y-2.5 min-w-0"
+            >
 
                 <div
-                    class="relative w-full h-[400px] sm:h-[490px] lg:h-[570px] rounded-xl overflow-hidden border border-scout-200/90 bg-scout-950"
+                    :class="isMapFullView ? 'lg:h-[700px]' : 'lg:h-[570px]'"
+                    class="relative w-full h-[400px] sm:h-[490px] rounded-xl overflow-hidden border border-scout-200/90 bg-scout-950"
                     @mouseleave="disableMapScrollZoom()"
                 >
                     <!-- Custom Creative Topographic Lazy-Load Skeleton (Shown while GeoJSON 2.9MB loads lazily) -->
@@ -149,13 +156,18 @@
                     <div x-show="mapReady" x-cloak class="absolute top-3 left-12 z-20" @mousedown.stop @dblclick.stop>
                         <button
                             type="button"
-                            @click="resetMapView()"
+                            @click="toggleFullView()"
                             class="map-glass-control inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold text-scout-950 hover:bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
                         >
-                            <svg class="w-3.5 h-3.5 text-scout-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <!-- Expand icon (shown when not full view) -->
+                            <svg x-show="!isMapFullView" class="w-3.5 h-3.5 text-scout-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
                             </svg>
-                            <span>Full View</span>
+                            <!-- Collapse icon (shown when full view) -->
+                            <svg x-show="isMapFullView" class="w-3.5 h-3.5 text-scout-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9V4m0 0H4m5 0L3 10m12-6v5m0 0h5m-5 0l6-6M9 15v5m0 0H4m5 0l-6 6m12-6h5m-5 0v5m0-5l6 6"></path>
+                            </svg>
+                            <span x-text="isMapFullView ? 'Perkecil Peta' : 'Full View'"></span>
                         </button>
                     </div>
 
@@ -283,7 +295,10 @@
             </div>
 
             <!-- Right (5 cols): Upgraded DATA 40 KECAMATAN Directory -->
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-scout-200/90 p-4 sm:p-5 shadow-sm flex flex-col justify-between space-y-4 min-w-0">
+            <div
+                :class="isMapFullView ? 'lg:col-span-12' : 'lg:col-span-5'"
+                class="bg-white rounded-2xl border border-scout-200/90 p-4 sm:p-5 shadow-sm flex flex-col justify-between space-y-4 min-w-0"
+            >
 
                 <div class="space-y-4">
                     <!-- Directory Header + Real Functional Sort Control -->

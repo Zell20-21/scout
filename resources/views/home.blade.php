@@ -503,6 +503,7 @@
             mapLoading: true,
             mapReady: false,
             mapError: false,
+            isMapFullView: false,
             activeSection: 'hero',
             activeWilayah: 'all',
             searchQuery: '',
@@ -966,6 +967,20 @@
                 if (scoutMapRuntime.map) {
                     scoutMapRuntime.map.setView([-6.55, 106.80], 10);
                 }
+            },
+
+            toggleFullView() {
+                this.isMapFullView = !this.isMapFullView;
+                this.$nextTick(() => {
+                    if (scoutMapRuntime.map) {
+                        scoutMapRuntime.map.invalidateSize();
+                    }
+                    setTimeout(() => {
+                        if (scoutMapRuntime.map) {
+                            scoutMapRuntime.map.invalidateSize();
+                        }
+                    }, 320);
+                });
             },
 
             setSort(mode) {
