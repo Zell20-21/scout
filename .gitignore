@@ -1,8 +1,13 @@
 *.log
+*.sql
+*.sql.gz
+*.dump
 .DS_Store
 .env
 .env.backup
+.env.backup-*
 .env.production
+/backup/
 .phpactor.json
 .phpunit.result.cache
 /.codex

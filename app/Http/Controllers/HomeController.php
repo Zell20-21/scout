@@ -10,6 +10,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class HomeController extends Controller
 {
     /**
+     * Daftar resmi pembagian wilayah Kwarcab Kabupaten Bogor (Romawi I-IV).
+     *
+     * @var list<string>
+     */
+    private const VALID_WILAYAH = [
+        'Wilayah I',
+        'Wilayah II',
+        'Wilayah III',
+        'Wilayah IV',
+    ];
+
+    /**
      * Tampilkan landing page utama Smart Scout
      */
     public function index()
@@ -20,28 +32,64 @@ class HomeController extends Controller
         // 2. Data 40 Kwarran
         $kwarrans = Kwarran::orderBy('nama')->get();
 
-        // 3. Agregasi Statistik Real-time
+        // 3. Agregasi Statistik Real-time dari koleksi $kwarrans (hindari query berulang)
+        $totalKwarran = $kwarrans->count();
+        $totalGudep = (int) $kwarrans->sum('jumlah_gudep');
+        $totalSiaga = (int) $kwarrans->sum('siaga');
+        $totalPenggalang = (int) $kwarrans->sum('penggalang');
+        $totalPenegak = (int) $kwarrans->sum('penegak');
+        $totalPandega = (int) $kwarrans->sum('pandega');
+        $grandTotal = (int) $kwarrans->sum('total_anggota');
+        $memberDivisor = max(1, $grandTotal);
+
         $stats = [
-            'total_kwarran' => Kwarran::count(),
-            'total_gudep' => Kwarran::sum('jumlah_gudep'),
-            'total_siaga' => Kwarran::sum('siaga'),
-            'total_penggalang' => Kwarran::sum('penggalang'),
-            'total_penegak' => Kwarran::sum('penegak'),
-            'total_pandega' => Kwarran::sum('pandega'),
-            'grand_total' => Kwarran::sum('total_anggota'),
-            'persen_siaga' => round((Kwarran::sum('siaga') / max(1, Kwarran::sum('total_anggota'))) * 100, 1),
-            'persen_penggalang' => round((Kwarran::sum('penggalang') / max(1, Kwarran::sum('total_anggota'))) * 100, 1),
-            'persen_penegak' => round((Kwarran::sum('penegak') / max(1, Kwarran::sum('total_anggota'))) * 100, 1),
-            'persen_pandega' => round((Kwarran::sum('pandega') / max(1, Kwarran::sum('total_anggota'))) * 100, 1),
+            'total_kwarran' => $totalKwarran,
+            'total_gudep' => $totalGudep,
+            'total_siaga' => $totalSiaga,
+            'total_penggalang' => $totalPenggalang,
+            'total_penegak' => $totalPenegak,
+            'total_pandega' => $totalPandega,
+            'grand_total' => $grandTotal,
+            'persen_siaga' => round(($totalSiaga / $memberDivisor) * 100, 1),
+            'persen_penggalang' => round(($totalPenggalang / $memberDivisor) * 100, 1),
+            'persen_penegak' => round(($totalPenegak / $memberDivisor) * 100, 1),
+            'persen_pandega' => round(($totalPandega / $memberDivisor) * 100, 1),
+            'max_gudep' => max(1, (int) $kwarrans->max('jumlah_gudep')),
         ];
 
-        // 4. Generate CAPTCHA sederhana & aman untuk form login e-Pusda
+        // 4. Ringkasan dinamis per Wilayah I-IV untuk Peta Atlas & Satu Data
+        $wilayahPalette = [
+            'Wilayah I' => '#6E451F',
+            'Wilayah II' => '#B45309',
+            'Wilayah III' => '#2D5A3D',
+            'Wilayah IV' => '#44403C',
+        ];
+        $gudepDivisor = max(1, $totalGudep);
+
+        $wilayahSummary = collect(self::VALID_WILAYAH)->map(function (string $wilayah) use ($kwarrans, $wilayahPalette, $gudepDivisor): array {
+            $group = $kwarrans->where('wilayah', $wilayah);
+            $gudep = (int) $group->sum('jumlah_gudep');
+            $topKwarran = $group->sortByDesc('jumlah_gudep')->first();
+
+            return [
+                'key' => $wilayah,
+                'code' => strtoupper($wilayah),
+                'swatch' => $wilayahPalette[$wilayah] ?? '#6E451F',
+                'kwarran_count' => $group->count(),
+                'gudep_total' => $gudep,
+                'gudep_share' => round(($gudep / $gudepDivisor) * 100, 1),
+                'top_kwarran' => $topKwarran?->nama ?? '-',
+                'top_gudep' => (int) ($topKwarran?->jumlah_gudep ?? 0),
+            ];
+        })->values()->all();
+
+        // 5. Generate CAPTCHA sederhana & aman untuk sesi portal e-Pusda
         if (! session()->has('scout_captcha')) {
             session(['scout_captcha' => strval(rand(1000, 9999))]);
         }
-        $captchaCode = session('scout_captcha');
+        $captchaCode = (string) session('scout_captcha');
 
-        return view('home', compact('leaders', 'kwarrans', 'stats', 'captchaCode'));
+        return view('home', compact('leaders', 'kwarrans', 'stats', 'wilayahSummary', 'captchaCode'));
     }
 
     /**
@@ -52,9 +100,18 @@ class HomeController extends Controller
     {
         $query = Kwarran::query();
 
-        // Filter Wilayah
+        // Filter Wilayah (4 Wilayah Romawi I-IV)
         if ($request->filled('wilayah') && $request->wilayah !== 'all') {
-            $query->where('wilayah', $request->wilayah);
+            $wilayah = trim((string) $request->wilayah);
+            if (! in_array($wilayah, self::VALID_WILAYAH, true)) {
+                return response()->json([
+                    'status' => 'success',
+                    'count' => 0,
+                    'data' => [],
+                ]);
+            }
+
+            $query->where('wilayah', $wilayah);
         }
 
         // Pencarian aman dengan prepared statement parameter binding

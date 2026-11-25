@@ -1,0 +1,554 @@
+/* ==========================================================================
+   Smart Scout - Kwarcab Gerakan Pramuka Kabupaten Bogor
+   Design System, Fullscreen 3-Slide Hero, Glass Nav, 3D Human Portraits &
+   3-Second Creative Lazy Load + Bidirectional Page Transitions
+   ========================================================================== */
+
+:root {
+    --scout-canvas: #FAFAF8;
+    --scout-surface: #F3F0EA;
+    --scout-ink: #17110C;
+    --scout-umber: #261A11;
+    --scout-accent: #6E451F;
+    --scout-gold: #D9910F;
+    --scout-gold-soft: #F5C451;
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+html {
+    scroll-padding-top: 5.75rem;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'ss01';
+    text-rendering: optimizeLegibility;
+}
+
+.text-balance {
+    text-wrap: balance;
+}
+
+.display-tight {
+    letter-spacing: -0.035em;
+}
+
+.heading-tight {
+    letter-spacing: -0.025em;
+}
+
+/* Photographic directional editorial scrim (Hero & Login canvas) */
+.hero-scout-scrim {
+    background:
+        linear-gradient(104deg, rgba(16, 11, 7, 0.94) 0%, rgba(21, 14, 9, 0.78) 42%, rgba(21, 14, 9, 0.30) 74%, rgba(16, 11, 7, 0.56) 100%),
+        linear-gradient(180deg, rgba(14, 9, 6, 0.54) 0%, rgba(14, 9, 6, 0.08) 38%, rgba(16, 11, 7, 0.92) 100%);
+}
+
+.login-scout-scrim {
+    background:
+        linear-gradient(160deg, rgba(18, 12, 8, 0.88) 0%, rgba(26, 18, 12, 0.72) 48%, rgba(16, 11, 7, 0.95) 100%);
+}
+
+/* ==========================================================================
+   1. FULLSCREEN 3-SLIDE HERO CINEMATIC MOTION
+   ========================================================================== */
+
+.hero-bg-slide {
+    opacity: 0;
+    transform: scale(1.07);
+    transition:
+        opacity 1.35s var(--ease-expo),
+        transform 7.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    will-change: opacity, transform;
+}
+
+.hero-bg-slide.is-active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+/* ==========================================================================
+   2. ADAPTIVE FROSTED-GLASS NAVBAR (Floating over Hero -> Docked Light Glass)
+   ========================================================================== */
+
+.scout-nav-shell {
+    transition:
+        background-color 0.38s var(--ease-expo),
+        border-color 0.38s var(--ease-expo),
+        box-shadow 0.38s var(--ease-expo),
+        transform 0.38s var(--ease-expo),
+        border-radius 0.38s var(--ease-expo);
+}
+
+.scout-nav-shell.is-over-hero {
+    background: linear-gradient(180deg, rgba(22, 15, 10, 0.54) 0%, rgba(22, 15, 10, 0.34) 100%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 18px 42px -18px rgba(0, 0, 0, 0.55);
+}
+
+.scout-nav-shell.is-scrolled {
+    background: rgba(250, 250, 248, 0.84);
+    -webkit-backdrop-filter: blur(24px) saturate(185%);
+    backdrop-filter: blur(24px) saturate(185%);
+    border: 1px solid rgba(36, 25, 17, 0.10);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.90),
+        0 12px 32px -14px rgba(23, 17, 12, 0.14);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .scout-nav-shell.is-over-hero {
+        background: rgba(23, 17, 12, 0.96);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .scout-nav-shell.is-scrolled {
+        background: #FAFAF8;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* ==========================================================================
+   3. PREMIUM HUMAN LEADERSHIP PROFILE CARDS (3D Parallax, Sheen & Curtain)
+   ========================================================================== */
+
+.leader-dossier-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --gx: 50%;
+    --gy: 35%;
+    --px: 0px;
+    --py: 0px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition:
+        transform 0.55s var(--ease-expo),
+        border-color 0.35s ease,
+        box-shadow 0.45s var(--ease-expo);
+}
+
+.leader-dossier-card.is-tilting {
+    transition:
+        transform 0.08s linear,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+}
+
+.leader-dossier-card:hover,
+.leader-dossier-card:focus-within {
+    border-color: rgba(185, 134, 62, 0.58);
+    box-shadow:
+        0 28px 54px -24px rgba(23, 17, 12, 0.28),
+        0 8px 20px -10px rgba(110, 69, 31, 0.18);
+}
+
+/* Plane 1: Topographic contour background parallax (moves opposite cursor) */
+.leader-topo-bg {
+    transform: translate3d(calc(var(--px) * -1), calc(var(--py) * -1), 0) scale(1.06);
+    transition: transform 0.65s var(--ease-expo), opacity 0.45s ease;
+    opacity: 0.45;
+}
+
+.leader-dossier-card:hover .leader-topo-bg,
+.leader-dossier-card:focus-within .leader-topo-bg {
+    opacity: 0.85;
+}
+
+/* Human portrait photo subtle depth zoom + pointer parallax + warm editorial grade */
+.leader-photo {
+    transform: scale(1.02) translate3d(calc(var(--px) * 0.42), calc(var(--py) * 0.35), 0);
+    filter: contrast(1.03) saturate(0.96);
+    transition:
+        transform 0.72s var(--ease-expo),
+        filter 0.52s ease;
+}
+
+.leader-dossier-card:hover .leader-photo,
+.leader-dossier-card:focus-within .leader-photo {
+    transform: scale(1.075) translate3d(calc(var(--px) * 0.55), calc(var(--py) * 0.42 - 4px), 0);
+    filter: contrast(1.06) saturate(1.05);
+}
+
+/* Dynamic pointer spotlight over portrait stage */
+.leader-spotlight {
+    background: radial-gradient(
+        280px circle at var(--gx) var(--gy),
+        rgba(245, 196, 81, 0.24),
+        rgba(154, 109, 67, 0.08) 45%,
+        transparent 72%
+    );
+    opacity: 0;
+    transition: opacity 0.38s var(--ease-expo);
+}
+
+.leader-dossier-card:hover .leader-spotlight,
+.leader-dossier-card:focus-within .leader-spotlight {
+    opacity: 1;
+}
+
+/* Diagonal studio metallic glint sweep across portrait */
+.leader-sheen {
+    background: linear-gradient(
+        118deg,
+        transparent 24%,
+        rgba(255, 244, 214, 0.24) 48%,
+        transparent 64%
+    );
+    transform: translateX(-145%) skewX(-18deg);
+    transition: transform 0.9s var(--ease-expo);
+}
+
+.leader-dossier-card:hover .leader-sheen,
+.leader-dossier-card:focus-within .leader-sheen {
+    transform: translateX(155%) skewX(-18deg);
+}
+
+/* Precision golden lens ring framing portrait center subtly on hover */
+.leader-reticle {
+    opacity: 0;
+    transform: scale(1.12) rotate(-14deg);
+    transition: transform 0.75s var(--ease-expo), opacity 0.45s ease;
+}
+
+.leader-dossier-card:hover .leader-reticle,
+.leader-dossier-card:focus-within .leader-reticle {
+    opacity: 0.45;
+    transform: scale(1) rotate(0deg);
+}
+
+/* Machined corner registration ticks */
+.leader-corner {
+    transition: transform 0.42s var(--ease-expo), opacity 0.35s ease, border-color 0.35s ease;
+    opacity: 0.48;
+}
+
+.leader-dossier-card:hover .leader-corner,
+.leader-dossier-card:focus-within .leader-corner {
+    opacity: 1;
+    border-color: #F5C451;
+}
+
+.leader-dossier-card:hover .leader-corner-tl,
+.leader-dossier-card:focus-within .leader-corner-tl { transform: translate3d(5px, 5px, 0); }
+.leader-dossier-card:hover .leader-corner-tr,
+.leader-dossier-card:focus-within .leader-corner-tr { transform: translate3d(-5px, 5px, 0); }
+.leader-dossier-card:hover .leader-corner-bl,
+.leader-dossier-card:focus-within .leader-corner-bl { transform: translate3d(5px, -5px, 0); }
+.leader-dossier-card:hover .leader-corner-br,
+.leader-dossier-card:focus-within .leader-corner-br { transform: translate3d(-5px, -5px, 0); }
+
+/* Kinetic frosted-glass dossier curtain */
+.leader-curtain {
+    transform: translate3d(0, 102%, 0);
+    opacity: 0;
+    transition: transform 0.46s var(--ease-expo), opacity 0.32s ease;
+}
+
+.leader-dossier-card:hover .leader-curtain,
+.leader-dossier-card:focus-within .leader-curtain {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .leader-curtain {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+    }
+}
+
+/* Bottom gold accent sweep rail */
+.leader-gold-rail {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.52s var(--ease-expo);
+}
+
+.leader-dossier-card:hover .leader-gold-rail,
+.leader-dossier-card:focus-within .leader-gold-rail {
+    transform: scaleX(1);
+}
+
+/* ==========================================================================
+   4. 3-SECOND CREATIVE LOGIN LAZY LOADER & BIDIRECTIONAL PAGE TRANSITIONS
+   ========================================================================== */
+
+/* Outgoing Curtain Veil */
+.scout-route-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(110, 69, 31, 0.28) 0%, transparent 58%),
+        linear-gradient(to right, rgba(245, 196, 81, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 196, 81, 0.04) 1px, transparent 1px),
+        #150F0B;
+    background-size: auto, 44px 44px, 44px 44px, auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+    transition: transform 0.52s var(--ease-curtain), opacity 0.26s ease;
+}
+
+/* Reverse direction wipe when leaving Login -> returning to Home */
+.scout-route-veil.is-reverse {
+    transform: translate3d(-100%, 0, 0);
+}
+
+.scout-route-veil.is-active {
+    pointer-events: auto;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+/* Outer orbit ring on veil emblem */
+.scout-veil-ring {
+    animation: scoutVeilSpin 8s linear infinite;
+}
+
+.scout-veil-progress-circle {
+    stroke-dasharray: 289.03;
+    stroke-dashoffset: 289.03;
+    transition: stroke 0.3s ease;
+}
+
+.scout-route-veil.is-complete .scout-veil-progress-circle {
+    stroke: #34D399;
+}
+
+.scout-veil-check {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.32s var(--ease-expo), transform 0.38s var(--ease-expo);
+}
+
+.scout-route-veil.is-complete .scout-veil-check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.scout-veil-emblem-wrap {
+    transition: transform 0.45s var(--ease-expo);
+}
+
+.scout-route-veil.is-complete .scout-veil-emblem-wrap {
+    transform: scale(1.06);
+}
+
+@keyframes scoutVeilSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Incoming Seamless Entry Reveal Curtain (eliminates hard white flash!) */
+.scout-entry-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 88;
+    pointer-events: none;
+    display: none;
+}
+
+html.scout-entry-to-login .scout-entry-curtain,
+html.scout-entry-to-home .scout-entry-curtain {
+    display: block;
+}
+
+.scout-entry-panel {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(110, 69, 31, 0.26) 0%, transparent 58%),
+        #150F0B;
+    will-change: transform, opacity;
+}
+
+.scout-entry-gold-edge {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, #F5C451, transparent);
+    opacity: 0.85;
+}
+
+/* Login arrival: lifts smoothly upward revealing the auth split canvas */
+html.scout-entry-to-login .scout-entry-panel {
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.78s var(--ease-curtain), opacity 0.55s ease;
+}
+html.scout-entry-to-login .scout-entry-gold-edge {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+}
+html.scout-entry-to-login.scout-entry-reveal .scout-entry-panel {
+    transform: translate3d(0, -104%, 0);
+}
+
+/* Home arrival (returning from Login): wipes smoothly to the right revealing fullscreen Hero */
+html.scout-entry-to-home .scout-entry-panel {
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.76s var(--ease-curtain), opacity 0.55s ease;
+}
+html.scout-entry-to-home .scout-entry-gold-edge {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    background: linear-gradient(180deg, transparent, #F5C451, transparent);
+}
+html.scout-entry-to-home.scout-entry-reveal .scout-entry-panel {
+    transform: translate3d(104%, 0, 0);
+}
+
+/* Subtle content settle during incoming arrival */
+html.scout-entry-to-login [data-page-enter],
+html.scout-entry-to-home [data-page-enter] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity 0.7s var(--ease-expo) 0.22s, transform 0.75s var(--ease-expo) 0.22s;
+}
+
+html.scout-entry-to-login.scout-entry-reveal [data-page-enter],
+html.scout-entry-to-home.scout-entry-reveal [data-page-enter] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+/* Bespoke Cartographic Topographic Skeleton for Lazy-Loaded Leaflet Map */
+.scout-map-skeleton {
+    background:
+        radial-gradient(circle at 52% 48%, rgba(217, 145, 15, 0.14) 0%, transparent 56%),
+        linear-gradient(to right, rgba(245, 196, 81, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 196, 81, 0.06) 1px, transparent 1px),
+        #1B140E;
+    background-size: auto, 32px 32px, 32px 32px, auto;
+}
+
+.scout-map-scanline {
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(245, 196, 81, 0.24) 50%,
+        transparent 100%
+    );
+    animation: scoutMapScan 2.1s var(--ease-expo) infinite;
+}
+
+@keyframes scoutMapScan {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(220%); }
+}
+
+/* Progressive Below-the-Fold Reveal (Safe: visible by default without js-lazy-ready) */
+html.js-lazy-ready [data-lazy-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+    transition:
+        opacity 0.62s var(--ease-expo) var(--reveal-delay, 0ms),
+        transform 0.68s var(--ease-expo) var(--reveal-delay, 0ms);
+}
+
+html.js-lazy-ready [data-lazy-reveal].is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
+   5. MAP GLASS HUD & SCROLLBAR REFINEMENTS
+   ========================================================================== */
+
+.map-glass-control {
+    background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(36, 25, 17, 0.12);
+    box-shadow: 0 8px 24px -10px rgba(23, 17, 12, 0.24);
+}
+
+.map-glass-dock {
+    background: rgba(23, 17, 12, 0.86);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.55);
+}
+
+.leaflet-container {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+    background: #EDEAE3 !important;
+}
+
+.leaflet-interactive:focus {
+    outline: none;
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: 0.875rem !important;
+    border: 1px solid #E5DCCD !important;
+    box-shadow: 0 18px 36px -14px rgba(23, 17, 12, 0.26) !important;
+}
+
+.scout-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.scout-scroll::-webkit-scrollbar-track {
+    background: #F4EFE6;
+    border-radius: 9999px;
+}
+
+.scout-scroll::-webkit-scrollbar-thumb {
+    background: #C4A582;
+    border-radius: 9999px;
+}
+
+.scout-scroll::-webkit-scrollbar-thumb:hover {
+    background: #6E451F;
+}
+
+/* ==========================================================================
+   6. REDUCED MOTION ACCESSIBILITY GUARD (MANDATORY)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    html.js-lazy-ready [data-lazy-reveal],
+    html.scout-entry-to-login [data-page-enter],
+    html.scout-entry-to-home [data-page-enter] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .scout-entry-curtain {
+        display: none !important;
+    }
+
+    .hero-bg-slide,
+    .hero-slide-progress,
+    .leader-dossier-card,
+    .leader-photo,
+    .leader-sheen,
+    .leader-reticle,
+    .leader-corner,
+    .leader-curtain,
+    .leader-gold-rail,
+    .scout-route-veil,
+    .scout-veil-ring,
+    .scout-map-scanline {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}

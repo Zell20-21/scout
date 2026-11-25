@@ -2,18 +2,43 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kwarran;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 
 class AuthController extends Controller
 {
     /**
+     * Tampilkan halaman masuk khusus Portal e-Pusda.
+     */
+    public function showLoginForm(): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
+        if (! session()->has('scout_captcha')) {
+            session(['scout_captcha' => strval(rand(1000, 9999))]);
+        }
+
+        $captchaCode = (string) session('scout_captcha');
+        $portalSummary = [
+            'total_kwarran' => Kwarran::count(),
+            'total_gudep' => (int) Kwarran::sum('jumlah_gudep'),
+        ];
+
+        return view('auth.login', compact('captchaCode', 'portalSummary'));
+    }
+
+    /**
      * Proses Login ke Portal e-Pusda
      * Menggunakan proteksi SQL Injection, validasi ketat, CSRF, dan rate limiting
      */
-    public function login(Request $request)
+    public function login(Request $request): RedirectResponse
     {
         // 1. Validasi input ketat (mencegah payload berbahaya)
         $validated = $request->validate([
@@ -66,10 +91,10 @@ class AuthController extends Controller
     /**
      * Tampilan Dashboard Internal e-Pusda (Setelah Login)
      */
-    public function dashboard()
+    public function dashboard(): View|RedirectResponse
     {
         if (! Auth::check()) {
-            return redirect()->route('home')->with('info', 'Silakan masuk terlebih dahulu untuk mengakses dashboard e-Pusda.');
+            return redirect()->route('portal.login.form')->with('info', 'Silakan masuk terlebih dahulu untuk mengakses dashboard e-Pusda.');
         }
 
         $user = Auth::user();
@@ -80,7 +105,7 @@ class AuthController extends Controller
     /**
      * Logout dari Portal e-Pusda
      */
-    public function logout(Request $request)
+    public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
         $request->session()->invalidate();

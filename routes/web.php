@@ -22,7 +22,8 @@ Route::get('/api/kwarrans', [HomeController::class, 'getKwarrans'])->name('api.k
 Route::get('/api/refresh-captcha', [HomeController::class, 'refreshCaptcha'])->name('api.refresh-captcha');
 Route::get('/export/csv', [HomeController::class, 'exportCsv'])->name('export.csv');
 
-// Portal e-Pusda Auth & Dashboard (Optional login)
+// Portal e-Pusda Auth & Dashboard (Dedicated Login Page)
+Route::get('/portal/login', [AuthController::class, 'showLoginForm'])->name('portal.login.form');
 Route::post('/portal/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('portal.login');
 Route::post('/portal/logout', [AuthController::class, 'logout'])->name('portal.logout');
 Route::get('/portal/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');

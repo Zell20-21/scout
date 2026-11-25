@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Kwarran;
+use App\Models\Leader;
+use App\Models\User;
 use Database\Seeders\ScoutDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -31,10 +34,53 @@ class ScoutWebTest extends TestCase
         $response->assertSee('Satu Data Pramuka Kabupaten Bogor', false);
         $response->assertSee('Portal e-Pusda Kwarcab Kabupaten Bogor', false);
         $response->assertSee('Lokasi & Kontak Kwarcab', false);
+        $response->assertSee('WILAYAH I', false);
+        $response->assertSee('WILAYAH IV', false);
+        $response->assertDontSee('WILAYAH 5', false);
+        $response->assertSee('Data anggota per golongan (Siaga/Penggalang/Penegak/Pandega) belum tersedia dari database legacy', false);
+        $response->assertSee(route('portal.login.form'), false);
+        $response->assertSee('hero-pramuka-bogor.jpg', false);
+        $response->assertSee('hero-pramuka-kemah.jpg', false);
+        $response->assertSee('hero-pramuka-bakti.jpg', false);
+        $response->assertSee('images/leaders/ka_mabicab.png', false);
+        $response->assertSee('images/leaders/ka_kwarcab.png', false);
+        $response->assertSee('data-route-veil="login"', false);
+        $response->assertSee('scoutMapRuntime', false);
+        $response->assertSee('isPointInGeometry', false);
+        $response->assertDontSee('Api Unggun Pramuka', false);
+        $response->assertDontSee('epusda-login-modal-title', false);
+
+        // Footer should not duplicate the CSV download button from Satu Data
+        $html = $response->getContent();
+        $footerPos = strpos($html, '<footer');
+        $this->assertNotFalse($footerPos);
+        $footerHtml = substr($html, $footerPos);
+        $this->assertStringNotContainsString(route('export.csv'), $footerHtml);
     }
 
     /**
-     * Test API returns 40 kwarrans
+     * Test dedicated Portal e-Pusda login page renders cleanly and handles redirects
+     */
+    public function test_dedicated_portal_login_page_renders_and_handles_redirects(): void
+    {
+        $guestDashboard = $this->get('/portal/dashboard');
+        $guestDashboard->assertRedirect(route('portal.login.form'));
+
+        $loginPage = $this->get('/portal/login?role=kwarran');
+        $loginPage->assertStatus(200);
+        $loginPage->assertSee('Masuk ke Portal e-Pusda', false);
+        $loginPage->assertSee('Kode Keamanan (4 Digit)', false);
+        $loginPage->assertSee('data-route-veil="home"', false);
+        $loginPage->assertSee('kwarran', false);
+        $this->assertNotEmpty(session('scout_captcha'));
+
+        $user = User::where('email', 'admin@pramukakabbogor.or.id')->firstOrFail();
+        $authenticatedLoginPage = $this->actingAs($user)->get('/portal/login');
+        $authenticatedLoginPage->assertRedirect(route('dashboard'));
+    }
+
+    /**
+     * Test API returns 40 kwarrans and filters Roman Wilayah I-IV correctly
      */
     public function test_api_kwarrans_returns_data(): void
     {
@@ -63,6 +109,14 @@ class ScoutWebTest extends TestCase
             ],
         ]);
         $this->assertEquals(40, $response->json('count'));
+
+        $wilayahOne = $this->get('/api/kwarrans?wilayah=Wilayah%20I');
+        $wilayahOne->assertStatus(200);
+        $this->assertSame(10, $wilayahOne->json('count'));
+
+        $removedWilayahFive = $this->get('/api/kwarrans?wilayah=Wilayah%205');
+        $removedWilayahFive->assertStatus(200);
+        $this->assertSame(0, $removedWilayahFive->json('count'));
     }
 
     /**
@@ -118,5 +172,19 @@ class ScoutWebTest extends TestCase
         $dashboardResponse = $this->get('/portal/dashboard');
         $dashboardResponse->assertStatus(200);
         $dashboardResponse->assertSee('Portal e-Pusda', false);
+    }
+
+    /**
+     * Test ScoutDataSeeder is idempotent and enforces 40 kwarrans / 4,440 gudep / 6 leaders
+     */
+    public function test_scout_data_seeder_is_idempotent(): void
+    {
+        $this->seed(ScoutDataSeeder::class);
+
+        $this->assertSame(6, Leader::count());
+        $this->assertSame(40, Kwarran::count());
+        $this->assertSame(4440, (int) Kwarran::sum('jumlah_gudep'));
+        $this->assertSame(0, (int) Kwarran::sum('total_anggota'));
+        $this->assertSame(3, User::count());
     }
 }
