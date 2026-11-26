@@ -109,8 +109,8 @@
     <header class="sticky top-0 z-30 bg-[#17110C]/95 backdrop-blur-xl border-b border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
-                <a href="{{ route('home') }}" class="w-11 h-11 rounded-xl bg-white/10 border border-white/15 p-0.5 flex items-center justify-center flex-shrink-0">
-                    <img src="{{ asset('images/logo-smart-scout.svg') }}" alt="Lambang Kabupaten Bogor" width="28" height="34" class="w-full h-full object-contain">
+                <a href="{{ route('home') }}" class="flex items-center flex-shrink-0">
+                    <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Logo Smart Scout" width="44" height="70" class="h-12 sm:h-14 w-auto object-contain">
                 </a>
                 <div class="leading-tight min-w-0">
                     <div class="flex items-baseline gap-1.5">
@@ -167,9 +167,7 @@
         <!-- Centered Rekapitulasi Bar -->
         <section class="rounded-2xl bg-[#241A12] border border-white/10 p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-14 h-14 rounded-xl bg-white/10 border border-white/15 p-1 flex items-center justify-center flex-shrink-0">
-                    <img src="{{ asset('images/logo-smart-scout.svg') }}" alt="Logo" class="w-full h-full object-contain">
-                </div>
+                <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Logo Smart Scout" class="h-16 sm:h-20 w-auto object-contain flex-shrink-0">
                 <div>
                     <div class="text-[11px] font-extrabold uppercase tracking-wider text-amberScout-400">
                         REKAPITULASI {{ $displayInstansi }}

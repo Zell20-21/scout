@@ -27,7 +27,7 @@
     ];
 @endphp
 
-<!-- ================= 5. PORTAL E-PUSDA (INTERACTIVE ROLE INDEX + DEDICATED PAGE GATEWAY) ================= -->
+<!-- ================= 5. PORTAL e-Pandu (INTERACTIVE ROLE INDEX + DEDICATED PAGE GATEWAY) ================= -->
 <section
     id="epusda"
     x-data="{ activeTier: 'kwarcab' }"
@@ -41,7 +41,7 @@
             <div data-lazy-reveal class="lg:col-span-7 space-y-6 sm:space-y-7">
                 <div class="space-y-2 sm:space-y-2.5 max-w-2xl">
                     <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white heading-tight leading-[1.14] text-balance">
-                        Portal e-Pusda Kwarcab Kabupaten Bogor
+                        Portal e-Pandu Kwarcab Kabupaten Bogor
                     </h2>
                     <p class="text-sm sm:text-base text-scout-300 leading-relaxed max-w-[60ch]">
                         Sistem layanan internal bagi pengurus terdaftar menggunakan Nomor Induk Anggota (NIA) atau alamat email resmi kwartir.
@@ -49,7 +49,7 @@
                 </div>
 
                 <!-- Selectable Typographic Role Rows (Crisp Top-Right State on Mobile & Tablet) -->
-                <div class="border-t border-white/10 divide-y divide-white/10" role="radiogroup" aria-label="Tingkatan hak akses Portal e-Pusda">
+                <div class="border-t border-white/10 divide-y divide-white/10" role="radiogroup" aria-label="Tingkatan hak akses Portal e-Pandu">
                     @foreach($portalTiers as $tier)
                         <button
                             type="button"
@@ -89,29 +89,27 @@
             <div data-lazy-reveal data-reveal-delay="80ms" class="lg:col-span-5 lg:mt-2">
                 <div class="rounded-2xl bg-scout-950 text-white border border-scout-800 p-5 sm:p-7 lg:p-8 shadow-xl space-y-5 sm:space-y-6">
                     <div class="flex items-center gap-3.5 pb-4 sm:pb-5 border-b border-white/10">
-                        <div class="w-14 h-14 rounded-xl bg-white/[0.07] border border-white/15 p-1 flex items-center justify-center flex-shrink-0">
-                            <img
-                                src="{{ asset('images/logo-smart-scout.svg') }}"
-                                alt=""
-                                width="28"
-                                height="35"
-                                loading="lazy"
-                                class="w-full h-full object-contain"
-                            >
-                        </div>
+                        <img
+                            src="{{ asset('images/logo-smart-scout.png') }}"
+                            alt="Logo Smart Scout"
+                            width="64"
+                            height="100"
+                            loading="lazy"
+                            class="h-16 sm:h-20 w-auto object-contain flex-shrink-0 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
+                        >
                         <div class="min-w-0">
                             <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-amberScout-400">
                                 Akses Internal Pengurus
                             </p>
                             <h3 class="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-snug">
-                                Halaman Masuk e-Pusda
+                                Halaman Masuk e-Pandu
                             </h3>
                         </div>
                     </div>
 
                     <div class="space-y-3 text-sm text-scout-200 leading-relaxed">
                         <p>
-                            Formulir autentikasi e-Pusda kini tersedia pada halaman khusus dengan pilihan hak akses, verifikasi kode keamanan, dan dukungan akun uji coba lokal.
+                            Formulir autentikasi e-Pandu kini tersedia pada halaman khusus dengan pilihan hak akses, verifikasi kode keamanan, dan dukungan akun uji coba lokal.
                         </p>
                         <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 px-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs">
                             <span class="text-scout-300">Peran terpilih</span>
@@ -126,22 +124,22 @@
                         <a
                             href="{{ route('dashboard') }}"
                             data-route-veil="login"
-                            data-veil-title="Dashboard e-Pusda"
+                            data-veil-title="Dashboard e-Pandu"
                             data-veil-subtitle="Membuka ruang kerja pengurus..."
                             class="w-full min-h-[48px] px-5 py-3 rounded-xl bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 font-extrabold text-sm tracking-tight transition-all active:scale-[0.985] flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-200 focus-visible:ring-offset-2 focus-visible:ring-offset-scout-950"
                         >
-                            <span>Buka Dashboard e-Pusda</span>
+                            <span>Buka Dashboard e-Pandu</span>
                         </a>
                     @else
                         <a
                             :href="'{{ route('portal.login.form') }}?role=' + activeTier"
                             href="{{ route('portal.login.form') }}"
                             data-route-veil="login"
-                            data-veil-title="Portal e-Pusda"
+                            data-veil-title="Portal e-Pandu"
                             data-veil-subtitle="Membuka halaman autentikasi pengurus..."
                             class="w-full min-h-[48px] px-5 py-3 rounded-xl bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 font-extrabold text-sm tracking-tight shadow-lg shadow-black/25 transition-all active:scale-[0.985] flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-200 focus-visible:ring-offset-2 focus-visible:ring-offset-scout-950"
                         >
-                            <span>Masuk e-Pusda</span>
+                            <span>Masuk e-Pandu</span>
                             <svg class="w-4 h-4 text-scout-950 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                             </svg>
@@ -150,7 +148,7 @@
 
                     <p class="pt-4 border-t border-white/10 text-xs text-scout-300 leading-relaxed">
                         Belum memiliki akun atau perlu pemulihan kata sandi? Hubungi Sekretariat Kwarcab pada bagian
-                        <a href="#kontak" class="font-bold text-amberScout-200 hover:text-white underline underline-offset-4">
+                        <a href="#kontak" @click.prevent="selectNavSection('kontak')" class="font-bold text-amberScout-200 hover:text-white underline underline-offset-4">
                             Lokasi &amp; Kontak
                         </a>.
                     </p>

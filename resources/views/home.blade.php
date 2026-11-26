@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Smart Scout - Kwartir Cabang Gerakan Pramuka Kabupaten Bogor')
+@section('title', 'Smart Scout')
 
 @section('content')
 <div
@@ -19,7 +19,7 @@
             ['id' => 'pimpinan', 'label' => 'Pimpinan'],
             ['id' => 'wilayah', 'label' => 'Wilayah & Kwarran'],
             ['id' => 'satudata', 'label' => 'Satu Data'],
-            ['id' => 'epusda', 'label' => 'e-Pusda'],
+            ['id' => 'epusda', 'label' => 'e-Pandu'],
             ['id' => 'kontak', 'label' => 'Kontak'],
         ];
     @endphp
@@ -32,40 +32,8 @@
     >
         <div
             :class="{ 'is-scrolled': navScrolled, 'is-over-hero': !navScrolled }"
-            class="scout-nav-shell is-over-hero pointer-events-auto max-w-7xl mx-auto rounded-2xl sm:rounded-[1.125rem] px-2.5 sm:px-4 min-h-[58px] sm:min-h-[62px] py-1.5 sm:py-2 flex items-center justify-between gap-2 sm:gap-3"
+            class="scout-nav-shell is-over-hero pointer-events-auto w-full lg:w-fit max-w-7xl mx-auto rounded-2xl px-2 sm:px-2.5 min-h-[52px] sm:min-h-[54px] py-1 flex items-center justify-end lg:justify-center gap-2 sm:gap-3"
         >
-            <!-- Brand Lockup with Official Lambang Kabupaten Bogor (Diskominfo / Pemkab Bogor) -->
-            <a
-                href="#hero"
-                @click="selectNavSection('hero'); mobileMenuOpen = false"
-                class="flex items-center gap-2 sm:gap-3 min-w-0 flex-shrink group px-1 sm:px-1.5 py-1 -ml-0.5 sm:-ml-1 rounded-xl transition-transform duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
-            >
-                <div
-                    class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl border bg-white/10 border-white/20 flex items-center justify-center flex-shrink-0 p-1 transition-all duration-200"
-                >
-                    <img
-                        src="{{ asset('images/logo-smart-scout.svg') }}"
-                        alt="Logo Smart Scout"
-                        width="32"
-                        height="40"
-                        class="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
-                    >
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-baseline gap-1 leading-none whitespace-nowrap">
-                        <span
-                            class="text-[14px] sm:text-base font-extrabold tracking-[-0.025em] text-white transition-colors"
-                        >Smart</span>
-                        <span
-                            class="text-[14px] sm:text-base font-extrabold tracking-[-0.025em] text-amberScout-400 transition-colors"
-                        >Scout</span>
-                    </div>
-                    <p
-                        class="hidden sm:block lg:hidden xl:block text-[11px] font-semibold text-white/75 truncate mt-0.5 transition-colors"
-                    >Diskominfo &middot; Kwarcab Kab. Bogor</p>
-                </div>
-            </a>
-
             <!-- Desktop Single-Line Tactile Navigation Rail with Sliding Active Pill -->
             <nav
                 x-ref="desktopNav"
@@ -77,7 +45,7 @@
                     <a
                         href="#{{ $nav['id'] }}"
                         data-nav-id="{{ $nav['id'] }}"
-                        @click="selectNavSection('{{ $nav['id'] }}')"
+                        @click.prevent="selectNavSection('{{ $nav['id'] }}')"
                         :aria-current="activeSection === '{{ $nav['id'] }}' ? 'location' : false"
                         :class="activeSection === '{{ $nav['id'] }}'
                             ? 'text-white'
@@ -95,7 +63,7 @@
                     <a
                         href="{{ route('dashboard') }}"
                         data-route-veil="login"
-                        data-veil-title="Dashboard e-Pusda"
+                        data-veil-title="Dashboard e-Pandu"
                         data-veil-subtitle="Membuka ruang kerja pengurus..."
                         class="scout-nav-cta group inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[42px] px-3 sm:px-4 py-2 rounded-xl text-xs font-extrabold tracking-tight bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                     >
@@ -109,7 +77,7 @@
                         href="{{ route('portal.login.form') }}"
                         data-navbar-login
                         data-route-veil="login"
-                        data-veil-title="Portal e-Pusda"
+                        data-veil-title="Portal e-Pandu"
                         data-veil-subtitle="Membuka halaman autentikasi pengurus..."
                         class="scout-nav-cta group inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[42px] px-3 sm:px-4 py-2 rounded-xl text-xs font-extrabold tracking-tight bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                     >
@@ -117,7 +85,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
                         </svg>
                         <span class="sm:hidden">Masuk</span>
-                        <span class="hidden sm:inline">Masuk e-Pusda</span>
+                        <span class="hidden sm:inline">Masuk e-Pandu</span>
                     </a>
                 @endauth
 
@@ -171,7 +139,7 @@
                 @foreach($navItems as $nav)
                     <a
                         href="#{{ $nav['id'] }}"
-                        @click="selectNavSection('{{ $nav['id'] }}'); mobileMenuOpen = false"
+                        @click.prevent="selectNavSection('{{ $nav['id'] }}'); mobileMenuOpen = false"
                         :aria-current="activeSection === '{{ $nav['id'] }}' ? 'location' : false"
                         :class="navScrolled
                             ? (activeSection === '{{ $nav['id'] }}' ? 'bg-white text-scout-950 font-bold shadow-sm border border-scout-200/80' : 'text-scout-800 hover:bg-scout-950/[0.04] font-semibold border border-transparent')
@@ -235,16 +203,14 @@
             <!-- Tier 1: Institutional Masthead & Inline Utility Navigation -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-7 lg:gap-8 pb-8 sm:pb-10 border-b border-white/10">
                 <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 max-w-lg">
-                    <div class="w-14 h-14 rounded-xl bg-white/[0.06] border border-white/15 p-1 flex items-center justify-center flex-shrink-0">
-                        <img
-                            src="{{ asset('images/logo-smart-scout.svg') }}"
-                            alt="Logo Smart Scout"
-                            width="34"
-                            height="42"
-                            loading="lazy"
-                            class="w-full h-full object-contain"
-                        >
-                    </div>
+                    <img
+                        src="{{ asset('images/logo-smart-scout.png') }}"
+                        alt="Logo Smart Scout"
+                        width="64"
+                        height="100"
+                        loading="lazy"
+                        class="h-16 sm:h-20 w-auto object-contain flex-shrink-0 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
+                    >
                     <div class="space-y-1 min-w-0">
                         <div class="flex flex-wrap items-baseline gap-1.5 leading-none">
                             <span class="text-lg font-extrabold tracking-[-0.025em] text-white">Smart</span>
@@ -258,27 +224,40 @@
                 </div>
 
                 <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-1 text-xs font-semibold text-scout-200">
-                    <a href="#hero" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Beranda</a>
-                    <a href="#pimpinan" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Pimpinan</a>
-                    <a href="#wilayah" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Wilayah &amp; {{ $stats['total_kwarran'] }} Kwarran</a>
-                    <a href="#satudata" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Satu Data</a>
-                    <a href="#epusda" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">e-Pusda</a>
-                    <a href="#kontak" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Kontak</a>
+                    <a href="#hero" @click.prevent="selectNavSection('hero')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Beranda</a>
+                    <a href="#pimpinan" @click.prevent="selectNavSection('pimpinan')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Pimpinan</a>
+                    <a href="#wilayah" @click.prevent="selectNavSection('wilayah')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Wilayah &amp; {{ $stats['total_kwarran'] }} Kwarran</a>
+                    <a href="#satudata" @click.prevent="selectNavSection('satudata')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Satu Data</a>
+                    <a href="#epusda" @click.prevent="selectNavSection('epusda')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">e-Pandu</a>
+                    <a href="#kontak" @click.prevent="selectNavSection('kontak')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Kontak</a>
                 </div>
             </div>
 
-            <!-- Tier 2: Compact Institutional Colophon -->
-            <div class="pt-6 sm:pt-7 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 text-xs text-scout-400">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-y-1.5 sm:gap-x-5">
+            <!-- Tier 2: KOMTI Credit & Institutional Colophon -->
+            <div class="pt-6 sm:pt-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5 text-xs text-scout-400">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4">
+                    <img
+                        src="{{ asset('images/logo-komti.png') }}"
+                        alt="Logo KOMTI Kwarcab Kabupaten Bogor"
+                        width="160"
+                        height="72"
+                        loading="lazy"
+                        class="h-11 sm:h-12 w-auto object-contain flex-shrink-0"
+                    >
+                    <div class="space-y-0.5 leading-snug">
+                        <div class="text-scout-200 font-semibold">Bidang Komunikasi, Media dan Teknologi Informasi</div>
+                        <div class="text-scout-300">Kwarcab Kabupaten Bogor</div>
+                        <div class="text-scout-400">Copyright &copy; 2025 - {{ date('Y') }}</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center gap-y-1.5 sm:gap-x-5 lg:text-right">
                     <span>Gedung Graha Pandu, Komplek Pemkab Bogor, Cibinong</span>
                     <span class="hidden sm:inline text-white/20" aria-hidden="true">|</span>
                     <a href="mailto:sekretariat@pramukakabbogor.or.id" class="text-scout-200 hover:text-white transition-colors break-all sm:break-normal">
                         sekretariat@pramukakabbogor.or.id
                     </a>
                 </div>
-                <p class="text-scout-400">
-                    &copy; {{ date('Y') }} Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
-                </p>
             </div>
 
         </div>
@@ -472,49 +451,60 @@
                 >&times;</button>
             </div>
             <div class="scout-sheet-safe p-5 sm:p-6 space-y-4 text-xs">
+                <!-- Ketua Mabiran (Kiri) & Ketua Kwarran (Kanan) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="p-3.5 bg-canvas rounded-xl border border-scout-200">
-                        <span class="text-scout-600 font-bold text-[11px]">Ketua Kwarran</span>
-                        <div class="font-bold text-scout-950 text-sm mt-1" x-text="selectedKwarran.ketua || '-'"></div>
+                    <!-- Kiri: Ketua Mabiran -->
+                    <div class="p-3.5 bg-canvas rounded-xl border border-scout-200 flex items-center gap-3">
+                        <div class="w-14 h-16 rounded-xl bg-scout-950/10 border border-scout-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                            <svg class="w-9 h-9 text-scout-700" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-scout-600 font-bold text-[10px] uppercase tracking-wider block">Ketua Mabiran</span>
+                            <div class="font-extrabold text-scout-950 text-xs sm:text-sm mt-0.5 leading-snug break-words" x-text="selectedKwarran.ketua_mabiran || '-'"></div>
+                        </div>
                     </div>
-                    <div class="p-3.5 bg-canvas rounded-xl border border-scout-200">
-                        <span class="text-scout-600 font-bold text-[11px]">Gugus Depan Tercatat</span>
-                        <div class="font-extrabold text-scout-950 text-lg mt-0.5 tabular-nums" x-text="(selectedKwarran.jumlah_gudep ?? 0).toLocaleString() + ' Pangkalan'"></div>
+
+                    <!-- Kanan: Ketua Kwarran -->
+                    <div class="p-3.5 bg-canvas rounded-xl border border-scout-200 flex items-center gap-3">
+                        <div class="w-14 h-16 rounded-xl bg-scout-950/10 border border-scout-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                            <svg class="w-9 h-9 text-scout-700" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="text-scout-600 font-bold text-[10px] uppercase tracking-wider block">Ketua Kwarran</span>
+                            <div class="font-extrabold text-scout-950 text-xs sm:text-sm mt-0.5 leading-snug break-words" x-text="selectedKwarran.ketua_kwarran || selectedKwarran.ketua || '-'"></div>
+                        </div>
                     </div>
                 </div>
 
-                <div>
-                    <h4 class="font-bold text-scout-900 mb-2 text-xs">Distribusi Anggota per Golongan</h4>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                        <div class="p-2.5 bg-canvas rounded-xl border border-scout-200">
-                            <div class="text-[10px] font-bold text-scout-600 uppercase">Siaga</div>
-                            <div class="font-extrabold text-scout-950 text-sm mt-1 tabular-nums" x-text="(selectedKwarran.siaga ?? 0).toLocaleString()"></div>
+                <!-- Keterangan Gugus Depan & Status Aktif / Tidak Aktif (Di Bawah Card Foto) -->
+                <div class="p-4 bg-canvas rounded-xl border border-scout-200 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-scout-600 font-bold text-[11px] uppercase tracking-wider">Gugus Depan Tercatat</span>
+                        <span class="font-extrabold text-scout-950 text-base tabular-nums" x-text="(selectedKwarran.jumlah_gudep ?? 0).toLocaleString() + ' Pangkalan'"></span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <div class="text-[10px] font-bold text-emerald-700 uppercase">Gudep Aktif</div>
+                            <div class="font-extrabold text-emerald-900 text-sm mt-0.5 tabular-nums" x-text="(selectedKwarran.gudep_aktif ?? 0).toLocaleString() + ' Pangkalan'"></div>
                         </div>
-                        <div class="p-2.5 bg-canvas rounded-xl border border-scout-200">
-                            <div class="text-[10px] font-bold text-scout-600 uppercase">Penggalang</div>
-                            <div class="font-extrabold text-scout-950 text-sm mt-1 tabular-nums" x-text="(selectedKwarran.penggalang ?? 0).toLocaleString()"></div>
-                        </div>
-                        <div class="p-2.5 bg-canvas rounded-xl border border-scout-200">
-                            <div class="text-[10px] font-bold text-scout-600 uppercase">Penegak</div>
-                            <div class="font-extrabold text-scout-950 text-sm mt-1 tabular-nums" x-text="(selectedKwarran.penegak ?? 0).toLocaleString()"></div>
-                        </div>
-                        <div class="p-2.5 bg-canvas rounded-xl border border-scout-200">
-                            <div class="text-[10px] font-bold text-scout-600 uppercase">Pandega</div>
-                            <div class="font-extrabold text-scout-950 text-sm mt-1 tabular-nums" x-text="(selectedKwarran.pandega ?? 0).toLocaleString()"></div>
+                        <div class="p-2.5 rounded-xl bg-stone-100 border border-stone-200">
+                            <div class="text-[10px] font-bold text-stone-600 uppercase">Gudep Tidak Aktif</div>
+                            <div class="font-extrabold text-stone-800 text-sm mt-0.5 tabular-nums" x-text="(selectedKwarran.gudep_tidak_aktif ?? 0).toLocaleString() + ' Pangkalan'"></div>
                         </div>
                     </div>
                 </div>
 
                 <div class="p-4 bg-canvas rounded-xl border border-scout-200 space-y-2.5">
                     <div class="flex items-center justify-between gap-2 text-xs">
-                        <span class="font-medium text-stone-600">Total Anggota Tercatat</span>
-                        <span class="font-extrabold text-scout-950 text-sm tabular-nums" x-text="(selectedKwarran.total_anggota ?? 0).toLocaleString() + ' Orang'"></span>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 text-xs pt-2 border-t border-scout-200">
                         <span class="font-medium text-stone-600">Telepon Sekretariat</span>
                         <span class="font-bold text-scout-950 tabular-nums text-right" x-text="selectedKwarran.telepon || '-'"></span>
                     </div>
-                    <div class="pt-1 text-xs text-stone-700 leading-relaxed">
+                    <div class="pt-2 border-t border-scout-200 text-xs text-stone-700 leading-relaxed">
                         <span class="font-medium text-stone-600">Alamat: </span>
                         <span x-text="selectedKwarran.alamat_kantor || '-'"></span>
                     </div>
@@ -745,6 +735,9 @@
             },
 
             initApp() {
+                if (window.location.hash || window.location.search) {
+                    window.history.replaceState(null, '', window.location.pathname);
+                }
                 this.initNavObserver();
                 this.initSectionObserver();
                 this.initSmartNavbar();
@@ -754,6 +747,13 @@
             selectNavSection(sectionId) {
                 this.activeSection = sectionId;
                 this.$nextTick(() => this.syncNavIndicator());
+                const targetEl = document.getElementById(sectionId);
+                if (targetEl) {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                if (window.location.hash || window.location.search) {
+                    window.history.replaceState(null, '', window.location.pathname);
+                }
             },
 
             syncNavIndicator() {

@@ -39,21 +39,24 @@
                 :class="activeWilayah === 'all'
                     ? 'bg-[#2E2218] text-white border-amberScout-400 ring-1 ring-amberScout-400/40 shadow-md'
                     : 'bg-[#241A12] text-scout-100 border-white/10 hover:border-amberScout-400/40 hover:bg-[#2B1F16]'"
-                class="col-span-2 sm:col-span-4 lg:col-span-1 text-left p-3.5 sm:p-4 rounded-2xl border transition-all active:scale-[0.985] sm:flex sm:items-center sm:justify-between lg:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                class="col-span-2 sm:col-span-4 lg:col-span-1 text-left p-3.5 sm:p-4 rounded-2xl border transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
             >
-                <div class="flex items-center justify-between sm:justify-start lg:justify-between gap-2.5">
+                <div class="flex items-center justify-between gap-2">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider">SEMUA WILAYAH</span>
-                    <span
-                        class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold tabular-nums"
-                        :class="activeWilayah === 'all' ? 'bg-amberScout-400/20 text-amberScout-200' : 'bg-white/10 text-scout-200'"
-                    >{{ $stats['total_kwarran'] }}</span>
                 </div>
-                <div class="mt-2 sm:mt-0 lg:mt-2.5 flex items-baseline gap-1.5">
-                    <span class="text-xl font-extrabold tabular-nums">{{ number_format($stats['total_gudep']) }}</span>
-                    <span
-                        class="text-[11px] font-medium"
-                        :class="activeWilayah === 'all' ? 'text-amberScout-200' : 'text-scout-400'"
-                    >Gudep</span>
+                <div class="mt-2.5 space-y-1 text-[11px]">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-extrabold text-white tabular-nums">{{ number_format($stats['total_gudep']) }} <span class="font-medium text-scout-300">Total Gudep</span></span>
+                        <span class="font-mono font-bold text-amberScout-300 tabular-nums">100%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-emerald-300 tabular-nums">{{ number_format($stats['gudep_aktif']) }} <span class="font-medium text-scout-300">Gudep Aktif</span></span>
+                        <span class="font-mono font-bold text-emerald-400 tabular-nums">{{ $stats['persen_gudep_aktif'] }}%</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-scout-300 tabular-nums">{{ number_format($stats['gudep_tidak_aktif']) }} <span class="font-medium text-scout-400">Gudep Tidak Aktif</span></span>
+                        <span class="font-mono font-bold text-scout-400 tabular-nums">{{ $stats['persen_gudep_tidak_aktif'] }}%</span>
+                    </div>
                 </div>
             </button>
 
@@ -76,23 +79,23 @@
                             ></span>
                             <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider truncate">{{ $region['code'] }}</span>
                         </span>
-                        <span
-                            class="text-[10px] font-mono font-bold tabular-nums flex-shrink-0"
-                            :class="activeWilayah === '{{ $region['key'] }}' ? 'text-amberScout-200' : 'text-scout-400'"
-                        >{{ $region['kwarran_count'] }} Kec</span>
                     </div>
-                    <div class="mt-2 sm:mt-2.5 flex items-baseline justify-between gap-1.5">
-                        <div class="flex items-baseline gap-1">
-                            <span class="text-lg sm:text-xl font-extrabold tabular-nums">{{ number_format($region['gudep_total']) }}</span>
+                    <div class="mt-2.5 space-y-1 text-[11px]">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-extrabold text-white tabular-nums">{{ number_format($region['gudep_total']) }} <span class="font-medium text-scout-300">Total Gudep</span></span>
                             <span
-                                class="text-[10px] sm:text-[11px] font-medium"
-                                :class="activeWilayah === '{{ $region['key'] }}' ? 'text-scout-200' : 'text-scout-400'"
-                            >Gudep</span>
+                                class="font-mono font-bold tabular-nums"
+                                :class="activeWilayah === '{{ $region['key'] }}' ? 'text-amberScout-400' : 'text-amberScout-200'"
+                            >{{ $region['gudep_share'] }}%</span>
                         </div>
-                        <span
-                            class="text-[10px] sm:text-[11px] font-bold tabular-nums"
-                            :class="activeWilayah === '{{ $region['key'] }}' ? 'text-amberScout-400' : 'text-amberScout-200'"
-                        >{{ $region['gudep_share'] }}%</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-emerald-300 tabular-nums">{{ number_format($region['gudep_aktif']) }} <span class="font-medium text-scout-300">Aktif</span></span>
+                            <span class="font-mono font-bold text-emerald-400 tabular-nums">{{ $region['gudep_aktif_pct'] }}%</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-scout-300 tabular-nums">{{ number_format($region['gudep_tidak_aktif']) }} <span class="font-medium text-scout-400">Tidak Aktif</span></span>
+                            <span class="font-mono font-bold text-scout-400 tabular-nums">{{ $region['gudep_tidak_aktif_pct'] }}%</span>
+                        </div>
                     </div>
                 </button>
             @endforeach

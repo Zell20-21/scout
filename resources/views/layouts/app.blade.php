@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Smart Scout - Kwartir Cabang Gerakan Pramuka Kabupaten Bogor')</title>
-    <meta name="description" content="Portal data dan pemetaan geospasial resmi Kwartir Cabang Gerakan Pramuka Kabupaten Bogor untuk 40 Kwartir Ranting, data pangkalan Gugus Depan, dan layanan Portal e-Pusda.">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-smart-scout.svg') }}">
+    <title>@yield('title', 'Smart Scout')</title>
+    <meta name="description" content="Portal data dan pemetaan geospasial resmi Kwartir Cabang Gerakan Pramuka Kabupaten Bogor untuk 40 Kwartir Ranting, data pangkalan Gugus Depan, dan layanan Portal e-Pandu.">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon-smart-scout.png') }}">
 
     <!-- Synchronous Pre-Paint Incoming Page Transition Detector (Zero White Flash) -->
     <script>
@@ -175,7 +175,7 @@
                 <!-- Inner Emblem Housing -->
                 <div class="relative w-[4.75rem] h-[4.75rem] rounded-full bg-scout-900/95 border border-white/15 flex items-center justify-center shadow-2xl">
                     <img
-                        src="{{ asset('images/logo-smart-scout.svg') }}"
+                        src="{{ asset('images/logo-smart-scout.png') }}"
                         alt=""
                         width="44"
                         height="44"
@@ -192,9 +192,9 @@
             </div>
 
             <!-- Dynamic Title & Stage Description -->
-            <p data-veil-label class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Portal e-Pusda</p>
+            <p data-veil-label class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Portal e-Pandu</p>
             <p data-veil-sub class="mt-2 text-xs sm:text-sm font-medium text-scout-300 min-h-[1.25rem]">
-                Menyiapkan gerbang autentikasi Portal e-Pusda...
+                Menyiapkan gerbang autentikasi Portal e-Pandu...
             </p>
 
             <!-- Precision Linear Progress Rail + Tabular Percentage -->

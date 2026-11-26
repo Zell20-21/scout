@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Masuk Portal e-Pusda - Smart Scout Kwarcab Kabupaten Bogor')
+@section('title', 'Masuk Portal e-Pandu - Smart Scout Kwarcab Kabupaten Bogor')
 
 @php
-    $allowedRoles = ['kwarcab', 'kwarran', 'gudep', 'pembina'];
+    $allowedRoles = ['kwarcab', 'kwarran', 'gudep', 'satudata'];
     $requestedRole = request()->query('role');
     $initialRole = old('role', in_array($requestedRole, $allowedRoles, true) ? $requestedRole : 'kwarcab');
 
@@ -11,7 +11,7 @@
         ['value' => 'kwarcab', 'label' => 'Kwarcab', 'hint' => 'Tingkat Kabupaten'],
         ['value' => 'kwarran', 'label' => 'Kwarran', 'hint' => 'Tingkat Kecamatan'],
         ['value' => 'gudep', 'label' => 'Gugus Depan', 'hint' => 'Pangkalan Sekolah'],
-        ['value' => 'pembina', 'label' => 'Pembina', 'hint' => 'Pembina / Pelatih'],
+        ['value' => 'satudata', 'label' => 'Satu Data', 'hint' => 'Portal Satu Data'],
     ];
 @endphp
 
@@ -44,15 +44,13 @@
                 data-veil-subtitle="Kembali ke halaman utama Kabupaten Bogor..."
                 class="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400 rounded-xl"
             >
-                <div class="w-14 h-14 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 p-1 flex items-center justify-center flex-shrink-0">
-                    <img
-                        src="{{ asset('images/logo-smart-scout.svg') }}"
-                        alt="Lambang Pemerintah Kabupaten Bogor"
-                        width="34"
-                        height="42"
-                        class="w-full h-full object-contain"
-                    >
-                </div>
+                <img
+                    src="{{ asset('images/logo-smart-scout.png') }}"
+                    alt="Logo Smart Scout"
+                    width="56"
+                    height="88"
+                    class="h-14 sm:h-16 w-auto object-contain flex-shrink-0 drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
+                >
                 <div class="leading-tight">
                     <div class="flex items-baseline gap-1">
                         <span class="text-base font-extrabold tracking-[-0.025em] text-white">Smart</span>
@@ -86,7 +84,7 @@
 
             <div class="space-y-3">
                 <h2 class="text-4xl xl:text-[2.75rem] font-extrabold text-white display-tight leading-[1.08] text-balance">
-                    Portal e-Pusda Kabupaten Bogor
+                    Portal e-Pandu Kabupaten Bogor
                 </h2>
                 <p class="text-sm text-scout-200 leading-relaxed">
                     Ruang administrasi dan koordinasi data kepramukaan resmi bagi pengurus Kwartir Cabang, Kwartir Ranting, Gugus Depan, serta Pembina.
@@ -128,12 +126,12 @@
                     data-veil-subtitle="Kembali ke halaman utama Kabupaten Bogor..."
                     class="flex items-center gap-2.5 min-w-0"
                 >
-                    <div class="w-11 h-11 rounded-xl bg-white border border-scout-200 p-1 flex items-center justify-center flex-shrink-0">
+                    <div class="w-14 h-14 rounded-xl bg-white border border-scout-200 p-0.5 flex items-center justify-center flex-shrink-0">
                         <img
-                            src="{{ asset('images/logo-smart-scout.svg') }}"
+                            src="{{ asset('images/logo-smart-scout.png') }}"
                             alt="Logo Smart Scout"
-                            width="28"
-                            height="35"
+                            width="48"
+                            height="56"
                             class="w-full h-full object-contain"
                         >
                     </div>
@@ -142,7 +140,7 @@
                             <span class="text-sm font-extrabold tracking-tight text-scout-950">Smart</span>
                             <span class="text-sm font-extrabold tracking-tight text-scout-600">Scout</span>
                         </div>
-                        <p class="text-[10px] font-semibold text-stone-500 mt-0.5 truncate">Portal e-Pusda Kab. Bogor</p>
+                        <p class="text-[10px] font-semibold text-stone-500 mt-0.5 truncate">Portal e-Pandu Kab. Bogor</p>
                     </div>
                 </a>
 
@@ -161,7 +159,7 @@
             <div class="hidden sm:flex items-center justify-between gap-4 px-5 py-3.5 rounded-2xl bg-scout-950 text-white border border-scout-800 max-w-xl mx-auto w-full">
                 <div class="min-w-0">
                     <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-amberScout-400">Akses Internal Pengurus</p>
-                    <p class="text-sm font-extrabold tracking-tight truncate mt-0.5">Portal e-Pusda Kabupaten Bogor</p>
+                    <p class="text-sm font-extrabold tracking-tight truncate mt-0.5">Portal e-Pandu Kabupaten Bogor</p>
                 </div>
                 <div class="flex items-center gap-4 text-right flex-shrink-0 tabular-nums">
                     <div>
@@ -181,7 +179,7 @@
         <div data-page-enter class="w-full max-w-[27.5rem] mx-auto my-auto py-6 sm:py-8 lg:py-10 space-y-5 sm:space-y-6">
             <div class="space-y-1.5 sm:space-y-2">
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-scout-950 heading-tight leading-tight">
-                    Masuk ke Portal e-Pusda
+                    Masuk ke Portal e-Pandu
                 </h1>
                 <p class="text-sm text-stone-600 leading-relaxed">
                     Pilih tingkatan hak akses dan masukkan Username, NIA, atau email resmi yang telah terdaftar.
@@ -246,18 +244,18 @@
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
                         <label for="identifier" class="block text-xs font-bold text-scout-950">
-                            <span x-text="accountsForRole.length > 0 && !manualIdentifier ? 'Pilih Akun / Username (' + roleLabel + ')' : 'Username, NIA, atau Email'">Username, NIA, atau Email</span>
+                            <span x-text="accountsForRole.length > 0 && !manualIdentifier && !isManualOnlyRole ? 'Pilih Akun / Username (' + roleLabel + ')' : 'Username, NIA, atau Email'">Username, NIA, atau Email</span>
                         </label>
                         <button
                             type="button"
-                            x-show="accountsForRole.length > 0"
+                            x-show="accountsForRole.length > 0 && !isManualOnlyRole"
                             @click="manualIdentifier = !manualIdentifier; if (!manualIdentifier && accountsForRole.length > 0 && !accountsForRole.some(a => a.identifier === form.identifier)) { form.identifier = accountsForRole[0].identifier; }"
                             class="text-[11px] font-bold text-scout-700 hover:text-scout-950 underline underline-offset-2"
                             x-text="manualIdentifier ? 'Pilih dari daftar akun' : 'Ketik manual NIA/Email'"
                         ></button>
                     </div>
 
-                    <template x-if="accountsForRole.length > 0 && !manualIdentifier">
+                    <template x-if="accountsForRole.length > 0 && !manualIdentifier && !isManualOnlyRole">
                         <select
                             id="identifier"
                             name="identifier"
@@ -272,7 +270,7 @@
                         </select>
                     </template>
 
-                    <template x-if="accountsForRole.length === 0 || manualIdentifier">
+                    <template x-if="accountsForRole.length === 0 || manualIdentifier || isManualOnlyRole">
                         <input
                             type="text"
                             id="identifier"
@@ -281,7 +279,7 @@
                             autocomplete="username"
                             autocapitalize="none"
                             required
-                            placeholder="contoh: kwaran.cibinong atau NIA/email"
+                            placeholder="Masukkan username, NIA, atau email"
                             class="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-white border border-scout-200 text-base sm:text-sm text-scout-950 placeholder:text-stone-400 focus:border-scout-800 focus:ring-2 focus:ring-scout-800/15 focus:outline-none transition-colors"
                         >
                     </template>
@@ -409,7 +407,7 @@
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                     </svg>
-                    <span x-text="submitting ? 'Memverifikasi Akses...' : 'Masuk e-Pusda'">Masuk e-Pusda</span>
+                    <span x-text="submitting ? 'Memverifikasi Akses...' : 'Masuk e-Pandu'">Masuk e-Pandu</span>
                 </button>
             </form>
 
@@ -470,7 +468,7 @@
                         </button>
                     </div>
                     <p x-show="selectedDemo !== ''" x-cloak class="text-[11px] font-semibold text-scout-800">
-                        Kredensial uji coba dan kode keamanan telah diisikan. Klik tombol Masuk e-Pusda untuk melanjutkan.
+                        Kredensial uji coba dan kode keamanan telah diisikan. Klik tombol Masuk e-Pandu untuk melanjutkan.
                     </p>
                 </div>
             </div>
@@ -511,7 +509,12 @@
                 captcha: '',
             },
 
+            get isManualOnlyRole() {
+                return this.form.role === 'gudep' || this.form.role === 'satudata';
+            },
+
             get accountsForRole() {
+                if (this.isManualOnlyRole) return [];
                 return Array.isArray(this.accountsByRole[this.form.role])
                     ? this.accountsByRole[this.form.role]
                     : [];
@@ -522,15 +525,15 @@
                     kwarcab: 'Kwarcab',
                     kwarran: 'Kwarran',
                     gudep: 'Gugus Depan',
-                    pembina: 'Pembina',
+                    satudata: 'Satu Data',
                 };
                 return labels[this.form.role] || 'Akun';
             },
 
             onRoleChange() {
-                this.manualIdentifier = false;
+                this.manualIdentifier = this.isManualOnlyRole;
                 const list = this.accountsForRole;
-                this.form.identifier = list.length > 0 ? list[0].identifier : '';
+                this.form.identifier = (!this.isManualOnlyRole && list.length > 0) ? list[0].identifier : '';
             },
 
             fillDemo(role, identifier, password) {

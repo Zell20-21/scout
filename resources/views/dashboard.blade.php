@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Portal e-Pusda - Kwartir Cabang Gerakan Pramuka Kabupaten Bogor')
+@section('title', 'Dashboard Portal e-Pandu - Kwartir Cabang Gerakan Pramuka Kabupaten Bogor')
 
 @section('content')
 <div class="min-h-[100dvh] bg-[#FAF7F2] flex flex-col">
@@ -9,12 +9,12 @@
     <header class="bg-white border-b border-scout-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 min-h-[64px] sm:min-h-[76px] py-2.5 flex items-center justify-between gap-2 sm:gap-4">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                <a href="{{ route('home') }}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-scout-50 border border-scout-200 p-1 flex items-center justify-center flex-shrink-0">
-                    <img src="{{ asset('images/logo-smart-scout.svg') }}" alt="Logo Smart Scout" width="32" height="40" class="w-full h-full object-contain">
+                <a href="{{ route('home') }}" class="w-14 h-14 rounded-xl bg-scout-50 border border-scout-200 p-0.5 flex items-center justify-center flex-shrink-0">
+                    <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Logo Smart Scout" width="48" height="56" class="w-full h-full object-contain">
                 </a>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5 sm:gap-2">
-                        <span class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">Portal e-Pusda</span>
+                        <span class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">Portal e-Pandu</span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amberScout-100 text-scout-800 border border-scout-300 flex-shrink-0">
                             {{ $user->role }}
                         </span>
@@ -67,7 +67,7 @@
                         Selamat Datang, Kak {{ $user->name }}!
                     </h1>
                     <p class="text-xs sm:text-sm text-scout-100 max-w-2xl leading-relaxed">
-                        Anda telah berhasil login ke Dashboard Portal e-Pusda. Melalui portal ini, Anda dapat mengelola administrasi kepramukaan, mengajukan rekomendasi, serta memvalidasi data satuan.
+                        Anda telah berhasil login ke Dashboard Portal e-Pandu. Melalui portal ini, Anda dapat mengelola administrasi kepramukaan, mengajukan rekomendasi, serta memvalidasi data satuan.
                     </p>
                 </div>
 
@@ -130,7 +130,7 @@
             <div class="bg-white rounded-2xl border border-scout-200 p-4 sm:p-6 shadow-sm space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-slate-100 pb-4">
                     <div>
-                        <h3 class="text-base font-extrabold text-slate-900">Modul Layanan Digital e-Pusda</h3>
+                        <h3 class="text-base font-extrabold text-slate-900">Modul Layanan Digital e-Pandu</h3>
                         <p class="text-xs text-slate-500">Pilih modul administrasi yang ingin Anda kelola</p>
                     </div>
                     <span class="text-xs text-slate-400">Versi Sistem 2.4.0 (Live)</span>
@@ -181,7 +181,7 @@
 
     <!-- Simple Footer -->
     <footer class="scout-sheet-safe bg-white border-t border-slate-200 pt-6 px-4 text-center text-xs text-slate-500">
-        &copy; {{ date('Y') }} Kwartir Cabang Gerakan Pramuka Kabupaten Bogor. Portal e-Pusda.
+        &copy; {{ date('Y') }} Kwartir Cabang Gerakan Pramuka Kabupaten Bogor. Portal e-Pandu.
     </footer>
 
 </div>

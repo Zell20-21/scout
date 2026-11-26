@@ -47,7 +47,7 @@ class AuthController extends Controller
     public function login(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'role' => ['required', 'string', 'in:kwarcab,kwarran,gudep,pembina'],
+            'role' => ['required', 'string', 'in:kwarcab,kwarran,gudep,satudata,pembina'],
             'identifier' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
             'captcha' => ['required', 'string'],
@@ -94,16 +94,16 @@ class AuthController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')->with('success', 'Selamat datang kembali, Kak '.$user->name.'! Anda berhasil masuk ke Portal e-Pusda.');
+        return redirect()->route('dashboard')->with('success', 'Selamat datang kembali, Kak '.$user->name.'! Anda berhasil masuk ke Portal e-Pandu.');
     }
 
     /**
-     * Tampilan Dashboard Internal e-Pusda (Setelah Login).
+     * Tampilan Dashboard Internal e-Pandu (Setelah Login).
      */
     public function dashboard(): View|RedirectResponse
     {
         if (! Auth::check()) {
-            return redirect()->route('portal.login.form')->with('info', 'Silakan masuk terlebih dahulu untuk mengakses dashboard e-Pusda.');
+            return redirect()->route('portal.login.form')->with('info', 'Silakan masuk terlebih dahulu untuk mengakses dashboard e-Pandu.');
         }
 
         $user = Auth::user();
@@ -115,6 +115,10 @@ class AuthController extends Controller
                 'user' => $user,
                 ...$kwarranData,
             ]);
+        }
+
+        if ($user->role === 'kwarcab' && $this->resolveLegacyConnection() !== null) {
+            return app(AdminController::class)->index($user);
         }
 
         return view('dashboard', compact('user'));
@@ -129,7 +133,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'Anda telah berhasil keluar dari Portal e-Pusda.');
+        return redirect()->route('home')->with('success', 'Anda telah berhasil keluar dari Portal e-Pandu.');
     }
 
     /**
@@ -143,9 +147,10 @@ class AuthController extends Controller
             'kwarcab' => [],
             'kwarran' => [],
             'gudep' => [],
-            'pembina' => [],
+            'satudata' => [],
         ];
 
+        $excludedKwarcabLogins = ['superadmin', 'admin', 'adminkwarcab'];
         $seen = [];
         $connection = $this->resolveLegacyConnection();
 
@@ -164,6 +169,13 @@ class AuthController extends Controller
                 }
 
                 $role = $this->mapLegacyLevelToRole((int) ($legacyUser->level_user ?? 0));
+                if ($role === 'gudep' || $role === 'satudata' || $role === 'pembina') {
+                    continue;
+                }
+                if ($role === 'kwarcab' && in_array(strtolower($loginUser), $excludedKwarcabLogins, true)) {
+                    continue;
+                }
+
                 $seen[$role.'|'.$loginUser] = true;
 
                 $grouped[$role][] = [
@@ -175,9 +187,15 @@ class AuthController extends Controller
 
         $localUsers = User::orderBy('name')->get(['name', 'username', 'email', 'role']);
         foreach ($localUsers as $localUser) {
-            $role = array_key_exists($localUser->role, $grouped) ? $localUser->role : 'pembina';
+            $role = array_key_exists($localUser->role, $grouped) ? $localUser->role : 'satudata';
+            if ($role === 'gudep' || $role === 'satudata') {
+                continue;
+            }
             $identifier = $localUser->username ?: $localUser->email;
             if (! $identifier || isset($seen[$role.'|'.$identifier])) {
+                continue;
+            }
+            if ($role === 'kwarcab' && (in_array(strtolower((string) $localUser->username), $excludedKwarcabLogins, true) || strtolower((string) $localUser->email) === 'admin@pramukakabbogor.or.id')) {
                 continue;
             }
 
