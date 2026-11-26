@@ -604,260 +604,82 @@ label,
 }
 
 /* ==========================================================================
-   4. GPU-COMPOSITED BIDIRECTIONAL WOVEN SCROLL & STICKMAN TRANSITION
-   Zero backdrop-filter repaint, zero SVG CSS drop-shadow, zero fake loader.
+   4. ROUTE TRANSITION VEIL (CUSTOM 3-SECOND LOGIN LAZY LOADER)
    ========================================================================== */
 
 .scout-route-veil {
     position: fixed;
     inset: 0;
     z-index: 90;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(110, 69, 31, 0.28) 0%, transparent 58%),
+        linear-gradient(to right, rgba(245, 196, 81, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 196, 81, 0.04) 1px, transparent 1px),
+        #150F0B;
+    background-size: auto, 44px 44px, 44px 44px, auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     pointer-events: none;
-    visibility: hidden;
     opacity: 0;
-    contain: strict;
+    transform: translate3d(0, 100%, 0);
+    transition: transform 0.52s var(--ease-curtain), opacity 0.26s ease;
+}
+
+.scout-route-veil.is-reverse {
+    transform: translate3d(-100%, 0, 0);
 }
 
 .scout-route-veil.is-active {
     pointer-events: auto;
-    visibility: visible;
     opacity: 1;
+    transform: translate3d(0, 0, 0);
 }
 
-.scout-mat-stage {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
+.scout-veil-ring {
+    animation: scoutVeilSpin 8s linear infinite;
 }
 
-/* Pure GPU Opacity Scrim (No Full-Screen Backdrop Blur Repaint Jank) */
-.scout-mat-backdrop {
-    position: absolute;
-    inset: 0;
-    background: rgba(13, 9, 6, 0.72);
+.scout-veil-progress-circle {
+    stroke-dasharray: 289.03;
+    stroke-dashoffset: 289.03;
+    transition: stroke 0.3s ease;
+}
+
+.scout-route-veil.is-complete .scout-veil-progress-circle {
+    stroke: #34D399;
+}
+
+.scout-veil-check {
     opacity: 0;
-    transition: opacity 0.36s var(--ease-expo);
-    will-change: opacity;
+    transform: scale(0.5);
+    transition: opacity 0.32s var(--ease-expo), transform 0.38s var(--ease-expo);
 }
 
-.scout-route-veil.is-active .scout-mat-backdrop {
+.scout-route-veil.is-complete .scout-veil-check {
     opacity: 1;
+    transform: scale(1);
 }
 
-/* Shared Archival Espresso-Linen Scroll Surface (Wider Pitch = Zero Moire Shimmer) */
-.scout-mat-curtain,
-.scout-entry-panel {
-    background-color: #16100B;
-    background-image:
-        radial-gradient(circle at 50% 44%, rgba(147, 107, 66, 0.22) 0%, transparent 56%),
-        repeating-linear-gradient(
-            0deg,
-            rgba(245, 196, 81, 0.032) 0px,
-            rgba(245, 196, 81, 0.032) 1px,
-            transparent 1px,
-            transparent 24px
-        ),
-        repeating-linear-gradient(
-            90deg,
-            rgba(255, 255, 255, 0.018) 0px,
-            rgba(255, 255, 255, 0.018) 1px,
-            transparent 1px,
-            transparent 64px
-        ),
-        linear-gradient(180deg, #1B130D 0%, #140E09 64%, #1D140E 100%);
+.scout-veil-emblem-wrap {
+    transition: transform 0.45s var(--ease-expo);
 }
 
-.scout-mat-curtain {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 100dvh;
-    transform: translate3d(0, -100%, 0);
-    will-change: transform;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.78);
-    contain: layout style;
+.scout-route-veil.is-complete .scout-veil-emblem-wrap {
+    transform: scale(1.06);
 }
 
-.scout-route-veil.is-return-mode .scout-mat-curtain {
-    box-shadow: 0 -24px 60px -12px rgba(0, 0, 0, 0.78);
+@keyframes scoutVeilSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
-/* Clean Architectural Matte-Brass Vertical Border Seams */
-.scout-mat-selvedge {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 6px;
-    pointer-events: none;
-    border-left: 1px solid rgba(245, 196, 81, 0.20);
-    border-right: 1px solid rgba(245, 196, 81, 0.12);
-    background: linear-gradient(180deg, rgba(245, 196, 81, 0.06), rgba(147, 107, 66, 0.04));
-}
-
-.scout-mat-selvedge-left { left: 16px; }
-.scout-mat-selvedge-right { right: 16px; }
-
-/* Centered Quiet Editorial Crest */
-.scout-mat-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 0 1.5rem 2.25rem;
-    width: 100%;
-    max-width: 26rem;
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-    will-change: transform, opacity;
-}
-
-.scout-crest-medallion {
-    position: relative;
-    width: 4.75rem;
-    height: 4.75rem;
-    border-radius: 9999px;
-    background: #20160F;
-    border: 1px solid rgba(245, 196, 81, 0.34);
-    box-shadow:
-        0 0 0 6px rgba(245, 196, 81, 0.06),
-        0 18px 36px -14px rgba(0, 0, 0, 0.65);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.scout-mat-rule {
-    display: block;
-    width: 44px;
-    height: 1.5px;
-    margin: 0.75rem auto;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, transparent, #F5C451, transparent);
-    transform: scaleX(0);
-    transform-origin: center;
-    will-change: transform;
-}
-
-/* 3D Cylindrical Bamboo Roller Bars (Top for Return Up, Bottom for Pull Down) */
-.scout-mat-roller {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 24px;
-    border-radius: 9999px;
-    background: linear-gradient(
-        180deg,
-        #C99647 0%,
-        #F5C451 24%,
-        #8D5C23 58%,
-        #492D10 88%,
-        #261608 100%
-    );
-    border-top: 1px solid rgba(255, 245, 214, 0.52);
-    border-bottom: 1px solid rgba(23, 14, 7, 0.92);
-    box-shadow:
-        0 10px 26px rgba(0, 0, 0, 0.65),
-        0 2px 8px rgba(245, 196, 81, 0.20);
-}
-
-.scout-mat-roller-bottom {
-    bottom: -12px;
-    display: none;
-}
-
-.scout-mat-roller-top {
-    top: -12px;
-    display: none;
-    box-shadow:
-        0 -10px 26px rgba(0, 0, 0, 0.65),
-        0 2px 8px rgba(245, 196, 81, 0.20);
-}
-
-.scout-route-veil.is-mat-mode .scout-mat-roller-bottom {
-    display: block;
-}
-
-.scout-route-veil.is-return-mode .scout-mat-roller-top {
-    display: block;
-}
-
-/* Pure-GPU Translating Roller Grain (Replaces Laggy background-position Repaint) */
-.scout-mat-roller-clip {
-    position: absolute;
-    inset: 0 20px;
-    border-radius: 9999px;
-    overflow: hidden;
-    pointer-events: none;
-}
-
-.scout-mat-roller-grain {
-    position: absolute;
-    top: -18px;
-    left: 0;
-    right: 0;
-    height: 72px;
-    opacity: 0.42;
-    background-image: repeating-linear-gradient(
-        180deg,
-        rgba(23, 15, 9, 0.52) 0px,
-        rgba(23, 15, 9, 0.52) 2px,
-        rgba(255, 243, 205, 0.22) 2px,
-        rgba(255, 243, 205, 0.22) 6px
-    );
-    background-size: 100% 18px;
-    will-change: transform;
-}
-
-.scout-mat-roller-cap {
-    position: absolute;
-    top: -2px;
-    bottom: -2px;
-    width: 20px;
-    border-radius: 6px;
-    background: linear-gradient(180deg, #FDE68A 0%, #B46909 55%, #4A2B0D 100%);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-}
-
-.scout-mat-roller-cap-left { left: 6px; }
-.scout-mat-roller-cap-right { right: 6px; }
-
-.scout-mat-roller-knot {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 26px;
-    height: 20px;
-    transform: translate(-50%, -50%);
-    border-radius: 6px;
-    background: linear-gradient(180deg, #593A1D 0%, #261A11 100%);
-    border: 1.5px solid #F5C451;
-}
-
-/* Articulated 60/120fps Scout Stickman Actor (Pure GPU Transform + Opacity, Zero CSS Filter) */
-.scout-stickman-actor {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 160px;
-    height: 190px;
-    margin-left: -80px;
-    z-index: 25;
-    pointer-events: none;
-    will-change: transform, opacity;
-}
-
-/* Incoming Seamless Entry Reveal Curtain (Exact Pixel Match, Smooth Upward Lift on Both Pages) */
 .scout-entry-curtain {
     position: fixed;
     inset: 0;
     z-index: 88;
     pointer-events: none;
     display: none;
-    contain: strict;
 }
 
 html.scout-entry-to-login .scout-entry-curtain,
@@ -868,65 +690,52 @@ html.scout-entry-to-home .scout-entry-curtain {
 .scout-entry-panel {
     position: absolute;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: translate3d(0, 0, 0);
-    transition: transform 0.72s var(--ease-curtain);
-    will-change: transform;
-    box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.78);
-}
-
-.scout-entry-brand {
-    opacity: 0.95;
-    transform: translate3d(0, 0, 0);
-    transition: opacity 0.3s ease, transform 0.48s var(--ease-expo);
+    background:
+        radial-gradient(circle at 50% 42%, rgba(110, 69, 31, 0.26) 0%, transparent 58%),
+        #150F0B;
     will-change: transform, opacity;
 }
 
-html.scout-entry-reveal .scout-entry-brand {
-    opacity: 0;
-    transform: translate3d(0, -16px, 0) scale(0.95);
+.scout-entry-gold-edge {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, #F5C451, transparent);
+    opacity: 0.85;
 }
 
-.scout-entry-roller {
-    position: absolute;
+html.scout-entry-to-login .scout-entry-panel {
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.78s var(--ease-curtain), opacity 0.55s ease;
+}
+html.scout-entry-to-login .scout-entry-gold-edge {
     left: 0;
     right: 0;
-    bottom: -12px;
-    height: 24px;
-    border-radius: 9999px;
-    background: linear-gradient(180deg, #C99647 0%, #F5C451 24%, #8D5C23 58%, #492D10 88%, #261608 100%);
-    border-top: 1px solid rgba(255, 245, 214, 0.52);
-    border-bottom: 1px solid rgba(23, 14, 7, 0.92);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    bottom: 0;
+    height: 2px;
+}
+html.scout-entry-to-login.scout-entry-reveal .scout-entry-panel {
+    transform: translate3d(0, -104%, 0);
 }
 
-.scout-entry-roller-cap {
-    position: absolute;
-    top: -2px;
-    bottom: -2px;
-    width: 20px;
-    border-radius: 6px;
-    background: linear-gradient(180deg, #FDE68A 0%, #B46909 55%, #4A2B0D 100%);
-    border: 1px solid rgba(255, 255, 255, 0.35);
+html.scout-entry-to-home .scout-entry-panel {
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.76s var(--ease-curtain), opacity 0.55s ease;
 }
-
-.scout-entry-roller-cap-left { left: 6px; }
-.scout-entry-roller-cap-right { right: 6px; }
-
-/* Both Login arrival and Home return lift cleanly UPWARD out of frame with zero cut */
-html.scout-entry-to-login.scout-entry-reveal .scout-entry-panel,
+html.scout-entry-to-home .scout-entry-gold-edge {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    background: linear-gradient(180deg, transparent, #F5C451, transparent);
+}
 html.scout-entry-to-home.scout-entry-reveal .scout-entry-panel {
-    transform: translate3d(0, -108%, 0);
+    transform: translate3d(104%, 0, 0);
 }
 
-/* Subtle content settle during incoming arrival */
 html.scout-entry-to-login [data-page-enter],
 html.scout-entry-to-home [data-page-enter] {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
-    transition: opacity 0.54s var(--ease-expo) 0.18s, transform 0.6s var(--ease-expo) 0.18s;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity 0.7s var(--ease-expo) 0.22s, transform 0.75s var(--ease-expo) 0.22s;
 }
 
 html.scout-entry-to-login.scout-entry-reveal [data-page-enter],
@@ -934,17 +743,6 @@ html.scout-entry-to-home.scout-entry-reveal [data-page-enter] {
     opacity: 1;
     transform: translate3d(0, 0, 0);
 }
-
-/* Bespoke Cartographic Topographic Skeleton for Lazy-Loaded Leaflet Map */
-.scout-veil-ring {
-    animation: scoutVeilSpin 8s linear infinite;
-}
-
-@keyframes scoutVeilSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
 .scout-map-skeleton {
     background:
         radial-gradient(circle at 52% 48%, rgba(217, 145, 15, 0.14) 0%, transparent 56%),
@@ -1059,19 +857,6 @@ html.js-lazy-ready [data-lazy-reveal].is-revealed {
         height: 36px !important;
         line-height: 36px !important;
         font-size: 16px !important;
-    }
-}
-
-@media (max-height: 540px) {
-    .scout-mat-content {
-        padding-bottom: 1rem;
-        transform: scale(0.86);
-    }
-
-    .scout-stickman-actor {
-        width: 124px;
-        height: 148px;
-        margin-left: -62px;
     }
 }
 
