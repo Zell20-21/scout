@@ -410,68 +410,6 @@
                     <span x-text="submitting ? 'Memverifikasi Akses...' : 'Masuk e-Pandu'">Masuk e-Pandu</span>
                 </button>
             </form>
-
-            <!-- Discreet Collapsible Local Demo Accounts Tray (1-Col Phone, 3-Col Tablet/Desktop -> Zero Overflow) -->
-            <div class="pt-4 border-t border-scout-200/90">
-                <button
-                    type="button"
-                    @click="demoDrawerOpen = !demoDrawerOpen"
-                    :aria-expanded="demoDrawerOpen"
-                    class="w-full min-h-[44px] flex items-center justify-between gap-3 py-1.5 text-xs font-bold text-stone-600 hover:text-scout-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700 rounded-lg"
-                >
-                    <span>Akun Demo (Khusus Uji Coba Lokal)</span>
-                    <svg
-                        :class="demoDrawerOpen ? 'rotate-180 text-scout-950' : ''"
-                        class="w-4 h-4 flex-shrink-0 transition-transform duration-200"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                    >
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-
-                <div
-                    x-show="demoDrawerOpen"
-                    x-cloak
-                    x-transition
-                    class="mt-2.5 p-3.5 rounded-xl bg-surface border border-scout-200 space-y-2.5"
-                >
-                    <p class="text-[11px] text-stone-600 leading-relaxed">
-                        Bukan akun produksi. Pilih salah satu peran uji coba di bawah untuk mengisi formulir dan kode keamanan secara otomatis.
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <button
-                            type="button"
-                            @click="fillDemo('kwarcab', 'kwarcab.admin', 'scout2530@15cbo')"
-                            :class="selectedDemo === 'kwarcab' ? 'bg-scout-950 text-white border-scout-950' : 'bg-white text-scout-950 border-scout-200 hover:border-scout-500'"
-                            class="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-lg border text-xs sm:text-[11px] font-bold transition-colors whitespace-nowrap"
-                        >
-                            Demo Kwarcab
-                        </button>
-                        <button
-                            type="button"
-                            @click="fillDemo('kwarran', 'kwaran.cibinong', 'scout2530@15cbo')"
-                            :class="selectedDemo === 'kwarran' ? 'bg-scout-950 text-white border-scout-950' : 'bg-white text-scout-950 border-scout-200 hover:border-scout-500'"
-                            class="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-lg border text-xs sm:text-[11px] font-bold transition-colors whitespace-nowrap"
-                        >
-                            Demo Kwarran
-                        </button>
-                        <button
-                            type="button"
-                            @click="fillDemo('gudep', 'gudep.01001', 'scout2530@15cbo')"
-                            :class="selectedDemo === 'gudep' ? 'bg-scout-950 text-white border-scout-950' : 'bg-white text-scout-950 border-scout-200 hover:border-scout-500'"
-                            class="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-lg border text-xs sm:text-[11px] font-bold transition-colors whitespace-nowrap"
-                        >
-                            Demo Pembina
-                        </button>
-                    </div>
-                    <p x-show="selectedDemo !== ''" x-cloak class="text-[11px] font-semibold text-scout-800">
-                        Kredensial uji coba dan kode keamanan telah diisikan. Klik tombol Masuk e-Pandu untuk melanjutkan.
-                    </p>
-                </div>
-            </div>
         </div>
 
         <!-- Subtle Footer Note -->
