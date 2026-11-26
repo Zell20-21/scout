@@ -1,21 +1,21 @@
 <!-- ================= 3. WILAYAH & 40 KWARTIR RANTING GEOSPATIAL WORKBENCH ================= -->
-<section id="wilayah" class="py-16 lg:py-24 bg-[#1E1610] border-b border-white/10">
+<section id="wilayah" class="py-14 sm:py-16 lg:py-24 bg-[#1E1610] border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- Section Header -->
-        <div data-lazy-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8">
-            <div class="space-y-2.5 max-w-3xl">
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-white heading-tight leading-[1.12] text-balance">
+        <div data-lazy-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5 pb-7 sm:pb-8">
+            <div class="space-y-2 sm:space-y-2.5 max-w-3xl">
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white heading-tight leading-[1.14] text-balance">
                     Wilayah &amp; {{ $stats['total_kwarran'] }} Kwartir Ranting
                 </h2>
                 <p class="text-sm sm:text-base text-scout-300 leading-relaxed max-w-[62ch]">
-                    Pilih wilayah kerja, klik batas kecamatan pada peta interaktif, atau telusuri daftar Kwartir Ranting untuk melihat rincian pangkalan Gugus Depan.
+                    Pilih wilayah kerja, ketuk batas kecamatan pada peta interaktif, atau telusuri daftar Kwartir Ranting untuk melihat rincian pangkalan Gugus Depan.
                 </p>
             </div>
 
             <a
                 href="{{ route('export.csv') }}"
-                class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#241A12] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 border border-white/15 text-xs font-bold shadow-sm transition-colors whitespace-nowrap self-start md:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#241A12] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 border border-white/15 text-xs font-bold shadow-sm transition-colors whitespace-nowrap self-start md:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
             >
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
@@ -24,10 +24,10 @@
             </a>
         </div>
 
-        <!-- Interactive 5-Tile Regional Intelligence Strip (100% Live Computed Totals) -->
+        <!-- Interactive 5-Tile Regional Intelligence Strip (Zero Tablet Orphans: 2-Col Phone, 4-Col Tablet, 5-Col Desktop) -->
         <div
             data-lazy-reveal
-            class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"
+            class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3"
             role="group"
             aria-label="Filter Wilayah Kerja Kabupaten Bogor"
         >
@@ -39,16 +39,16 @@
                 :class="activeWilayah === 'all'
                     ? 'bg-[#2E2218] text-white border-amberScout-400 ring-1 ring-amberScout-400/40 shadow-md'
                     : 'bg-[#241A12] text-scout-100 border-white/10 hover:border-amberScout-400/40 hover:bg-[#2B1F16]'"
-                class="col-span-2 sm:col-span-3 lg:col-span-1 text-left p-3.5 sm:p-4 rounded-2xl border transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                class="col-span-2 sm:col-span-4 lg:col-span-1 text-left p-3.5 sm:p-4 rounded-2xl border transition-all active:scale-[0.985] sm:flex sm:items-center sm:justify-between lg:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
             >
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center justify-between sm:justify-start lg:justify-between gap-2.5">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider">SEMUA WILAYAH</span>
                     <span
                         class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold tabular-nums"
                         :class="activeWilayah === 'all' ? 'bg-amberScout-400/20 text-amberScout-200' : 'bg-white/10 text-scout-200'"
                     >{{ $stats['total_kwarran'] }}</span>
                 </div>
-                <div class="mt-2.5 flex items-baseline gap-1.5">
+                <div class="mt-2 sm:mt-0 lg:mt-2.5 flex items-baseline gap-1.5">
                     <span class="text-xl font-extrabold tabular-nums">{{ number_format($stats['total_gudep']) }}</span>
                     <span
                         class="text-[11px] font-medium"
@@ -65,32 +65,32 @@
                     :class="activeWilayah === '{{ $region['key'] }}'
                         ? 'bg-[#2E2218] text-white border-amberScout-400 ring-1 ring-amberScout-400/40 shadow-md'
                         : 'bg-[#241A12] text-scout-100 border-white/10 hover:border-amberScout-400/40 hover:bg-[#2B1F16]'"
-                    class="text-left p-3.5 sm:p-4 rounded-2xl border transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                    class="text-left p-3 sm:p-3.5 lg:p-4 rounded-2xl border transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                 >
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="inline-flex items-center gap-2 min-w-0">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <span class="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
                             <span
                                 class="w-2.5 h-2.5 rounded-sm flex-shrink-0 ring-1 ring-white/40"
                                 style="background-color: {{ $region['swatch'] }};"
                                 aria-hidden="true"
                             ></span>
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider truncate">{{ $region['code'] }}</span>
+                            <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider truncate">{{ $region['code'] }}</span>
                         </span>
                         <span
                             class="text-[10px] font-mono font-bold tabular-nums flex-shrink-0"
                             :class="activeWilayah === '{{ $region['key'] }}' ? 'text-amberScout-200' : 'text-scout-400'"
                         >{{ $region['kwarran_count'] }} Kec</span>
                     </div>
-                    <div class="mt-2.5 flex items-baseline justify-between gap-2">
-                        <div class="flex items-baseline gap-1.5">
-                            <span class="text-xl font-extrabold tabular-nums">{{ number_format($region['gudep_total']) }}</span>
+                    <div class="mt-2 sm:mt-2.5 flex items-baseline justify-between gap-1.5">
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-lg sm:text-xl font-extrabold tabular-nums">{{ number_format($region['gudep_total']) }}</span>
                             <span
-                                class="text-[11px] font-medium"
+                                class="text-[10px] sm:text-[11px] font-medium"
                                 :class="activeWilayah === '{{ $region['key'] }}' ? 'text-scout-200' : 'text-scout-400'"
                             >Gudep</span>
                         </div>
                         <span
-                            class="text-[11px] font-bold tabular-nums"
+                            class="text-[10px] sm:text-[11px] font-bold tabular-nums"
                             :class="activeWilayah === '{{ $region['key'] }}' ? 'text-amberScout-400' : 'text-amberScout-200'"
                         >{{ $region['gudep_share'] }}%</span>
                     </div>
@@ -100,19 +100,19 @@
 
         <!-- Unified Geospatial Atlas + 40 Kecamatan Workbench -->
         <div
-            class="mt-5 grid grid-cols-1 gap-5 lg:gap-6 items-stretch"
+            class="mt-4 sm:mt-5 grid grid-cols-1 gap-4 sm:gap-5 lg:gap-6 items-stretch"
             :class="isMapFullView ? 'lg:grid-cols-1' : 'lg:grid-cols-12'"
         >
 
             <!-- Left (7 cols): Lazy-Loaded Interactive Leaflet Map Canvas -->
             <div
                 :class="isMapFullView ? 'lg:col-span-12' : 'lg:col-span-7'"
-                class="bg-[#241A12] rounded-2xl border border-white/10 p-2.5 sm:p-3 shadow-lg flex flex-col justify-between space-y-2.5 min-w-0"
+                class="bg-[#241A12] rounded-2xl border border-white/10 p-2 sm:p-3 shadow-lg flex flex-col justify-between space-y-2.5 min-w-0"
             >
 
                 <div
-                    :class="isMapFullView ? 'lg:h-[700px]' : 'lg:h-[570px]'"
-                    class="relative w-full h-[400px] sm:h-[490px] rounded-xl overflow-hidden border border-white/10 bg-scout-950"
+                    :class="isMapFullView ? 'h-[68dvh] min-h-[420px] sm:h-[600px] lg:h-[700px]' : 'h-[340px] sm:h-[440px] md:h-[480px] lg:h-[570px]'"
+                    class="relative w-full rounded-xl overflow-hidden border border-white/10 bg-scout-950 transition-[height] duration-300"
                     @mouseleave="disableMapScrollZoom()"
                 >
                     <!-- Custom Creative Topographic Lazy-Load Skeleton (Shown while GeoJSON 2.9MB loads lazily) -->
@@ -151,22 +151,24 @@
                     <!-- Actual Leaflet Mount Node -->
                     <div id="scoutMap" class="w-full h-full z-10" aria-label="Peta sebaran 40 Kwartir Ranting Kabupaten Bogor"></div>
 
-                    <!-- Top-Left Glass Full View Control -->
-                    <div x-show="mapReady" x-cloak class="absolute top-3 left-12 z-20" @mousedown.stop @dblclick.stop>
+                    <!-- Top-Left Glass Full View Control (Zero Collision with Zoom or Layer Controls on 320px Phones) -->
+                    <div x-show="mapReady" x-cloak class="absolute top-2.5 sm:top-3 left-14 sm:left-12 z-20" @mousedown.stop @dblclick.stop>
                         <button
                             type="button"
                             @click="toggleFullView()"
-                            class="map-glass-control inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold text-scout-950 hover:bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
+                            :aria-label="isMapFullView ? 'Perkecil tampilan peta' : 'Perluas tampilan peta'"
+                            class="map-glass-control inline-flex items-center gap-1.5 min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-scout-950 hover:bg-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
                         >
                             <!-- Expand icon (shown when not full view) -->
-                            <svg x-show="!isMapFullView" class="w-3.5 h-3.5 text-scout-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg x-show="!isMapFullView" class="w-3.5 h-3.5 text-scout-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
                             </svg>
                             <!-- Collapse icon (shown when full view) -->
-                            <svg x-show="isMapFullView" class="w-3.5 h-3.5 text-scout-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg x-show="isMapFullView" class="w-3.5 h-3.5 text-scout-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9V4m0 0H4m5 0L3 10m12-6v5m0 0h5m-5 0l6-6M9 15v5m0 0H4m5 0l-6 6m12-6h5m-5 0v5m0-5l6 6"></path>
                             </svg>
-                            <span x-text="isMapFullView ? 'Perkecil Peta' : 'Full View'"></span>
+                            <span class="hidden sm:inline" x-text="isMapFullView ? 'Perkecil Peta' : 'Full View'"></span>
+                            <span class="sm:hidden" x-text="isMapFullView ? 'Kecil' : 'Luas'"></span>
                         </button>
                     </div>
 
@@ -174,7 +176,7 @@
                     <div
                         x-show="mapReady"
                         x-cloak
-                        class="absolute top-3 right-3 z-20 flex flex-col items-end"
+                        class="absolute top-2.5 sm:top-3 right-2.5 sm:right-3 z-20 flex flex-col items-end"
                         @click.outside="layerMenuOpen = false"
                         @keydown.escape.window="layerMenuOpen = false"
                         @mousedown.stop
@@ -185,7 +187,7 @@
                             @click="layerMenuOpen = !layerMenuOpen"
                             :aria-expanded="layerMenuOpen"
                             aria-controls="map-layer-options"
-                            class="map-glass-control inline-flex items-center gap-1.5 sm:gap-2 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold text-scout-950 hover:bg-white active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
+                            class="map-glass-control inline-flex items-center gap-1.5 sm:gap-2 min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold text-scout-950 hover:bg-white active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
                         >
                             <svg class="w-4 h-4 text-scout-700 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
@@ -215,28 +217,28 @@
                             x-transition:leave="transition ease-in duration-100"
                             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                             x-transition:leave-end="opacity-0 -translate-y-1 scale-95"
-                            class="mt-2 w-60 bg-white/95 backdrop-blur-xl p-2.5 rounded-xl border border-scout-200 shadow-xl space-y-1 origin-top-right"
+                            class="mt-2 w-56 sm:w-60 max-w-[calc(100vw-3rem)] bg-white/95 backdrop-blur-xl p-2.5 rounded-xl border border-scout-200 shadow-xl space-y-1 origin-top-right"
                         >
                             <div class="px-2 pb-1.5 mb-1 border-b border-scout-100 text-[10px] font-bold text-scout-600 uppercase tracking-wider">
                                 Layer Geospasial
                             </div>
-                            <label class="flex items-center gap-2.5 min-h-[38px] px-2.5 py-1.5 rounded-lg text-scout-950 cursor-pointer text-xs font-semibold hover:bg-scout-50 transition-colors">
+                            <label class="flex items-center gap-2.5 min-h-[42px] px-2.5 py-1.5 rounded-lg text-scout-950 cursor-pointer text-xs font-semibold hover:bg-scout-50 transition-colors">
                                 <input type="checkbox" x-model="layers.batasKabupaten" @change="toggleLayer('kabupaten')" class="rounded border-scout-300 text-scout-800 accent-scout-800 focus:ring-scout-700 w-4 h-4">
                                 <span>Batas Kabupaten</span>
                             </label>
-                            <label class="flex items-center gap-2.5 min-h-[38px] px-2.5 py-1.5 rounded-lg text-scout-950 cursor-pointer text-xs font-semibold hover:bg-scout-50 transition-colors">
+                            <label class="flex items-center gap-2.5 min-h-[42px] px-2.5 py-1.5 rounded-lg text-scout-950 cursor-pointer text-xs font-semibold hover:bg-scout-50 transition-colors">
                                 <input type="checkbox" x-model="layers.batasKecamatan" @change="toggleLayer('kecamatan')" class="rounded border-scout-300 text-scout-800 accent-scout-800 focus:ring-scout-700 w-4 h-4">
                                 <span>Batas Kecamatan ({{ $stats['total_kwarran'] }})</span>
                             </label>
-                            <label class="flex items-center gap-2.5 min-h-[38px] px-2.5 py-1.5 rounded-lg text-scout-950 cursor-pointer text-xs font-semibold hover:bg-scout-50 transition-colors">
+                            <label class="flex items-center gap-2.5 min-h-[42px] px-2.5 py-1.5 rounded-lg text-scout-950 cursor-pointer text-xs font-semibold hover:bg-scout-50 transition-colors">
                                 <input type="checkbox" x-model="layers.titikKwarran" @change="toggleLayer('markers')" class="rounded border-scout-300 text-scout-800 accent-scout-800 focus:ring-scout-700 w-4 h-4">
                                 <span>Titik Kwarran (Pin)</span>
                             </label>
                         </div>
                     </div>
 
-                    <!-- Bottom-Left Scroll-Zoom Guard Hint -->
-                    <div x-show="mapReady" x-cloak class="absolute bottom-7 sm:bottom-3 left-3 z-20 pointer-events-none">
+                    <!-- Bottom-Left Scroll-Zoom Guard Hint (Hidden on Touch Devices & When Spotlight Dock Is Open) -->
+                    <div x-show="mapReady && !isCoarsePointer && !activeMapKwarran" x-cloak class="absolute bottom-7 sm:bottom-3 left-3 z-20 pointer-events-none">
                         <span
                             class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold shadow-sm border"
                             :class="mapScrollActive ? 'bg-scout-950/90 text-amberScout-200 border-white/15 backdrop-blur-md' : 'map-glass-control text-scout-900'"
@@ -251,7 +253,7 @@
                         x-transition:enter="transition ease-out duration-200"
                         x-transition:enter-start="opacity-0 translate-y-2"
                         x-transition:enter-end="opacity-100 translate-y-0"
-                        class="map-glass-dock absolute bottom-3 right-3 left-3 sm:left-auto sm:w-80 z-20 rounded-xl p-3.5 text-white"
+                        class="map-glass-dock absolute bottom-2.5 sm:bottom-3 right-2.5 sm:right-3 left-2.5 sm:left-auto sm:w-80 z-20 rounded-xl p-3 sm:p-3.5 text-white"
                         @mousedown.stop
                         @dblclick.stop
                     >
@@ -261,13 +263,13 @@
                                     <span class="w-2.5 h-2.5 rounded-sm flex-shrink-0" :style="activeMapKwarran ? 'background-color:' + getWilayahInfo(activeMapKwarran.wilayah).border : ''" aria-hidden="true"></span>
                                     <p class="text-xs font-extrabold uppercase tracking-tight truncate" x-text="activeMapKwarran ? 'Kwarran ' + activeMapKwarran.nama : ''"></p>
                                 </div>
-                                <p class="mt-0.5 text-[11px] text-scout-300" x-text="activeMapKwarran ? activeMapKwarran.wilayah + ' - Kode ' + activeMapKwarran.kode_kwarran : ''"></p>
+                                <p class="mt-0.5 text-[11px] text-scout-300 truncate" x-text="activeMapKwarran ? activeMapKwarran.wilayah + ' - Kode ' + activeMapKwarran.kode_kwarran : ''"></p>
                             </div>
                             <button
                                 type="button"
                                 @click="activeMapKwarran = null"
                                 aria-label="Tutup panel ringkasan Kwarran"
-                                class="w-6 h-6 rounded-md text-scout-300 hover:bg-white/10 hover:text-white flex items-center justify-center text-sm font-bold"
+                                class="w-8 h-8 rounded-lg text-scout-300 hover:bg-white/10 hover:text-white flex items-center justify-center text-base font-bold flex-shrink-0"
                             >&times;</button>
                         </div>
                         <div class="mt-2.5 pt-2.5 border-t border-white/15 flex items-center justify-between gap-3">
@@ -278,7 +280,7 @@
                             <button
                                 type="button"
                                 @click="openKwarranModal(activeMapKwarran)"
-                                class="px-3 py-1.5 rounded-lg bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 font-extrabold text-[11px] transition-colors whitespace-nowrap"
+                                class="min-h-[36px] px-3 py-1.5 rounded-lg bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 font-extrabold text-[11px] transition-colors whitespace-nowrap"
                             >
                                 Lihat Rincian
                             </button>
@@ -287,9 +289,9 @@
                 </div>
 
                 <!-- Map Legend Caption -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-scout-300 px-1.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 text-xs text-scout-300 px-1.5">
                     <span>Angka pada pin menandakan jumlah pangkalan Gugus Depan pada masing-masing Kwartir Ranting.</span>
-                    <span class="text-amberScout-400 font-bold whitespace-nowrap">Klik pin atau poligon untuk fokus</span>
+                    <span class="text-amberScout-400 font-bold whitespace-nowrap">Ketuk pin atau poligon untuk fokus</span>
                 </div>
             </div>
 
@@ -313,22 +315,22 @@
                                     type="button"
                                     @click="setSort('nama')"
                                     :class="sortBy === 'nama' ? 'bg-amberScout-400 text-scout-950 shadow-sm' : 'text-scout-300 hover:text-white'"
-                                    class="px-2.5 py-1 rounded-md transition-colors"
+                                    class="min-h-[34px] px-3 py-1 rounded-md transition-colors"
                                 >A-Z</button>
                                 <button
                                     type="button"
                                     @click="setSort('gudep')"
                                     :class="sortBy === 'gudep' ? 'bg-amberScout-400 text-scout-950 shadow-sm' : 'text-scout-300 hover:text-white'"
-                                    class="px-2.5 py-1 rounded-md transition-colors"
+                                    class="min-h-[34px] px-3 py-1 rounded-md transition-colors"
                                 >Gudep</button>
                             </div>
-                            <span class="px-2.5 py-1 bg-amberScout-400/15 text-amberScout-200 border border-amberScout-400/30 rounded-lg text-[11px] font-mono font-bold whitespace-nowrap tabular-nums">
+                            <span class="min-h-[34px] inline-flex items-center px-2.5 py-1 bg-amberScout-400/15 text-amberScout-200 border border-amberScout-400/30 rounded-lg text-[11px] font-mono font-bold whitespace-nowrap tabular-nums">
                                 <span x-text="filteredKwarrans.length"></span>/{{ $stats['total_kwarran'] }}
                             </span>
                         </div>
                     </div>
 
-                    <!-- Live Search Input -->
+                    <!-- Live Search Input (16px Base on Phones to Prevent iOS Zoom-on-Focus) -->
                     <div class="relative">
                         <label for="kwarran-search" class="sr-only">Cari nama kecamatan atau Kwartir Ranting</label>
                         <input
@@ -337,7 +339,7 @@
                             x-model="searchQuery"
                             @input="filterTable()"
                             placeholder="Cari kecamatan, kode, wilayah, atau ketua..."
-                            class="w-full min-h-[44px] pl-10 pr-10 py-2.5 bg-[#1B140E] border border-white/15 rounded-xl text-sm sm:text-xs font-medium text-white placeholder:text-scout-400 focus:bg-scout-950 focus:border-amberScout-400 focus:ring-2 focus:ring-amberScout-400/20 focus:outline-none transition-colors"
+                            class="w-full min-h-[46px] pl-10 pr-11 py-2.5 bg-[#1B140E] border border-white/15 rounded-xl text-base sm:text-sm font-medium text-white placeholder:text-scout-400 focus:bg-scout-950 focus:border-amberScout-400 focus:ring-2 focus:ring-amberScout-400/20 focus:outline-none transition-colors"
                         >
                         <svg class="w-4 h-4 text-scout-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -348,12 +350,12 @@
                             x-cloak
                             @click="searchQuery = ''; filterTable()"
                             aria-label="Hapus kata kunci pencarian"
-                            class="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-scout-300 hover:bg-white/10 hover:text-white font-bold text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                            class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-scout-300 hover:bg-white/10 hover:text-white font-bold text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                         >&times;</button>
                     </div>
 
-                    <!-- Mobile View (< md): Vertical Card List (0px Horizontal Overflow) -->
-                    <div class="md:hidden space-y-2.5 max-h-[430px] overflow-y-auto scout-scroll pr-0.5">
+                    <!-- Mobile View (< md): Vertical Card List (0px Horizontal Overflow, Bounded Touch Scroll) -->
+                    <div class="md:hidden space-y-2.5 max-h-[460px] overflow-y-auto overscroll-contain scout-scroll pr-0.5">
                         <template x-for="(item, index) in filteredKwarrans" :key="'m-' + item.id">
                             <div
                                 :class="activeMapKwarran && activeMapKwarran.id === item.id ? 'border-amberScout-400 bg-[#2E2218]' : 'border-white/10 bg-[#1B140E]'"
@@ -408,7 +410,7 @@
                     </div>
 
                     <!-- Desktop & Tablet View (>= md): Structured Data Table with Proportional Gudep Visual -->
-                    <div class="hidden md:block overflow-y-auto max-h-[430px] border border-white/10 rounded-xl scout-scroll bg-[#1B140E]">
+                    <div class="hidden md:block overflow-x-auto overflow-y-auto overscroll-contain max-h-[440px] border border-white/10 rounded-xl scout-scroll bg-[#1B140E]">
                         <table class="w-full text-left text-xs">
                             <thead class="bg-[#16100B] sticky top-0 z-10 border-b border-white/10 text-scout-300 font-bold uppercase text-[10px] tracking-wider">
                                 <tr>
@@ -446,7 +448,7 @@
                                             <button
                                                 type="button"
                                                 @click.stop="openKwarranModal(item)"
-                                                class="px-2.5 py-1.5 rounded-lg bg-white/[0.07] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 border border-white/15 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                                                class="min-h-[36px] px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 border border-white/15 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                                             >
                                                 Lihat
                                             </button>

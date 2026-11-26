@@ -3,37 +3,37 @@
 @section('title', 'Dashboard Portal e-Pusda - Kwartir Cabang Gerakan Pramuka Kabupaten Bogor')
 
 @section('content')
-<div class="min-h-screen bg-[#FAF7F2] flex flex-col">
+<div class="min-h-[100dvh] bg-[#FAF7F2] flex flex-col">
 
-    <!-- Top Dashboard Navbar -->
+    <!-- Top Dashboard Navbar (Zero Crowding on 320px Phones, Balanced on Tablet & Desktop) -->
     <header class="bg-white border-b border-scout-200 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="{{ route('home') }}" class="w-12 h-12 rounded-xl bg-scout-50 border border-scout-200 p-1 flex items-center justify-center">
-                    <img src="{{ asset('images/logo-smart-scout.svg') }}" alt="Lambang Pemerintah Kabupaten Bogor" width="32" height="40" class="w-full h-full object-contain">
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 min-h-[64px] sm:min-h-[76px] py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                <a href="{{ route('home') }}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-scout-50 border border-scout-200 p-1 flex items-center justify-center flex-shrink-0">
+                    <img src="{{ asset('images/logo-smart-scout.svg') }}" alt="Logo Smart Scout" width="32" height="40" class="w-full h-full object-contain">
                 </a>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-base font-extrabold text-slate-900 tracking-tight">Portal e-Pusda</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amberScout-100 text-scout-800 border border-scout-300">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                        <span class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">Portal e-Pusda</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amberScout-100 text-scout-800 border border-scout-300 flex-shrink-0">
                             {{ $user->role }}
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500">{{ $user->instansi ?? 'Kwartir Cabang Gerakan Pramuka Kabupaten Bogor' }}</p>
+                    <p class="hidden sm:block text-xs text-slate-500 truncate">{{ $user->instansi ?? 'Kwartir Cabang Gerakan Pramuka Kabupaten Bogor' }}</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-4">
-                <a href="{{ route('home') }}" class="text-xs font-semibold text-scout-700 hover:text-scout-900 flex items-center gap-1.5 transition-colors">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+                <a href="{{ route('home') }}" aria-label="Kembali ke Halaman Publik" class="min-w-[40px] min-h-[40px] px-2.5 sm:px-3 rounded-xl text-xs font-semibold text-scout-700 hover:bg-scout-50 hover:text-scout-900 inline-flex items-center justify-center gap-1.5 transition-colors">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     <span class="hidden sm:inline">Halaman Publik</span>
                 </a>
 
-                <div class="h-6 w-px bg-slate-200"></div>
+                <div class="hidden sm:block h-6 w-px bg-slate-200" aria-hidden="true"></div>
 
                 <!-- User Profile & Logout -->
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-full bg-scout-100 text-scout-800 font-bold text-xs flex items-center justify-center border border-scout-300">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="hidden sm:flex w-9 h-9 rounded-full bg-scout-100 text-scout-800 font-bold text-xs items-center justify-center border border-scout-300 flex-shrink-0">
                         {{ strtoupper(substr($user->name, 0, 2)) }}
                     </div>
                     <div class="hidden md:block text-left">
@@ -43,8 +43,8 @@
 
                     <form action="{{ route('portal.logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-bold transition-colors flex items-center gap-1">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                        <button type="submit" class="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 text-xs font-bold transition-colors flex items-center gap-1.5">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                             <span>Keluar</span>
                         </button>
                     </form>
@@ -54,16 +54,16 @@
     </header>
 
     <!-- Dashboard Content Area -->
-    <main class="flex-1 py-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <main id="main-content" class="flex-1 py-6 sm:py-8 lg:py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
             
             <!-- Welcome Banner -->
-            <div class="bg-gradient-to-r from-scout-900 via-scout-800 to-amberScout-700 text-white rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <div class="space-y-2 relative z-10">
-                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/20 backdrop-blur-md text-amber-200 border border-white/20">
+            <div class="bg-gradient-to-r from-scout-900 via-scout-800 to-amberScout-700 text-white rounded-2xl p-5 sm:p-7 lg:p-8 shadow-xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
+                <div class="space-y-2 relative z-10 min-w-0">
+                    <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold bg-white/20 backdrop-blur-md text-amber-200 border border-white/20">
                         AKUN TERVERIFIKASI SISTEM
                     </span>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight leading-snug">
                         Selamat Datang, Kak {{ $user->name }}!
                     </h1>
                     <p class="text-xs sm:text-sm text-scout-100 max-w-2xl leading-relaxed">
@@ -71,16 +71,16 @@
                     </p>
                 </div>
 
-                <div class="p-4 bg-white/10 backdrop-blur-md rounded-xl border border-white/20 text-xs space-y-1 relative z-10 flex-shrink-0">
+                <div class="w-full md:w-auto min-w-0 p-4 bg-white/10 backdrop-blur-md rounded-xl border border-white/20 text-xs space-y-1.5 relative z-10 md:flex-shrink-0">
                     <div class="text-amber-200 font-bold uppercase text-[10px]">Identitas Akun</div>
                     <div><strong>NIA:</strong> <span class="font-mono text-white">{{ $user->nia ?? 'Belum Diatur' }}</span></div>
-                    <div><strong>Email:</strong> <span class="font-mono text-white">{{ $user->email }}</span></div>
-                    <div><strong>Status:</strong> <span class="text-emerald-300 font-bold">Aktif & Sinkron</span></div>
+                    <div class="break-all"><strong>Email:</strong> <span class="font-mono text-white">{{ $user->email }}</span></div>
+                    <div><strong>Status:</strong> <span class="text-emerald-300 font-bold">Aktif &amp; Sinkron</span></div>
                 </div>
             </div>
 
-            <!-- Quick Service Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <!-- Quick Service Cards (1-Col Phone, 2-Col Tablet, 4-Col Desktop) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
                 <div class="bg-white p-5 rounded-2xl border border-scout-200 shadow-sm space-y-3">
                     <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
@@ -127,8 +127,8 @@
             </div>
 
             <!-- Management Tools Area -->
-            <div class="bg-white rounded-2xl border border-scout-200 p-6 shadow-sm space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div class="bg-white rounded-2xl border border-scout-200 p-4 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 border-b border-slate-100 pb-4">
                     <div>
                         <h3 class="text-base font-extrabold text-slate-900">Modul Layanan Digital e-Pusda</h3>
                         <p class="text-xs text-slate-500">Pilih modul administrasi yang ingin Anda kelola</p>
@@ -136,11 +136,11 @@
                     <span class="text-xs text-slate-400">Versi Sistem 2.4.0 (Live)</span>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 pt-1">
                     <div class="p-4 rounded-xl border border-slate-200 hover:border-scout-500 hover:shadow-md transition-all cursor-pointer group">
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-scout-50 text-scout-700 flex items-center justify-center font-bold">1</div>
-                            <div>
+                            <div class="w-9 h-9 rounded-lg bg-scout-50 text-scout-700 flex items-center justify-center font-bold flex-shrink-0">1</div>
+                            <div class="min-w-0">
                                 <h4 class="text-sm font-bold text-slate-900 group-hover:text-scout-700">Pendaftaran & Cetak KTA</h4>
                                 <p class="text-xs text-slate-500">KTA Pramuka Nasional & Daerah</p>
                             </div>
@@ -149,18 +149,18 @@
 
                     <div class="p-4 rounded-xl border border-slate-200 hover:border-scout-500 hover:shadow-md transition-all cursor-pointer group">
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-scout-50 text-scout-700 flex items-center justify-center font-bold">2</div>
-                            <div>
+                            <div class="w-9 h-9 rounded-lg bg-scout-50 text-scout-700 flex items-center justify-center font-bold flex-shrink-0">2</div>
+                            <div class="min-w-0">
                                 <h4 class="text-sm font-bold text-slate-900 group-hover:text-scout-700">Data Pangkalan & Gudep</h4>
                                 <p class="text-xs text-slate-500">Verifikasi akreditasi pangkalan</p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="p-4 rounded-xl border border-slate-200 hover:border-scout-500 hover:shadow-md transition-all cursor-pointer group">
+                    <div class="sm:col-span-2 lg:col-span-1 p-4 rounded-xl border border-slate-200 hover:border-scout-500 hover:shadow-md transition-all cursor-pointer group">
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-scout-50 text-scout-700 flex items-center justify-center font-bold">3</div>
-                            <div>
+                            <div class="w-9 h-9 rounded-lg bg-scout-50 text-scout-700 flex items-center justify-center font-bold flex-shrink-0">3</div>
+                            <div class="min-w-0">
                                 <h4 class="text-sm font-bold text-slate-900 group-hover:text-scout-700">Laporan & Rekap Wilayah</h4>
                                 <p class="text-xs text-slate-500">Ekspor rekap data anggota</p>
                             </div>
@@ -170,8 +170,8 @@
             </div>
 
             <!-- Back to Home -->
-            <div class="text-center pt-4">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-scout-700 hover:bg-scout-800 text-white font-bold text-xs shadow-md transition-all">
+            <div class="text-center pt-2 sm:pt-4">
+                <a href="{{ route('home') }}" data-route-veil="home" data-veil-title="Smart Scout" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-scout-700 hover:bg-scout-800 text-white font-bold text-xs shadow-md transition-all">
                     <span>&larr; Kembali ke Landing Page Smart Scout</span>
                 </a>
             </div>
@@ -180,8 +180,8 @@
     </main>
 
     <!-- Simple Footer -->
-    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        &copy; 2026 Kwartir Cabang Gerakan Pramuka Kabupaten Bogor. Portal e-Pusda.
+    <footer class="scout-sheet-safe bg-white border-t border-slate-200 pt-6 px-4 text-center text-xs text-slate-500">
+        &copy; {{ date('Y') }} Kwartir Cabang Gerakan Pramuka Kabupaten Bogor. Portal e-Pusda.
     </footer>
 
 </div>

@@ -1,13 +1,13 @@
 <!-- ================= 6. LOKASI & KONTAK KWARCAB (ARCHITECTURAL CIVIC DIRECTORY) ================= -->
-<section id="kontak" class="py-16 lg:py-24 bg-scout-950">
+<section id="kontak" class="py-14 sm:py-16 lg:py-24 bg-scout-950">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-start">
 
             <!-- Left Column (5 cols): Secretariat Identity & Address -->
-            <div data-lazy-reveal class="lg:col-span-5 space-y-6">
-                <div class="space-y-2.5">
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white heading-tight leading-[1.12] text-balance">
+            <div data-lazy-reveal class="lg:col-span-5 space-y-5 sm:space-y-6">
+                <div class="space-y-2 sm:space-y-2.5">
+                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white heading-tight leading-[1.14] text-balance">
                         Lokasi & Kontak Kwarcab
                     </h2>
                     <p class="text-sm sm:text-base text-scout-300 leading-relaxed">
@@ -28,41 +28,45 @@
                 </p>
             </div>
 
-            <!-- Right Column (7 cols): Hairline-Divided Civic Contact Ledger (Zero Card Soup) -->
+            <!-- Right Column (7 cols): Hairline-Divided Civic Contact Ledger (Touch-Sized Targets) -->
             <div data-lazy-reveal data-reveal-delay="75ms" class="lg:col-span-7">
                 <dl class="border-t border-b border-white/10 divide-y divide-white/10">
                     <!-- Telepon -->
-                    <div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-0.5">
                             <dt class="text-xs font-bold text-amberScout-400">Telepon Kesekretariatan</dt>
-                            <dd class="text-base font-extrabold text-white tabular-nums">(021) 8790-2211</dd>
+                            <dd class="text-base font-extrabold text-white tabular-nums">
+                                <a href="tel:+622187902211" class="hover:text-amberScout-400 underline-offset-4 hover:underline">(021) 8790-2211</a>
+                            </dd>
                         </div>
                         <button
                             type="button"
                             @click="copyContact('telp', '(021) 8790-2211')"
-                            class="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg border border-white/15 bg-[#241A12] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 text-xs font-bold transition-colors self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl sm:rounded-lg border border-white/15 bg-[#241A12] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                         >
                             <span x-text="copiedField === 'telp' ? 'Tersalin' : 'Salin Nomor'">Salin Nomor</span>
                         </button>
                     </div>
 
                     <!-- WhatsApp -->
-                    <div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-0.5">
                             <dt class="text-xs font-bold text-amberScout-400">Layanan WhatsApp</dt>
-                            <dd class="text-base font-extrabold text-white tabular-nums">+62 812-9876-5432</dd>
+                            <dd class="text-base font-extrabold text-white tabular-nums">
+                                <a href="tel:+6281298765432" class="hover:text-amberScout-400 underline-offset-4 hover:underline">+62 812-9876-5432</a>
+                            </dd>
                         </div>
                         <button
                             type="button"
                             @click="copyContact('wa', '+62 812-9876-5432')"
-                            class="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg border border-white/15 bg-[#241A12] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 text-xs font-bold transition-colors self-start sm:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl sm:rounded-lg border border-white/15 bg-[#241A12] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                         >
                             <span x-text="copiedField === 'wa' ? 'Tersalin' : 'Salin WhatsApp'">Salin WhatsApp</span>
                         </button>
                     </div>
 
                     <!-- Email -->
-                    <div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-0.5 min-w-0">
                             <dt class="text-xs font-bold text-amberScout-400">Surat Elektronik</dt>
                             <dd class="min-w-0">
@@ -78,14 +82,14 @@
                         <button
                             type="button"
                             @click="copyContact('email', 'sekretariat@pramukakabbogor.or.id')"
-                            class="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg border border-white/15 bg-[#241A12] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 text-xs font-bold transition-colors self-start sm:self-auto flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl sm:rounded-lg border border-white/15 bg-[#241A12] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 text-xs font-bold transition-colors flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                         >
                             <span x-text="copiedField === 'email' ? 'Tersalin' : 'Salin Email'">Salin Email</span>
                         </button>
                     </div>
 
                     <!-- Jam Operasional -->
-                    <div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-0.5">
                             <dt class="text-xs font-bold text-amberScout-400">Jam Operasional Pelayanan</dt>
                             <dd class="text-base font-extrabold text-white tabular-nums">Senin - Jumat, 08.00 - 16.00 WIB</dd>

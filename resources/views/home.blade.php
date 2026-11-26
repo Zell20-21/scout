@@ -7,10 +7,12 @@
     x-data="scoutApp()"
     x-init="initApp()"
     @keydown.escape.window="closeAllModals()"
-    class="min-h-screen flex flex-col overflow-x-clip bg-scout-950 text-scout-100"
+    @keydown.arrow-left.window="if (leaderModalOpen) { stepLeader(-1); }"
+    @keydown.arrow-right.window="if (leaderModalOpen) { stepLeader(1); }"
+    class="min-h-[100dvh] flex flex-col overflow-x-clip bg-scout-950 text-scout-100"
 >
 
-    <!-- ================= FLOATING ADAPTIVE FROSTED-GLASS NAVBAR ================= -->
+    <!-- ================= FLOATING ADAPTIVE FROSTED-GLASS NAVBAR (HEADROOM AUTO-HIDE) ================= -->
     @php
         $navItems = [
             ['id' => 'hero', 'label' => 'Beranda'],
@@ -21,66 +23,86 @@
             ['id' => 'kontak', 'label' => 'Kontak'],
         ];
     @endphp
-    <header class="fixed top-0 inset-x-0 z-40 px-3 sm:px-5 lg:px-8 pt-3 pointer-events-none">
+    <header
+        x-ref="siteHeader"
+        @focusin="if ($event.target && $event.target.matches && $event.target.matches(':focus-visible')) { navHidden = false; }"
+        @click.outside="mobileMenuOpen = false"
+        :class="navHidden && !mobileMenuOpen ? 'is-nav-hidden' : ''"
+        class="scout-nav-header scout-safe-header fixed top-0 inset-x-0 z-40 pointer-events-none"
+    >
         <div
-            :class="navScrolled ? 'is-scrolled' : 'is-over-hero'"
-            class="scout-nav-shell is-over-hero pointer-events-auto max-w-7xl mx-auto rounded-2xl px-3.5 sm:px-5 min-h-[60px] py-2 flex items-center justify-between gap-2 sm:gap-3"
+            :class="{ 'is-scrolled': navScrolled, 'is-over-hero': !navScrolled }"
+            class="scout-nav-shell is-over-hero pointer-events-auto max-w-7xl mx-auto rounded-2xl sm:rounded-[1.125rem] px-2.5 sm:px-4 min-h-[58px] sm:min-h-[62px] py-1.5 sm:py-2 flex items-center justify-between gap-2 sm:gap-3"
         >
             <!-- Brand Lockup with Official Lambang Kabupaten Bogor (Diskominfo / Pemkab Bogor) -->
-            <a href="#hero" class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400 rounded-xl">
+            <a
+                href="#hero"
+                @click="selectNavSection('hero'); mobileMenuOpen = false"
+                class="flex items-center gap-2 sm:gap-3 min-w-0 flex-shrink group px-1 sm:px-1.5 py-1 -ml-0.5 sm:-ml-1 rounded-xl transition-transform duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+            >
                 <div
-                    class="w-12 h-12 rounded-xl border bg-white/10 border-white/20 flex items-center justify-center flex-shrink-0 p-1 transition-colors"
+                    class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl border bg-white/10 border-white/20 flex items-center justify-center flex-shrink-0 p-1 transition-all duration-200"
                 >
                     <img
                         src="{{ asset('images/logo-smart-scout.svg') }}"
                         alt="Logo Smart Scout"
                         width="32"
                         height="40"
-                        class="w-full h-full object-contain drop-shadow-sm"
+                        class="w-full h-full object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
                     >
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-baseline gap-1 leading-none whitespace-nowrap">
                         <span
-                            class="text-[15px] sm:text-base font-extrabold tracking-[-0.025em] text-white transition-colors"
+                            class="text-[14px] sm:text-base font-extrabold tracking-[-0.025em] text-white transition-colors"
                         >Smart</span>
                         <span
-                            class="text-[15px] sm:text-base font-extrabold tracking-[-0.025em] text-amberScout-400 transition-colors"
+                            class="text-[14px] sm:text-base font-extrabold tracking-[-0.025em] text-amberScout-400 transition-colors"
                         >Scout</span>
                     </div>
                     <p
-                        class="hidden sm:block text-[11px] font-semibold text-white/75 truncate mt-0.5 transition-colors"
+                        class="hidden sm:block lg:hidden xl:block text-[11px] font-semibold text-white/75 truncate mt-0.5 transition-colors"
                     >Diskominfo &middot; Kwarcab Kab. Bogor</p>
                 </div>
             </a>
 
-            <!-- Desktop Single-Line Navigation -->
-            <nav class="hidden lg:flex items-center gap-0.5 text-[13px] font-semibold" aria-label="Navigasi Utama">
+            <!-- Desktop Single-Line Tactile Navigation Rail with Sliding Active Pill -->
+            <nav
+                x-ref="desktopNav"
+                class="scout-nav-rail hidden lg:flex items-center gap-0.5 p-1 rounded-[0.9rem] text-[13px] font-semibold"
+                aria-label="Navigasi Utama"
+            >
+                <span x-ref="navIndicator" class="scout-nav-indicator" aria-hidden="true"></span>
                 @foreach($navItems as $nav)
                     <a
                         href="#{{ $nav['id'] }}"
+                        data-nav-id="{{ $nav['id'] }}"
+                        @click="selectNavSection('{{ $nav['id'] }}')"
                         :aria-current="activeSection === '{{ $nav['id'] }}' ? 'location' : false"
                         :class="activeSection === '{{ $nav['id'] }}'
-                            ? 'text-white bg-white/15 font-bold'
-                            : 'text-white/80 hover:text-white hover:bg-white/10'"
-                        class="px-3.5 py-2 rounded-xl transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                            ? 'text-white'
+                            : 'text-white/75 hover:text-white hover:bg-white/[0.08]'"
+                        class="scout-nav-link inline-flex items-center justify-center min-h-[38px] lg:px-3 xl:px-4 py-2 rounded-[0.6875rem] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                     >
-                        {{ $nav['label'] }}
+                        <span>{{ $nav['label'] }}</span>
                     </a>
                 @endforeach
             </nav>
 
-            <!-- Right Persistent Action + Mobile Menu Trigger -->
-            <div class="flex items-center gap-2 flex-shrink-0">
+            <!-- Right Persistent Action + Mobile/Tablet Menu Trigger (Zero Collision at 320px) -->
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
                 @auth
                     <a
                         href="{{ route('dashboard') }}"
                         data-route-veil="login"
                         data-veil-title="Dashboard e-Pusda"
                         data-veil-subtitle="Membuka ruang kerja pengurus..."
-                        class="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-extrabold tracking-tight bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 shadow-sm transition-all active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                        class="scout-nav-cta group inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[42px] px-3 sm:px-4 py-2 rounded-xl text-xs font-extrabold tracking-tight bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                     >
                         <span>Dashboard</span>
+                        <svg class="w-3.5 h-3.5 hidden sm:block transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
                     </a>
                 @else
                     <a
@@ -89,32 +111,49 @@
                         data-route-veil="login"
                         data-veil-title="Portal e-Pusda"
                         data-veil-subtitle="Membuka halaman autentikasi pengurus..."
-                        class="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-extrabold tracking-tight bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 shadow-md shadow-black/25 transition-all active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                        class="scout-nav-cta group inline-flex items-center justify-center gap-1.5 sm:gap-2 min-h-[42px] px-3 sm:px-4 py-2 rounded-xl text-xs font-extrabold tracking-tight bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                     >
-                        <svg class="w-3.5 h-3.5 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg class="w-3.5 h-3.5 hidden sm:block transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
                         </svg>
-                        <span>Masuk e-Pusda</span>
+                        <span class="sm:hidden">Masuk</span>
+                        <span class="hidden sm:inline">Masuk e-Pusda</span>
                     </a>
                 @endauth
 
                 <button
                     type="button"
-                    @click="mobileMenuOpen = !mobileMenuOpen"
+                    @click="mobileMenuOpen = !mobileMenuOpen; if (mobileMenuOpen) { navHidden = false; }"
                     :aria-expanded="mobileMenuOpen"
                     aria-controls="mobile-nav-menu"
-                    class="lg:hidden inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-white/25 bg-white/10 text-white hover:bg-white/20 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                    :aria-label="mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
+                    class="lg:hidden inline-flex items-center justify-center gap-2 min-w-[44px] min-h-[42px] px-2.5 sm:px-3.5 py-2 rounded-xl border border-white/25 bg-white/10 text-white hover:bg-white/20 text-xs font-bold transition-all active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                 >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                        <path x-show="mobileMenuOpen" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                    <span>Menu</span>
+                    <span class="flex flex-col items-center justify-center gap-[4px] w-4 h-4" aria-hidden="true">
+                        <span
+                            class="scout-menu-bar"
+                            :class="mobileMenuOpen ? 'translate-y-[5.75px] rotate-45' : ''"
+                        ></span>
+                        <span
+                            class="scout-menu-bar"
+                            :class="mobileMenuOpen ? 'opacity-0 scale-x-0' : ''"
+                        ></span>
+                        <span
+                            class="scout-menu-bar"
+                            :class="mobileMenuOpen ? '-translate-y-[5.75px] -rotate-45' : ''"
+                        ></span>
+                    </span>
+                    <span class="hidden min-[380px]:inline" x-text="mobileMenuOpen ? 'Tutup' : 'Menu'">Menu</span>
                 </button>
+            </div>
+
+            <!-- Integrated Reading Progress Hairline (Visible Below Hero) -->
+            <div class="scout-nav-progress" aria-hidden="true">
+                <div x-ref="navProgressFill" class="scout-nav-progress-fill"></div>
             </div>
         </div>
 
-        <!-- Glass Mobile Navigation Drawer -->
+        <!-- Glass Mobile & Tablet Navigation Drawer (2-Col on Tablet, Bounded Height for Landscape Phones) -->
         <nav
             id="mobile-nav-menu"
             x-show="mobileMenuOpen"
@@ -125,19 +164,57 @@
             x-transition:leave="transition ease-in duration-150"
             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
             x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
-            aria-label="Navigasi Mobile"
-            class="lg:hidden pointer-events-auto max-w-7xl mx-auto mt-2 rounded-2xl border bg-scout-950/95 border-white/15 text-white backdrop-blur-xl shadow-2xl px-3 py-3 space-y-1"
+            aria-label="Navigasi Mobile dan Tablet"
+            class="lg:hidden pointer-events-auto max-w-7xl mx-auto mt-2.5 rounded-2xl border bg-scout-950/95 border-white/15 text-white shadow-[0_24px_52px_-16px_rgba(0,0,0,0.68)] backdrop-blur-2xl p-2.5 sm:p-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain"
         >
-            @foreach($navItems as $nav)
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-1.5">
+                @foreach($navItems as $nav)
+                    <a
+                        href="#{{ $nav['id'] }}"
+                        @click="selectNavSection('{{ $nav['id'] }}'); mobileMenuOpen = false"
+                        :aria-current="activeSection === '{{ $nav['id'] }}' ? 'location' : false"
+                        :class="navScrolled
+                            ? (activeSection === '{{ $nav['id'] }}' ? 'bg-white text-scout-950 font-bold shadow-sm border border-scout-200/80' : 'text-scout-800 hover:bg-scout-950/[0.04] font-semibold border border-transparent')
+                            : (activeSection === '{{ $nav['id'] }}' ? 'bg-white/15 text-white font-bold border border-white/15' : 'text-white/80 hover:bg-white/[0.08] font-semibold border border-transparent')"
+                        class="flex items-center justify-between min-h-[46px] px-4 rounded-xl text-sm transition-all active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                    >
+                        <span class="flex items-center gap-2.5">
+                            <span
+                                :class="activeSection === '{{ $nav['id'] }}'
+                                    ? (navScrolled ? 'bg-amberScout-500 scale-100' : 'bg-amberScout-400 scale-100')
+                                    : (navScrolled ? 'bg-scout-300 scale-75' : 'bg-white/25 scale-75')"
+                                class="w-1.5 h-1.5 rounded-full transition-transform"
+                                aria-hidden="true"
+                            ></span>
+                            <span>{{ $nav['label'] }}</span>
+                        </span>
+                        <svg
+                            :class="activeSection === '{{ $nav['id'] }}' ? 'opacity-90 translate-x-0' : 'opacity-35 -translate-x-0.5'"
+                            class="w-3.5 h-3.5 transition-all"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </a>
+                @endforeach
+            </div>
+
+            <div
+                :class="navScrolled ? 'border-scout-200/80 text-stone-600' : 'border-white/10 text-scout-300'"
+                class="mt-2.5 pt-2.5 border-t px-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold"
+            >
+                <span>Kwarcab Gerakan Pramuka Kabupaten Bogor</span>
                 <a
-                    href="#{{ $nav['id'] }}"
+                    href="{{ route('export.csv') }}"
                     @click="mobileMenuOpen = false"
-                    :class="activeSection === '{{ $nav['id'] }}' ? 'bg-white/15 text-white font-bold' : 'text-white/80 hover:bg-white/10 font-semibold'"
-                    class="flex items-center min-h-[44px] px-3.5 rounded-xl text-sm transition-colors"
+                    class="inline-flex items-center gap-1 font-bold text-amberScout-200 hover:text-white underline underline-offset-4 py-1"
                 >
-                    {{ $nav['label'] }}
+                    <span>Unduh CSV 40 Kwarran</span>
                 </a>
-            @endforeach
+            </div>
         </nav>
     </header>
 
@@ -153,11 +230,11 @@
 
     <!-- ================= DELIBERATE INSTITUTIONAL COLOPHON FOOTER ================= -->
     <footer class="bg-scout-950 text-white border-t border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
+        <div class="scout-footer-safe max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 lg:pt-14">
 
             <!-- Tier 1: Institutional Masthead & Inline Utility Navigation -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-10 border-b border-white/10">
-                <div class="flex items-start sm:items-center gap-4 max-w-lg">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-7 lg:gap-8 pb-8 sm:pb-10 border-b border-white/10">
+                <div class="flex items-start sm:items-center gap-3.5 sm:gap-4 max-w-lg">
                     <div class="w-14 h-14 rounded-xl bg-white/[0.06] border border-white/15 p-1 flex items-center justify-center flex-shrink-0">
                         <img
                             src="{{ asset('images/logo-smart-scout.svg') }}"
@@ -168,11 +245,11 @@
                             class="w-full h-full object-contain"
                         >
                     </div>
-                    <div class="space-y-1">
-                        <div class="flex items-baseline gap-1.5 leading-none">
+                    <div class="space-y-1 min-w-0">
+                        <div class="flex flex-wrap items-baseline gap-1.5 leading-none">
                             <span class="text-lg font-extrabold tracking-[-0.025em] text-white">Smart</span>
                             <span class="text-lg font-extrabold tracking-[-0.025em] text-amberScout-400">Scout</span>
-                            <span class="text-xs font-semibold text-scout-400 ml-1">Kabupaten Bogor</span>
+                            <span class="text-xs font-semibold text-scout-400 sm:ml-1">Kabupaten Bogor</span>
                         </div>
                         <p class="text-xs text-scout-300 leading-relaxed">
                             Portal informasi geospasial dan Satu Data Kwartir Cabang Gerakan Pramuka Kabupaten Bogor bersama Diskominfo Kabupaten Bogor.
@@ -180,22 +257,22 @@
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-semibold text-scout-200">
-                    <a href="#hero" class="hover:text-white transition-colors">Beranda</a>
-                    <a href="#pimpinan" class="hover:text-white transition-colors">Pimpinan</a>
-                    <a href="#wilayah" class="hover:text-white transition-colors">Wilayah &amp; {{ $stats['total_kwarran'] }} Kwarran</a>
-                    <a href="#satudata" class="hover:text-white transition-colors">Satu Data</a>
-                    <a href="#epusda" class="hover:text-white transition-colors">e-Pusda</a>
-                    <a href="#kontak" class="hover:text-white transition-colors">Kontak</a>
+                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-1 text-xs font-semibold text-scout-200">
+                    <a href="#hero" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Beranda</a>
+                    <a href="#pimpinan" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Pimpinan</a>
+                    <a href="#wilayah" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Wilayah &amp; {{ $stats['total_kwarran'] }} Kwarran</a>
+                    <a href="#satudata" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Satu Data</a>
+                    <a href="#epusda" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">e-Pusda</a>
+                    <a href="#kontak" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Kontak</a>
                 </div>
             </div>
 
             <!-- Tier 2: Compact Institutional Colophon -->
-            <div class="pt-7 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs text-scout-400">
+            <div class="pt-6 sm:pt-7 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 text-xs text-scout-400">
                 <div class="flex flex-col sm:flex-row sm:items-center gap-y-1.5 sm:gap-x-5">
                     <span>Gedung Graha Pandu, Komplek Pemkab Bogor, Cibinong</span>
                     <span class="hidden sm:inline text-white/20" aria-hidden="true">|</span>
-                    <a href="mailto:sekretariat@pramukakabbogor.or.id" class="text-scout-200 hover:text-white transition-colors">
+                    <a href="mailto:sekretariat@pramukakabbogor.or.id" class="text-scout-200 hover:text-white transition-colors break-all sm:break-normal">
                         sekretariat@pramukakabbogor.or.id
                     </a>
                 </div>
@@ -207,71 +284,161 @@
         </div>
     </footer>
 
-    <!-- ================= MODAL: LEADER PROFILE DOSSIER (Escape-Closable) ================= -->
+    <!-- ================= MODAL: HARMONIZED EDITORIAL LEADER PROFILE SHEET (BOTTOM SHEET ON PHONE + SWIPE) ================= -->
     <div
         x-show="leaderModalOpen"
         x-cloak
-        x-transition.opacity.duration.200ms
+        x-transition:enter="transition ease-out duration-250"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
         role="dialog"
         aria-modal="true"
         aria-labelledby="leader-modal-title"
-        class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-scout-950/75 backdrop-blur-sm"
+        class="fixed inset-0 z-50 overflow-y-auto overscroll-contain flex items-end sm:items-center justify-center p-0 sm:p-6 bg-scout-950/65 backdrop-blur-sm"
     >
         <div
-            @click.outside="leaderModalOpen = false"
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 scale-95 translate-y-2"
-            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-            class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-scout-200"
+            @click.outside="closeLeaderModal()"
+            @touchstart.passive="onLeaderTouchStart($event)"
+            @touchend.passive="onLeaderTouchEnd($event)"
+            x-show="leaderModalOpen"
+            x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 translate-y-6 sm:translate-y-3 sm:scale-[0.96]"
+            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave="transition ease-in duration-200"
+            x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave-end="opacity-0 translate-y-6 sm:translate-y-2 sm:scale-[0.97]"
+            :class="leaderShowcasePulse ? 'is-pulsing' : ''"
+            class="leader-showcase-card relative max-w-3xl w-full max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl bg-white text-scout-950 border-t sm:border border-scout-200/90 shadow-[0_32px_72px_-20px_rgba(23,17,12,0.36)] sm:my-auto"
         >
-            <div class="p-6 bg-scout-950 text-white flex items-start justify-between gap-4 border-b border-amberScout-400/25">
-                <div class="flex items-center gap-4 min-w-0">
-                    <div class="w-16 h-16 rounded-2xl bg-[#F5F1EA] border border-amberScout-400/50 text-scout-950 flex items-end justify-center flex-shrink-0 font-extrabold text-lg tracking-tight overflow-hidden shadow-md">
-                        <template x-if="selectedLeader.portraitUrl">
-                            <img :src="selectedLeader.portraitUrl" :alt="selectedLeader.nama" class="w-full h-full object-contain object-bottom mix-blend-multiply">
-                        </template>
-                        <template x-if="!selectedLeader.portraitUrl">
-                            <span class="my-auto" x-text="selectedLeader.initials || 'KB'"></span>
-                        </template>
-                    </div>
-                    <div class="min-w-0">
-                        <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amberScout-400/15 text-amberScout-200 border border-amberScout-400/30" x-text="selectedLeader.tag"></span>
-                        <h3 id="leader-modal-title" class="text-lg font-extrabold tracking-tight mt-1.5 text-white leading-snug" x-text="selectedLeader.nama"></h3>
-                    </div>
+            <!-- Subtle Editorial Top Gold Beam -->
+            <div class="showcase-gold-beam absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-scout-800 via-amberScout-500 to-amberScout-400 z-20" aria-hidden="true"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 items-stretch">
+                <!-- Left 5 Columns: Seamless Archival Studio Portrait Wing (Direct Child Img -> Zero White Box) -->
+                <div class="leader-modal-stage md:col-span-5 relative h-52 sm:h-64 md:h-auto md:min-h-[400px] pt-5 sm:pt-7 md:pt-8 overflow-hidden flex items-end justify-center border-b md:border-b-0 md:border-r border-scout-200/80 select-none">
+                    <template x-if="selectedLeader.portraitUrl">
+                        <img
+                            :src="selectedLeader.portraitUrl"
+                            :alt="selectedLeader.nama ? ('Potret Resmi ' + selectedLeader.nama) : 'Potret Pimpinan'"
+                            class="leader-modal-photo showcase-portrait-reveal w-full h-full max-h-[210px] sm:max-h-[260px] md:max-h-[370px] object-contain object-bottom"
+                        >
+                    </template>
+                    <template x-if="!selectedLeader.portraitUrl">
+                        <div class="my-auto w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-scout-950 text-amberScout-200 flex items-center justify-center text-xl sm:text-2xl font-extrabold" x-text="selectedLeader.initials || 'KB'"></div>
+                    </template>
                 </div>
-                <button
-                    type="button"
-                    @click="leaderModalOpen = false"
-                    aria-label="Tutup profil pimpinan"
-                    class="w-9 h-9 flex items-center justify-center rounded-xl text-scout-300 hover:bg-white/10 hover:text-white text-xl font-bold flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
-                >&times;</button>
-            </div>
-            <div class="p-6 space-y-4 text-xs text-stone-700">
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="p-3.5 rounded-xl bg-canvas border border-scout-200">
-                        <dt class="text-[11px] font-bold text-scout-600">Jabatan Struktural</dt>
-                        <dd class="mt-1 font-bold text-scout-950 text-sm leading-snug" x-text="selectedLeader.jabatan"></dd>
+
+                <!-- Right 7 Columns: Clean Architectural Dossier Content -->
+                <div class="scout-sheet-safe md:col-span-7 p-5 sm:p-7 md:p-8 flex flex-col justify-between gap-5 sm:gap-6 bg-white">
+                    <div class="space-y-4 sm:space-y-5">
+                        <!-- Quiet Orientation Bar + Single Close Control -->
+                        <div class="showcase-stagger showcase-stagger-1 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 text-xs min-w-0">
+                                <span
+                                    class="font-mono font-bold text-scout-900 tabular-nums flex-shrink-0"
+                                    x-text="String((activeLeaderIndex >= 0 ? activeLeaderIndex : 0) + 1).padStart(2, '0') + ' / ' + String(allLeaders.length || 6).padStart(2, '0')"
+                                ></span>
+                                <span class="text-scout-300" aria-hidden="true">&middot;</span>
+                                <span
+                                    class="font-semibold text-scout-600 truncate"
+                                    x-text="selectedLeader.unitLabel || 'Kwarcab Kab. Bogor'"
+                                ></span>
+                            </div>
+
+                            <button
+                                x-ref="leaderModalCloseBtn"
+                                type="button"
+                                @click="closeLeaderModal()"
+                                aria-label="Tutup profil pimpinan"
+                                class="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-canvas hover:bg-scout-950 border border-scout-200 hover:border-scout-950 text-scout-700 hover:text-white flex items-center justify-center flex-shrink-0 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-800"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Authoritative Name & Official Role (Shown Once) -->
+                        <div class="showcase-stagger showcase-stagger-2 space-y-1">
+                            <h3
+                                id="leader-modal-title"
+                                class="text-xl sm:text-2xl md:text-[1.7rem] font-extrabold text-scout-950 tracking-[-0.025em] leading-[1.18]"
+                                x-text="selectedLeader.nama"
+                            ></h3>
+                            <p
+                                class="text-sm sm:text-base font-bold text-scout-700 leading-snug"
+                                x-text="selectedLeader.jabatan"
+                            ></p>
+                        </div>
+
+                        <!-- Hairline Institutional Ledger (Zero Nested Boxes) -->
+                        <dl class="showcase-stagger showcase-stagger-3 grid grid-cols-2 gap-4 py-3.5 sm:py-4 border-y border-scout-200/80">
+                            <div class="min-w-0">
+                                <dt class="text-[11px] font-semibold text-stone-500">Unsur Pimpinan</dt>
+                                <dd class="mt-1 text-xs sm:text-sm font-bold text-scout-950 leading-snug" x-text="selectedLeader.unitFullName || selectedLeader.unitLabel || '-'"></dd>
+                            </div>
+                            <div class="min-w-0">
+                                <dt class="text-[11px] font-semibold text-stone-500">Masa Bakti</dt>
+                                <dd class="mt-1 text-xs sm:text-sm font-bold text-scout-950 tabular-nums" x-text="selectedLeader.periode || '-'"></dd>
+                            </div>
+                        </dl>
+
+                        <!-- Honest Profile Summary -->
+                        <div class="showcase-stagger showcase-stagger-4 space-y-1.5">
+                            <p class="text-xs font-bold text-scout-900">Profil Singkat</p>
+                            <p
+                                :class="selectedLeader.bio ? 'text-stone-700' : 'text-stone-500'"
+                                class="text-[13px] sm:text-sm leading-relaxed"
+                                x-text="selectedLeader.bio || 'Catatan biografi resmi pimpinan sedang dalam penyelarasan arsip Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.'"
+                            ></p>
+                        </div>
                     </div>
-                    <div class="p-3.5 rounded-xl bg-canvas border border-scout-200">
-                        <dt class="text-[11px] font-bold text-scout-600">Masa Bakti</dt>
-                        <dd class="mt-1 font-bold text-scout-950 text-sm tabular-nums" x-text="selectedLeader.periode || '-'"></dd>
+
+                    <!-- Contextual Previous / Next Leader Navigation (Names Visible, Touch-Sized) -->
+                    <div class="showcase-stagger showcase-stagger-5 pt-3.5 sm:pt-4 border-t border-scout-100 grid grid-cols-2 gap-2.5 sm:gap-3">
+                        <button
+                            type="button"
+                            @click="stepLeader(-1)"
+                            class="group/nav text-left min-h-[48px] px-2.5 sm:px-3 py-2 rounded-xl bg-canvas/70 sm:bg-transparent hover:bg-canvas border border-scout-200/60 sm:border-transparent hover:border-scout-200/80 transition-all active:scale-[0.98] min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-800"
+                        >
+                            <span class="flex items-center gap-1 text-[11px] font-semibold text-stone-500 group-hover/nav:text-scout-700">
+                                <svg class="w-3.5 h-3.5 flex-shrink-0 transition-transform duration-200 group-hover/nav:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M15 19l-7-7 7-7"></path>
+                                </svg>
+                                <span>Sebelumnya</span>
+                            </span>
+                            <span
+                                class="mt-0.5 block text-xs font-extrabold text-scout-950 truncate"
+                                x-text="adjacentLeader(-1)?.tag || '-'"
+                            ></span>
+                        </button>
+
+                        <button
+                            type="button"
+                            @click="stepLeader(1)"
+                            class="group/nav text-right min-h-[48px] px-2.5 sm:px-3 py-2 rounded-xl bg-canvas/70 sm:bg-transparent hover:bg-canvas border border-scout-200/60 sm:border-transparent hover:border-scout-200/80 transition-all active:scale-[0.98] min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-800"
+                        >
+                            <span class="flex items-center justify-end gap-1 text-[11px] font-semibold text-stone-500 group-hover/nav:text-scout-700">
+                                <span>Berikutnya</span>
+                                <svg class="w-3.5 h-3.5 flex-shrink-0 transition-transform duration-200 group-hover/nav:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </span>
+                            <span
+                                class="mt-0.5 block text-xs font-extrabold text-scout-950 truncate"
+                                x-text="adjacentLeader(1)?.tag || '-'"
+                            ></span>
+                        </button>
                     </div>
-                </dl>
-                <div class="p-4 bg-canvas rounded-xl border border-scout-200 leading-relaxed text-stone-700" x-text="selectedLeader.bio || 'Ringkasan biografi pimpinan belum tersedia pada data kwartir saat ini.'"></div>
-                <div class="pt-2 border-t border-scout-100 flex justify-end">
-                    <button
-                        type="button"
-                        @click="leaderModalOpen = false"
-                        class="min-h-[40px] px-5 py-2 rounded-xl bg-scout-950 text-white font-bold hover:bg-scout-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
-                    >
-                        Tutup Dossier
-                    </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ================= MODAL: KWARRAN DETAIL (Escape-Closable) ================= -->
+    <!-- ================= MODAL: KWARRAN DETAIL (BOTTOM SHEET ON PHONE, CENTERED DIALOG ON TABLET/DESKTOP) ================= -->
     <div
         x-show="kwarranModalOpen"
         x-cloak
@@ -279,32 +446,32 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="kwarran-modal-title"
-        class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-scout-950/75 backdrop-blur-sm"
+        class="fixed inset-0 z-50 overflow-y-auto overscroll-contain flex items-end sm:items-center justify-center p-0 sm:p-4 bg-scout-950/75 backdrop-blur-sm"
     >
         <div
             @click.outside="kwarranModalOpen = false"
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 scale-95 translate-y-2"
-            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-            class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-scout-200"
+            x-transition:enter="transition ease-out duration-250"
+            x-transition:enter-start="opacity-0 translate-y-6 sm:translate-y-2 sm:scale-95"
+            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+            class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto overscroll-contain shadow-2xl border-t sm:border border-scout-200 sm:my-auto"
         >
-            <div class="p-6 bg-scout-950 text-white flex items-start justify-between gap-4 border-b border-amberScout-400/25">
+            <div class="p-5 sm:p-6 bg-scout-950 text-white flex items-start justify-between gap-4 border-b border-amberScout-400/25 sticky top-0 z-10">
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-amberScout-400/15 text-amberScout-200 border border-amberScout-400/30 tabular-nums" x-text="selectedKwarran.kode_kwarran"></span>
                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30" x-text="selectedKwarran.status || 'Aktif'"></span>
                     </div>
-                    <h3 id="kwarran-modal-title" class="text-xl font-extrabold tracking-tight mt-2 uppercase text-white" x-text="'KWARRAN ' + (selectedKwarran.nama || '')"></h3>
+                    <h3 id="kwarran-modal-title" class="text-lg sm:text-xl font-extrabold tracking-tight mt-2 uppercase text-white break-words" x-text="'KWARRAN ' + (selectedKwarran.nama || '')"></h3>
                     <p class="text-xs text-scout-300 mt-0.5" x-text="selectedKwarran.wilayah"></p>
                 </div>
                 <button
                     type="button"
                     @click="kwarranModalOpen = false"
                     aria-label="Tutup rincian Kwarran"
-                    class="w-9 h-9 flex items-center justify-center rounded-xl text-scout-300 hover:bg-white/10 hover:text-white text-xl font-bold flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                    class="w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl text-scout-300 hover:bg-white/10 hover:text-white text-xl font-bold flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                 >&times;</button>
             </div>
-            <div class="p-6 space-y-4 text-xs">
+            <div class="scout-sheet-safe p-5 sm:p-6 space-y-4 text-xs">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="p-3.5 bg-canvas rounded-xl border border-scout-200">
                         <span class="text-scout-600 font-bold text-[11px]">Ketua Kwarran</span>
@@ -345,7 +512,7 @@
                     </div>
                     <div class="flex items-center justify-between gap-2 text-xs pt-2 border-t border-scout-200">
                         <span class="font-medium text-stone-600">Telepon Sekretariat</span>
-                        <span class="font-bold text-scout-950 tabular-nums" x-text="selectedKwarran.telepon || '-'"></span>
+                        <span class="font-bold text-scout-950 tabular-nums text-right" x-text="selectedKwarran.telepon || '-'"></span>
                     </div>
                     <div class="pt-1 text-xs text-stone-700 leading-relaxed">
                         <span class="font-medium text-stone-600">Alamat: </span>
@@ -357,7 +524,7 @@
                     <button
                         type="button"
                         @click="kwarranModalOpen = false"
-                        class="min-h-[40px] px-5 py-2 rounded-xl bg-scout-950 hover:bg-scout-800 text-white font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
+                        class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-scout-950 hover:bg-scout-800 text-white font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
                     >
                         Tutup
                     </button>
@@ -471,10 +638,17 @@
     function scoutApp() {
         return {
             navScrolled: false,
+            navHidden: false,
             mobileMenuOpen: false,
             layerMenuOpen: false,
             leaderModalOpen: false,
+            leaderShowcasePulse: false,
+            activeLeaderIndex: -1,
+            leaderTriggerEl: null,
+            leaderTouchStartX: null,
+            leaderTouchStartY: null,
             kwarranModalOpen: false,
+            isCoarsePointer: Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches),
             mapScrollActive: false,
             mapLoading: true,
             mapReady: false,
@@ -484,6 +658,7 @@
             activeWilayah: 'all',
             searchQuery: '',
             sortBy: 'nama',
+            allLeaders: Array.isArray(window.__SCOUT_LEADERS__) ? window.__SCOUT_LEADERS__ : [],
             allKwarrans: RAW_KWARRANS,
             filteredKwarrans: RAW_KWARRANS,
             selectedLeader: {},
@@ -572,11 +747,135 @@
             initApp() {
                 this.initNavObserver();
                 this.initSectionObserver();
+                this.initSmartNavbar();
                 this.initLazyMapObserver();
             },
 
+            selectNavSection(sectionId) {
+                this.activeSection = sectionId;
+                this.$nextTick(() => this.syncNavIndicator());
+            },
+
+            syncNavIndicator() {
+                const nav = this.$refs.desktopNav;
+                const indicator = this.$refs.navIndicator;
+                if (!nav || !indicator) return;
+
+                const activeLink = nav.querySelector(`[data-nav-id="${this.activeSection}"]`);
+                if (!activeLink || !activeLink.offsetWidth) {
+                    indicator.classList.remove('is-ready');
+                    return;
+                }
+
+                indicator.style.width = `${activeLink.offsetWidth}px`;
+                indicator.style.transform = `translate3d(${activeLink.offsetLeft}px, 0, 0)`;
+                indicator.classList.add('is-ready');
+            },
+
+            initSmartNavbar() {
+                let lastScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+                let scrollAccum = 0;
+                let lastDir = 0;
+                let scrollRaf = null;
+                let resizeRaf = null;
+
+                const updateOnScroll = () => {
+                    scrollRaf = null;
+                    const currentY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+                    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+
+                    // Update integrated reading progress hairline directly (zero Alpine re-render churn)
+                    const progressFill = this.$refs.navProgressFill;
+                    if (progressFill) {
+                        const progress = Math.max(0, Math.min(1, currentY / maxScroll));
+                        progressFill.style.transform = `scaleX(${progress.toFixed(4)})`;
+                    }
+
+                    // Keep visible near top, when mobile drawer is open, or during keyboard focus navigation
+                    const activeEl = document.activeElement;
+                    const keyboardFocusedInHeader = Boolean(
+                        this.$refs.siteHeader
+                        && activeEl
+                        && this.$refs.siteHeader.contains(activeEl)
+                        && typeof activeEl.matches === 'function'
+                        && activeEl.matches(':focus-visible')
+                    );
+
+                    if (currentY <= 88 || this.mobileMenuOpen || keyboardFocusedInHeader) {
+                        this.navHidden = false;
+                        lastScrollY = currentY;
+                        scrollAccum = 0;
+                        lastDir = 0;
+                        return;
+                    }
+
+                    const delta = currentY - lastScrollY;
+                    lastScrollY = currentY;
+
+                    if (Math.abs(delta) < 2) return;
+
+                    // Ignore bottom overscroll bounce
+                    if (currentY >= maxScroll - 2 && delta > 0) return;
+
+                    const dir = delta > 0 ? 1 : -1;
+                    if (dir !== lastDir) {
+                        scrollAccum = 0;
+                        lastDir = dir;
+                    }
+                    scrollAccum += Math.abs(delta);
+
+                    if (dir === 1 && scrollAccum >= 14) {
+                        this.navHidden = true;
+                        scrollAccum = 0;
+                    } else if (dir === -1 && scrollAccum >= 8) {
+                        this.navHidden = false;
+                        scrollAccum = 0;
+                    }
+                };
+
+                window.addEventListener('scroll', () => {
+                    if (!scrollRaf) {
+                        scrollRaf = window.requestAnimationFrame(updateOnScroll);
+                    }
+                }, { passive: true });
+
+                window.addEventListener('resize', () => {
+                    if (!resizeRaf) {
+                        resizeRaf = window.requestAnimationFrame(() => {
+                            resizeRaf = null;
+                            if (window.innerWidth >= 1024 && this.mobileMenuOpen) {
+                                this.mobileMenuOpen = false;
+                            }
+                            this.syncNavIndicator();
+                            if (scoutMapRuntime.map) {
+                                scoutMapRuntime.map.invalidateSize();
+                            }
+                        });
+                    }
+                }, { passive: true });
+
+                window.addEventListener('orientationchange', () => {
+                    setTimeout(() => {
+                        this.syncNavIndicator();
+                        if (scoutMapRuntime.map) {
+                            scoutMapRuntime.map.invalidateSize();
+                        }
+                    }, 220);
+                });
+
+                this.$watch('activeSection', () => {
+                    this.$nextTick(() => this.syncNavIndicator());
+                });
+
+                this.$nextTick(() => this.syncNavIndicator());
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => this.syncNavIndicator());
+                }
+                updateOnScroll();
+            },
+
             closeAllModals() {
-                this.leaderModalOpen = false;
+                this.closeLeaderModal();
                 this.kwarranModalOpen = false;
                 this.layerMenuOpen = false;
                 this.mobileMenuOpen = false;
@@ -677,11 +976,12 @@
             initMap() {
                 if (scoutMapRuntime.map) return;
                 const mapCenter = [-6.55, 106.80];
+                const initialZoom = window.innerWidth < 640 ? 9 : 10;
 
                 const map = L.map('scoutMap', {
                     zoomControl: false,
                     scrollWheelZoom: false,
-                }).setView(mapCenter, 10);
+                }).setView(mapCenter, initialZoom);
 
                 scoutMapRuntime.map = map;
                 scoutMapRuntime.markerGroup = L.layerGroup().addTo(map);
@@ -909,7 +1209,11 @@
                         </div>
                     `;
 
-                    marker.bindPopup(popupContent);
+                    marker.bindPopup(popupContent, {
+                        maxWidth: window.innerWidth < 640 ? 225 : 280,
+                        autoPanPaddingTopLeft: [16, 58],
+                        autoPanPaddingBottomRight: [16, 24],
+                    });
                     marker.on('click', () => {
                         this.activeMapKwarran = item;
                         this.selectedKwarran = item;
@@ -1045,13 +1349,78 @@
                 }
             },
 
-            openLeaderModal(leader, initials, portraitUrl) {
-                this.selectedLeader = {
-                    ...leader,
-                    initials: initials || 'KB',
-                    portraitUrl: portraitUrl || leader.foto || '',
-                };
+            adjacentLeader(delta) {
+                if (!this.allLeaders.length) return null;
+                const base = this.activeLeaderIndex >= 0 ? this.activeLeaderIndex : 0;
+                const idx = ((base + delta) % this.allLeaders.length + this.allLeaders.length) % this.allLeaders.length;
+                return this.allLeaders[idx] || null;
+            },
+
+            onLeaderTouchStart(event) {
+                if (!event.touches || event.touches.length !== 1) return;
+                this.leaderTouchStartX = event.touches[0].clientX;
+                this.leaderTouchStartY = event.touches[0].clientY;
+            },
+
+            onLeaderTouchEnd(event) {
+                if (this.leaderTouchStartX === null || !event.changedTouches || !event.changedTouches.length) {
+                    return;
+                }
+                const dx = event.changedTouches[0].clientX - this.leaderTouchStartX;
+                const dy = event.changedTouches[0].clientY - this.leaderTouchStartY;
+                this.leaderTouchStartX = null;
+                this.leaderTouchStartY = null;
+
+                if (Math.abs(dx) >= 52 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+                    this.stepLeader(dx < 0 ? 1 : -1);
+                }
+            },
+
+            openLeaderModalByIndex(index, triggerEl = null) {
+                if (!this.allLeaders.length) return;
+                const safeIndex = ((index % this.allLeaders.length) + this.allLeaders.length) % this.allLeaders.length;
+                const leader = this.allLeaders[safeIndex];
+                if (!leader) return;
+
+                if (triggerEl instanceof HTMLElement) {
+                    this.leaderTriggerEl = triggerEl;
+                }
+
+                const wasClosed = !this.leaderModalOpen;
+                this.selectedLeader = { ...leader };
+                this.activeLeaderIndex = safeIndex;
                 this.leaderModalOpen = true;
+                document.body.style.overflow = 'hidden';
+
+                // Retrigger choreographed portrait & stagger entrance animation cleanly
+                this.leaderShowcasePulse = false;
+                window.requestAnimationFrame(() => {
+                    window.requestAnimationFrame(() => {
+                        this.leaderShowcasePulse = true;
+                        if (wasClosed && this.$refs.leaderModalCloseBtn) {
+                            this.$refs.leaderModalCloseBtn.focus({ preventScroll: true });
+                        }
+                    });
+                });
+            },
+
+            stepLeader(delta) {
+                if (!this.allLeaders.length) return;
+                const base = this.activeLeaderIndex >= 0 ? this.activeLeaderIndex : 0;
+                this.openLeaderModalByIndex(base + delta);
+            },
+
+            closeLeaderModal() {
+                this.leaderModalOpen = false;
+                this.leaderShowcasePulse = false;
+                this.activeLeaderIndex = -1;
+                document.body.style.overflow = '';
+
+                if (this.leaderTriggerEl && typeof this.leaderTriggerEl.focus === 'function') {
+                    const target = this.leaderTriggerEl;
+                    this.leaderTriggerEl = null;
+                    window.requestAnimationFrame(() => target.focus({ preventScroll: true }));
+                }
             },
 
             openKwarranModal(kwarran) {
