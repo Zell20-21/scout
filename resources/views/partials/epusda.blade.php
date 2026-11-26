@@ -31,7 +31,7 @@
 <section
     id="epusda"
     x-data="{ activeTier: 'kwarcab' }"
-    class="py-16 lg:py-24 bg-surface border-b border-scout-200/80"
+    class="py-16 lg:py-24 bg-[#1E1610] border-b border-white/10"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -40,16 +40,16 @@
             <!-- Left Column (7 cols): Interactive Hairline Role Index (Zero 01/02/03/04 Boxes) -->
             <div data-lazy-reveal class="lg:col-span-7 space-y-7">
                 <div class="space-y-2.5 max-w-2xl">
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-scout-950 heading-tight leading-[1.12] text-balance">
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white heading-tight leading-[1.12] text-balance">
                         Portal e-Pusda Kwarcab Kabupaten Bogor
                     </h2>
-                    <p class="text-sm sm:text-base text-stone-600 leading-relaxed max-w-[60ch]">
+                    <p class="text-sm sm:text-base text-scout-300 leading-relaxed max-w-[60ch]">
                         Sistem layanan internal bagi pengurus terdaftar menggunakan Nomor Induk Anggota (NIA) atau alamat email resmi kwartir.
                     </p>
                 </div>
 
                 <!-- Selectable Typographic Role Rows -->
-                <div class="border-t border-scout-200 divide-y divide-scout-200" role="radiogroup" aria-label="Tingkatan hak akses Portal e-Pusda">
+                <div class="border-t border-white/10 divide-y divide-white/10" role="radiogroup" aria-label="Tingkatan hak akses Portal e-Pusda">
                     @foreach($portalTiers as $tier)
                         <button
                             type="button"
@@ -57,22 +57,22 @@
                             @click="activeTier = '{{ $tier['key'] }}'"
                             :aria-checked="activeTier === '{{ $tier['key'] }}'"
                             :class="activeTier === '{{ $tier['key'] }}'
-                                ? 'bg-white border-l-scout-950 pl-5'
-                                : 'bg-transparent border-l-transparent hover:bg-white/60 pl-3'"
-                            class="w-full text-left py-4 pr-4 border-l-[3px] transition-all flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-scout-700"
+                                ? 'bg-[#2A1F16] border-l-amberScout-400 pl-5'
+                                : 'bg-transparent border-l-transparent hover:bg-white/[0.04] pl-3'"
+                            class="w-full text-left py-4 pr-4 border-l-[3px] transition-all flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amberScout-400"
                         >
                             <div class="space-y-1 max-w-lg">
                                 <div class="flex flex-wrap items-center gap-2.5">
-                                    <span class="text-sm font-extrabold text-scout-950">{{ $tier['title'] }}</span>
-                                    <span class="text-[11px] font-semibold text-scout-600">{{ $tier['scope'] }}</span>
+                                    <span class="text-sm font-extrabold text-white">{{ $tier['title'] }}</span>
+                                    <span class="text-[11px] font-semibold text-amberScout-400">{{ $tier['scope'] }}</span>
                                 </div>
-                                <p class="text-xs text-stone-600 leading-relaxed">
+                                <p class="text-xs text-scout-300 leading-relaxed">
                                     {{ $tier['summary'] }}
                                 </p>
                             </div>
 
                             <span
-                                :class="activeTier === '{{ $tier['key'] }}' ? 'text-scout-950 opacity-100' : 'text-stone-400 opacity-60'"
+                                :class="activeTier === '{{ $tier['key'] }}' ? 'text-amberScout-400 opacity-100' : 'text-scout-400 opacity-60'"
                                 class="text-xs font-bold whitespace-nowrap transition-opacity self-start sm:self-center"
                                 x-text="activeTier === '{{ $tier['key'] }}' ? 'Dipilih' : 'Pilih'"
                             ></span>
@@ -80,7 +80,7 @@
                     @endforeach
                 </div>
 
-                <p class="text-xs text-stone-600 leading-relaxed">
+                <p class="text-xs text-scout-300 leading-relaxed">
                     Pengunjung umum tetap dapat menelusuri peta {{ $stats['total_kwarran'] }} Kwartir Ranting dan mengunduh rekap CSV secara terbuka tanpa perlu masuk ke portal.
                 </p>
             </div>
@@ -89,9 +89,9 @@
             <div data-lazy-reveal data-reveal-delay="80ms" class="lg:col-span-5 lg:mt-2">
                 <div class="rounded-2xl bg-scout-950 text-white border border-scout-800 p-7 sm:p-8 shadow-xl space-y-6">
                     <div class="flex items-center gap-3.5 pb-5 border-b border-white/10">
-                        <div class="w-11 h-11 rounded-xl bg-white/[0.07] border border-white/15 p-2 flex items-center justify-center flex-shrink-0">
+                        <div class="w-14 h-14 rounded-xl bg-white/[0.07] border border-white/15 p-1 flex items-center justify-center flex-shrink-0">
                             <img
-                                src="{{ asset('images/logo-kab-bogor.svg') }}"
+                                src="{{ asset('images/logo-smart-scout.svg') }}"
                                 alt=""
                                 width="28"
                                 height="35"

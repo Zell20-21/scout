@@ -66,25 +66,25 @@
 @endphp
 
 <!-- ================= 2. PIMPINAN GERAKAN PRAMUKA SECTION (HUMAN STUDIO PORTRAITS + 3D PARALLAX) ================= -->
-<section id="pimpinan" class="py-20 lg:py-28 bg-canvas border-b border-scout-200/80">
+<section id="pimpinan" class="py-20 lg:py-28 bg-scout-950 border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- Section Header -->
-        <div data-lazy-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-10 border-b border-scout-200/90">
+        <div data-lazy-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-10 border-b border-white/10">
             <div class="space-y-2.5 max-w-2xl">
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-scout-950 heading-tight leading-[1.12] text-balance">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white heading-tight leading-[1.12] text-balance">
                     Pimpinan Gerakan Pramuka Kabupaten Bogor
                 </h2>
-                <p class="text-sm sm:text-base text-stone-600 leading-relaxed max-w-[60ch]">
+                <p class="text-sm sm:text-base text-scout-300 leading-relaxed max-w-[60ch]">
                     Struktur pimpinan Majelis Pembimbing Cabang, Kwartir Cabang, dan Lembaga Pemeriksa Keuangan Kabupaten Bogor.
                 </p>
             </div>
 
             <div class="flex-shrink-0">
-                <div class="inline-flex items-center gap-2.5 px-4 py-2.5 bg-white border border-scout-200 rounded-xl text-xs font-bold text-scout-950 shadow-sm">
-                    <span class="text-stone-500 font-semibold">Masa Bakti</span>
-                    <span class="h-3.5 w-px bg-scout-200" aria-hidden="true"></span>
-                    <span class="tabular-nums text-scout-900">{{ $leaders->first()?->periode ?? '2025 - 2030' }}</span>
+                <div class="inline-flex items-center gap-2.5 px-4 py-2.5 bg-[#241A12] border border-white/15 rounded-xl text-xs font-bold text-white shadow-sm">
+                    <span class="text-scout-300 font-semibold">Masa Bakti</span>
+                    <span class="h-3.5 w-px bg-white/15" aria-hidden="true"></span>
+                    <span class="tabular-nums text-amberScout-400">{{ $leaders->first()?->periode ?? '2025 - 2030' }}</span>
                 </div>
             </div>
         </div>
@@ -100,7 +100,7 @@
                 <article
                     data-lazy-reveal
                     data-reveal-delay="{{ min(320, $loop->index * 65) }}ms"
-                    class="leader-dossier-card group rounded-2xl bg-white border border-scout-200/90 overflow-hidden flex flex-col justify-between"
+                    class="leader-dossier-card group rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden flex flex-col justify-between"
                 >
                     <!-- Interactive Light-Studio Human Portrait Stage -->
                     <div
@@ -177,27 +177,27 @@
                     </div>
 
                     <!-- Lower Crisp Architectural Identity Block -->
-                    <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 border-t border-scout-100">
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 border-t border-white/10">
                         <div class="space-y-1.5">
-                            <p class="text-[11px] font-bold text-scout-600">
+                            <p class="text-[11px] font-bold text-amberScout-400">
                                 {{ $unitLabel }}
                             </p>
-                            <h3 class="text-lg font-extrabold text-scout-950 leading-snug tracking-tight group-hover:text-scout-700 transition-colors">
+                            <h3 class="text-lg font-extrabold text-white leading-snug tracking-tight group-hover:text-amberScout-200 transition-colors">
                                 {{ $leader->nama }}
                             </h3>
-                            <p class="text-sm font-medium text-stone-600 leading-relaxed">
+                            <p class="text-sm font-medium text-scout-300 leading-relaxed">
                                 {{ $leader->jabatan }}
                             </p>
                         </div>
 
-                        <div class="pt-4 border-t border-scout-100 flex items-center justify-between gap-3 text-xs">
-                            <span class="text-stone-500 font-medium tabular-nums">
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3 text-xs">
+                            <span class="text-scout-400 font-medium tabular-nums">
                                 Periode {{ $leader->periode }}
                             </span>
                             <button
                                 type="button"
                                 @click="openLeaderModal({{ json_encode($leader) }}, '{{ $initials }}', '{{ $portraitUrl }}')"
-                                class="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg font-bold text-scout-900 bg-scout-50 hover:bg-scout-950 hover:text-white border border-scout-200/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout-700"
+                                class="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg font-bold text-scout-100 bg-white/[0.07] hover:bg-amberScout-400 hover:text-scout-950 border border-white/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                             >
                                 <span>Lihat Profil</span>
                                 <svg class="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -211,7 +211,7 @@
                     <div class="leader-gold-rail h-[3px] w-full bg-amberScout-500" aria-hidden="true"></div>
                 </article>
             @empty
-                <div class="md:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-white border border-scout-200 text-center text-sm text-stone-600">
+                <div class="md:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-[#241A12] border border-white/10 text-center text-sm text-scout-300">
                     Data pimpinan Kwartir Cabang belum tersedia saat ini.
                 </div>
             @endforelse

@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Smart Scout - Kwartir Cabang Gerakan Pramuka Kabupaten Bogor')</title>
     <meta name="description" content="Portal data dan pemetaan geospasial resmi Kwartir Cabang Gerakan Pramuka Kabupaten Bogor untuk 40 Kwartir Ranting, data pangkalan Gugus Depan, dan layanan Portal e-Pusda.">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-kab-bogor.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-smart-scout.svg') }}">
 
     <!-- Synchronous Pre-Paint Incoming Page Transition Detector (Zero White Flash) -->
     <script>
@@ -141,7 +141,7 @@
                 <!-- Inner Emblem Housing -->
                 <div class="relative w-[4.75rem] h-[4.75rem] rounded-full bg-scout-900/95 border border-white/15 flex items-center justify-center shadow-2xl">
                     <img
-                        src="{{ asset('images/logo-kab-bogor.svg') }}"
+                        src="{{ asset('images/logo-smart-scout.svg') }}"
                         alt=""
                         width="38"
                         height="48"

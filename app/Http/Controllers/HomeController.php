@@ -59,10 +59,10 @@ class HomeController extends Controller
 
         // 4. Ringkasan dinamis per Wilayah I-IV untuk Peta Atlas & Satu Data
         $wilayahPalette = [
-            'Wilayah I' => '#6E451F',
-            'Wilayah II' => '#B45309',
-            'Wilayah III' => '#2D5A3D',
-            'Wilayah IV' => '#44403C',
+            'Wilayah I' => '#1E3A8A',
+            'Wilayah II' => '#7C2D12',
+            'Wilayah III' => '#14532D',
+            'Wilayah IV' => '#4C1D95',
         ];
         $gudepDivisor = max(1, $totalGudep);
 

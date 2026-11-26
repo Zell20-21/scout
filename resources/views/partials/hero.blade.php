@@ -27,7 +27,7 @@
             this.stopSlider();
             this.timer = setInterval(() => {
                 this.activeSlide = (this.activeSlide + 1) % this.slideCount;
-            }, 7000);
+            }, 3500);
         },
         stopSlider() {
             if (this.timer) {

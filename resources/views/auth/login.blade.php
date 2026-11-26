@@ -17,7 +17,7 @@
 
 @section('content')
 <div
-    x-data="portalLoginApp()"
+    x-data="portalLoginApp({{ \Illuminate\Support\Js::from($accountsByRole ?? []) }})"
     class="min-h-[100dvh] grid grid-cols-1 lg:grid-cols-12 bg-canvas"
 >
     <!-- ================= LEFT FULL-BLEED EDITORIAL CANVAS (DESKTOP) ================= -->
@@ -44,9 +44,9 @@
                 data-veil-subtitle="Kembali ke halaman utama Kabupaten Bogor..."
                 class="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400 rounded-xl"
             >
-                <div class="w-11 h-11 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 p-1.5 flex items-center justify-center flex-shrink-0">
+                <div class="w-14 h-14 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 p-1 flex items-center justify-center flex-shrink-0">
                     <img
-                        src="{{ asset('images/logo-kab-bogor.svg') }}"
+                        src="{{ asset('images/logo-smart-scout.svg') }}"
                         alt="Lambang Pemerintah Kabupaten Bogor"
                         width="34"
                         height="42"
@@ -127,9 +127,9 @@
                 data-veil-subtitle="Kembali ke halaman utama Kabupaten Bogor..."
                 class="flex items-center gap-2.5"
             >
-                <div class="w-9 h-9 rounded-xl bg-white border border-scout-200 p-1.5 flex items-center justify-center flex-shrink-0">
+                <div class="w-11 h-11 rounded-xl bg-white border border-scout-200 p-1 flex items-center justify-center flex-shrink-0">
                     <img
-                        src="{{ asset('images/logo-kab-bogor.svg') }}"
+                        src="{{ asset('images/logo-smart-scout.svg') }}"
                         alt="Lambang Pemerintah Kabupaten Bogor"
                         width="28"
                         height="35"
@@ -163,7 +163,7 @@
                     Masuk ke Portal e-Pusda
                 </h1>
                 <p class="text-sm text-stone-600 leading-relaxed">
-                    Pilih tingkatan hak akses dan masukkan NIA atau email resmi yang telah terdaftar.
+                    Pilih tingkatan hak akses dan masukkan Username, NIA, atau email resmi yang telah terdaftar.
                 </p>
             </div>
 
@@ -204,6 +204,7 @@
                                     name="role"
                                     value="{{ $option['value'] }}"
                                     x-model="form.role"
+                                    @change="onRoleChange()"
                                     class="sr-only"
                                     required
                                 >
@@ -220,21 +221,49 @@
                     @enderror
                 </fieldset>
 
-                <!-- NIA / Email -->
+                <!-- Username / Akun Dropdown per Role -->
                 <div class="space-y-1.5">
-                    <label for="identifier" class="block text-xs font-bold text-scout-950">
-                        Nomor Induk Anggota (NIA) atau Email
-                    </label>
-                    <input
-                        type="text"
-                        id="identifier"
-                        name="identifier"
-                        x-model="form.identifier"
-                        autocomplete="username"
-                        required
-                        placeholder="contoh: admin@pramukakabbogor.or.id"
-                        class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border border-scout-200 text-sm text-scout-950 placeholder:text-stone-400 focus:border-scout-800 focus:ring-2 focus:ring-scout-800/15 focus:outline-none transition-colors"
-                    >
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="identifier" class="block text-xs font-bold text-scout-950">
+                            <span x-text="accountsForRole.length > 0 && !manualIdentifier ? 'Pilih Akun / Username (' + roleLabel + ')' : 'Username, NIA, atau Email'">Username, NIA, atau Email</span>
+                        </label>
+                        <button
+                            type="button"
+                            x-show="accountsForRole.length > 0"
+                            @click="manualIdentifier = !manualIdentifier; if (!manualIdentifier && accountsForRole.length > 0 && !accountsForRole.some(a => a.identifier === form.identifier)) { form.identifier = accountsForRole[0].identifier; }"
+                            class="text-[11px] font-bold text-scout-700 hover:text-scout-950 underline underline-offset-2"
+                            x-text="manualIdentifier ? 'Pilih dari daftar akun' : 'Ketik manual NIA/Email'"
+                        ></button>
+                    </div>
+
+                    <template x-if="accountsForRole.length > 0 && !manualIdentifier">
+                        <select
+                            id="identifier"
+                            name="identifier"
+                            x-model="form.identifier"
+                            required
+                            class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border border-scout-200 text-sm font-semibold text-scout-950 focus:border-scout-800 focus:ring-2 focus:ring-scout-800/15 focus:outline-none transition-colors"
+                        >
+                            <option value="">-- Pilih Akun --</option>
+                            <template x-for="acc in accountsForRole" :key="acc.identifier">
+                                <option :value="acc.identifier" x-text="acc.label"></option>
+                            </template>
+                        </select>
+                    </template>
+
+                    <template x-if="accountsForRole.length === 0 || manualIdentifier">
+                        <input
+                            type="text"
+                            id="identifier"
+                            name="identifier"
+                            x-model="form.identifier"
+                            autocomplete="username"
+                            required
+                            placeholder="contoh: kwaran.cibinong atau NIA/email"
+                            class="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl bg-white border border-scout-200 text-sm text-scout-950 placeholder:text-stone-400 focus:border-scout-800 focus:ring-2 focus:ring-scout-800/15 focus:outline-none transition-colors"
+                        >
+                    </template>
+
                     @error('identifier')
                         <p class="text-xs font-semibold text-rose-700">{{ $message }}</p>
                     @enderror
@@ -396,7 +425,7 @@
                     <div class="grid grid-cols-3 gap-2">
                         <button
                             type="button"
-                            @click="fillDemo('kwarcab', 'admin@pramukakabbogor.or.id', 'password')"
+                            @click="fillDemo('kwarcab', 'kwarcab.admin', 'scout2530@15cbo')"
                             :class="selectedDemo === 'kwarcab' ? 'bg-scout-950 text-white border-scout-950' : 'bg-white text-scout-950 border-scout-200 hover:border-scout-500'"
                             class="min-h-[38px] px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-colors whitespace-nowrap"
                         >
@@ -404,7 +433,7 @@
                         </button>
                         <button
                             type="button"
-                            @click="fillDemo('kwarran', 'cibinong@pramukakabbogor.or.id', 'password')"
+                            @click="fillDemo('kwarran', 'kwaran.cibinong', 'scout2530@15cbo')"
                             :class="selectedDemo === 'kwarran' ? 'bg-scout-950 text-white border-scout-950' : 'bg-white text-scout-950 border-scout-200 hover:border-scout-500'"
                             class="min-h-[38px] px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-colors whitespace-nowrap"
                         >
@@ -412,7 +441,7 @@
                         </button>
                         <button
                             type="button"
-                            @click="fillDemo('gudep', 'pembina@pramukakabbogor.or.id', 'password')"
+                            @click="fillDemo('gudep', 'gudep.01001', 'scout2530@15cbo')"
                             :class="selectedDemo === 'gudep' ? 'bg-scout-950 text-white border-scout-950' : 'bg-white text-scout-950 border-scout-200 hover:border-scout-500'"
                             class="min-h-[38px] px-2 py-1.5 rounded-lg border text-[11px] font-bold transition-colors whitespace-nowrap"
                         >
@@ -435,24 +464,57 @@
 </div>
 
 <script>
-    function portalLoginApp() {
+    function portalLoginApp(accountsByRole) {
+        const grouped = accountsByRole || {};
+        const initialRole = @json($initialRole);
+        const oldIdentifier = @json(old('identifier', ''));
+        const roleAccounts = Array.isArray(grouped[initialRole]) ? grouped[initialRole] : [];
+        const defaultIdentifier = oldIdentifier !== ''
+            ? oldIdentifier
+            : (roleAccounts.length > 0 ? roleAccounts[0].identifier : '');
+
         return {
+            accountsByRole: grouped,
             captchaCode: @json($captchaCode),
             showPassword: false,
             showResetHelp: false,
             demoDrawerOpen: false,
             selectedDemo: '',
+            manualIdentifier: false,
             refreshingCaptcha: false,
             submitting: false,
             form: {
-                role: @json($initialRole),
-                identifier: @json(old('identifier', '')),
+                role: initialRole,
+                identifier: defaultIdentifier,
                 password: '',
                 captcha: '',
             },
 
+            get accountsForRole() {
+                return Array.isArray(this.accountsByRole[this.form.role])
+                    ? this.accountsByRole[this.form.role]
+                    : [];
+            },
+
+            get roleLabel() {
+                const labels = {
+                    kwarcab: 'Kwarcab',
+                    kwarran: 'Kwarran',
+                    gudep: 'Gugus Depan',
+                    pembina: 'Pembina',
+                };
+                return labels[this.form.role] || 'Akun';
+            },
+
+            onRoleChange() {
+                this.manualIdentifier = false;
+                const list = this.accountsForRole;
+                this.form.identifier = list.length > 0 ? list[0].identifier : '';
+            },
+
             fillDemo(role, identifier, password) {
                 this.selectedDemo = role;
+                this.manualIdentifier = false;
                 this.form.role = role;
                 this.form.identifier = identifier;
                 this.form.password = password;

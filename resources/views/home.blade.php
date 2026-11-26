@@ -7,7 +7,7 @@
     x-data="scoutApp()"
     x-init="initApp()"
     @keydown.escape.window="closeAllModals()"
-    class="min-h-screen flex flex-col overflow-x-clip"
+    class="min-h-screen flex flex-col overflow-x-clip bg-scout-950 text-scout-100"
 >
 
     <!-- ================= FLOATING ADAPTIVE FROSTED-GLASS NAVBAR ================= -->
@@ -29,14 +29,11 @@
             <!-- Brand Lockup with Official Lambang Kabupaten Bogor (Diskominfo / Pemkab Bogor) -->
             <a href="#hero" class="flex items-center gap-2.5 sm:gap-3 flex-shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400 rounded-xl">
                 <div
-                    :class="navScrolled
-                        ? 'bg-scout-950/[0.04] border-scout-950/10'
-                        : 'bg-white/10 border-white/20'"
-                    class="w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0 p-1.5 transition-colors"
+                    class="w-12 h-12 rounded-xl border bg-white/10 border-white/20 flex items-center justify-center flex-shrink-0 p-1 transition-colors"
                 >
                     <img
-                        src="{{ asset('images/logo-kab-bogor.svg') }}"
-                        alt="Lambang Pemerintah Kabupaten Bogor"
+                        src="{{ asset('images/logo-smart-scout.svg') }}"
+                        alt="Logo Smart Scout"
                         width="32"
                         height="40"
                         class="w-full h-full object-contain drop-shadow-sm"
@@ -45,17 +42,14 @@
                 <div class="min-w-0">
                     <div class="flex items-baseline gap-1 leading-none whitespace-nowrap">
                         <span
-                            :class="navScrolled ? 'text-scout-950' : 'text-white'"
-                            class="text-[15px] sm:text-base font-extrabold tracking-[-0.025em] transition-colors"
+                            class="text-[15px] sm:text-base font-extrabold tracking-[-0.025em] text-white transition-colors"
                         >Smart</span>
                         <span
-                            :class="navScrolled ? 'text-scout-600' : 'text-amberScout-400'"
-                            class="text-[15px] sm:text-base font-extrabold tracking-[-0.025em] transition-colors"
+                            class="text-[15px] sm:text-base font-extrabold tracking-[-0.025em] text-amberScout-400 transition-colors"
                         >Scout</span>
                     </div>
                     <p
-                        :class="navScrolled ? 'text-scout-700' : 'text-white/75'"
-                        class="hidden sm:block text-[11px] font-semibold truncate mt-0.5 transition-colors"
+                        class="hidden sm:block text-[11px] font-semibold text-white/75 truncate mt-0.5 transition-colors"
                     >Diskominfo &middot; Kwarcab Kab. Bogor</p>
                 </div>
             </a>
@@ -66,13 +60,9 @@
                     <a
                         href="#{{ $nav['id'] }}"
                         :aria-current="activeSection === '{{ $nav['id'] }}' ? 'location' : false"
-                        :class="navScrolled
-                            ? (activeSection === '{{ $nav['id'] }}'
-                                ? 'text-scout-950 bg-scout-950/[0.08] font-bold'
-                                : 'text-scout-800 hover:text-scout-950 hover:bg-scout-950/[0.04]')
-                            : (activeSection === '{{ $nav['id'] }}'
-                                ? 'text-white bg-white/15 font-bold'
-                                : 'text-white/80 hover:text-white hover:bg-white/10')"
+                        :class="activeSection === '{{ $nav['id'] }}'
+                            ? 'text-white bg-white/15 font-bold'
+                            : 'text-white/80 hover:text-white hover:bg-white/10'"
                         class="px-3.5 py-2 rounded-xl transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                     >
                         {{ $nav['label'] }}
@@ -88,10 +78,7 @@
                         data-route-veil="login"
                         data-veil-title="Dashboard e-Pusda"
                         data-veil-subtitle="Membuka ruang kerja pengurus..."
-                        :class="navScrolled
-                            ? 'bg-scout-950 hover:bg-scout-800 text-white'
-                            : 'bg-amberScout-400 hover:bg-amberScout-200 text-scout-950'"
-                        class="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-extrabold tracking-tight shadow-sm transition-all active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                        class="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-extrabold tracking-tight bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 shadow-sm transition-all active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                     >
                         <span>Dashboard</span>
                     </a>
@@ -102,10 +89,7 @@
                         data-route-veil="login"
                         data-veil-title="Portal e-Pusda"
                         data-veil-subtitle="Membuka halaman autentikasi pengurus..."
-                        :class="navScrolled
-                            ? 'bg-scout-950 hover:bg-scout-800 text-white shadow-sm'
-                            : 'bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 shadow-md shadow-black/25'"
-                        class="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-extrabold tracking-tight transition-all active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                        class="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-4 py-2 rounded-xl text-xs font-extrabold tracking-tight bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 shadow-md shadow-black/25 transition-all active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                     >
                         <svg class="w-3.5 h-3.5 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
@@ -119,10 +103,7 @@
                     @click="mobileMenuOpen = !mobileMenuOpen"
                     :aria-expanded="mobileMenuOpen"
                     aria-controls="mobile-nav-menu"
-                    :class="navScrolled
-                        ? 'border-scout-300 bg-white/80 text-scout-950 hover:bg-scout-100'
-                        : 'border-white/25 bg-white/10 text-white hover:bg-white/20'"
-                    class="lg:hidden inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
+                    class="lg:hidden inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 rounded-xl border border-white/25 bg-white/10 text-white hover:bg-white/20 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
@@ -145,18 +126,13 @@
             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
             x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
             aria-label="Navigasi Mobile"
-            :class="navScrolled
-                ? 'bg-canvas/95 border-scout-200 text-scout-950'
-                : 'bg-scout-950/95 border-white/15 text-white'"
-            class="lg:hidden pointer-events-auto max-w-7xl mx-auto mt-2 rounded-2xl border backdrop-blur-xl shadow-2xl px-3 py-3 space-y-1"
+            class="lg:hidden pointer-events-auto max-w-7xl mx-auto mt-2 rounded-2xl border bg-scout-950/95 border-white/15 text-white backdrop-blur-xl shadow-2xl px-3 py-3 space-y-1"
         >
             @foreach($navItems as $nav)
                 <a
                     href="#{{ $nav['id'] }}"
                     @click="mobileMenuOpen = false"
-                    :class="navScrolled
-                        ? (activeSection === '{{ $nav['id'] }}' ? 'bg-scout-100 text-scout-950 font-bold' : 'text-scout-800 hover:bg-scout-50 font-semibold')
-                        : (activeSection === '{{ $nav['id'] }}' ? 'bg-white/15 text-white font-bold' : 'text-white/80 hover:bg-white/10 font-semibold')"
+                    :class="activeSection === '{{ $nav['id'] }}' ? 'bg-white/15 text-white font-bold' : 'text-white/80 hover:bg-white/10 font-semibold'"
                     class="flex items-center min-h-[44px] px-3.5 rounded-xl text-sm transition-colors"
                 >
                     {{ $nav['label'] }}
@@ -182,10 +158,10 @@
             <!-- Tier 1: Institutional Masthead & Inline Utility Navigation -->
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-10 border-b border-white/10">
                 <div class="flex items-start sm:items-center gap-4 max-w-lg">
-                    <div class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 p-2 flex items-center justify-center flex-shrink-0">
+                    <div class="w-14 h-14 rounded-xl bg-white/[0.06] border border-white/15 p-1 flex items-center justify-center flex-shrink-0">
                         <img
-                            src="{{ asset('images/logo-kab-bogor.svg') }}"
-                            alt="Lambang Pemerintah Kabupaten Bogor"
+                            src="{{ asset('images/logo-smart-scout.svg') }}"
+                            alt="Logo Smart Scout"
                             width="34"
                             height="42"
                             loading="lazy"
@@ -529,12 +505,12 @@
                 ].filter(Boolean).length;
             },
 
-            // Cohesive cartographic earth-tone palette for the 4 official Roman Wilayah
+            // High-contrast palette for clearly distinct Wilayah boundaries on the map
             wilayahColors: {
-                'Wilayah I':   { border: '#6E451F', fill: '#A97C47' },
-                'Wilayah II':  { border: '#B45309', fill: '#D97706' },
-                'Wilayah III': { border: '#2D5A3D', fill: '#4A7C59' },
-                'Wilayah IV':  { border: '#44403C', fill: '#78716C' },
+                'Wilayah I':   { border: '#1E3A8A', fill: '#1D4ED8' },
+                'Wilayah II':  { border: '#7C2D12', fill: '#C2410C' },
+                'Wilayah III': { border: '#14532D', fill: '#15803D' },
+                'Wilayah IV':  { border: '#4C1D95', fill: '#6D28D9' },
             },
 
             hasValidCoordinates(item) {

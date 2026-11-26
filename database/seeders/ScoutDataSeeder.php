@@ -161,26 +161,29 @@ class ScoutDataSeeder extends Seeder
             [
                 'name' => 'Administrator Kwarcab Bogor',
                 'email' => 'admin@pramukakabbogor.or.id',
+                'username' => 'kwarcab.admin',
                 'nia' => '09.01.0001',
                 'role' => 'kwarcab',
                 'instansi' => 'Kwartir Cabang Gerakan Pramuka Kabupaten Bogor',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('scout2530@15cbo'),
             ],
             [
                 'name' => 'Admin Kwarran Cibinong',
                 'email' => 'cibinong@pramukakabbogor.or.id',
+                'username' => 'kwaran.cibinong',
                 'nia' => '09.01.0101',
                 'role' => 'kwarran',
                 'instansi' => 'Kwartir Ranting Cibinong',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('scout2530@15cbo'),
             ],
             [
                 'name' => 'Pembina Gugus Depan 01.001',
                 'email' => 'pembina@pramukakabbogor.or.id',
+                'username' => 'gudep.01001',
                 'nia' => '09.01.0801',
                 'role' => 'gudep',
                 'instansi' => 'Gugus Depan 01-001 / Pangkalan SMAN 1 Cibinong',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('scout2530@15cbo'),
             ],
         ];
 

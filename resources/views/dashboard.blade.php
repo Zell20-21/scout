@@ -9,8 +9,8 @@
     <header class="bg-white border-b border-scout-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <a href="{{ route('home') }}" class="w-10 h-10 rounded-xl bg-scout-50 border border-scout-200 p-1.5 flex items-center justify-center">
-                    <img src="{{ asset('images/logo-kab-bogor.svg') }}" alt="Lambang Pemerintah Kabupaten Bogor" width="32" height="40" class="w-full h-full object-contain">
+                <a href="{{ route('home') }}" class="w-12 h-12 rounded-xl bg-scout-50 border border-scout-200 p-1 flex items-center justify-center">
+                    <img src="{{ asset('images/logo-smart-scout.svg') }}" alt="Lambang Pemerintah Kabupaten Bogor" width="32" height="40" class="w-full h-full object-contain">
                 </a>
                 <div>
                     <div class="flex items-center gap-2">

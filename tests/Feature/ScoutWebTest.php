@@ -160,7 +160,7 @@ class ScoutWebTest extends TestCase
         $response = $this->post('/portal/login', [
             'role' => 'kwarcab',
             'identifier' => 'admin@pramukakabbogor.or.id',
-            'password' => 'password',
+            'password' => 'scout2530@15cbo',
             'captcha' => '9999',
         ]);
 
@@ -172,6 +172,36 @@ class ScoutWebTest extends TestCase
         $dashboardResponse = $this->get('/portal/dashboard');
         $dashboardResponse->assertStatus(200);
         $dashboardResponse->assertSee('Portal e-Pusda', false);
+    }
+
+    /**
+     * Test Kwarran login with username redirects to Desk Kwarran page
+     */
+    public function test_kwarran_login_with_username_renders_kwarran_desk(): void
+    {
+        session(['scout_captcha' => '8888']);
+
+        $response = $this->post('/portal/login', [
+            'role' => 'kwarran',
+            'identifier' => 'kwaran.cibinong',
+            'password' => 'scout2530@15cbo',
+            'captcha' => '8888',
+        ]);
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/portal/dashboard');
+        $this->assertAuthenticated();
+
+        $dashboardResponse = $this->get('/portal/dashboard');
+        $dashboardResponse->assertStatus(200);
+        $dashboardResponse->assertSee('INFORMASI PRAMUKA', false);
+        $dashboardResponse->assertSee('DATABASE KWARTIR', false);
+        $dashboardResponse->assertSee('PENGURUS KWARTIR', false);
+        $dashboardResponse->assertSee('DATABASE GUDEP', false);
+        $dashboardResponse->assertSee('PENGURUS GUDEP', false);
+        $dashboardResponse->assertSee('ANGGOTA MUDA', false);
+        $dashboardResponse->assertSee('ANGGOTA DEWASA', false);
+        $dashboardResponse->assertSee('Kwartir Ranting Cibinong', false);
     }
 
     /**

@@ -6,8 +6,11 @@ use App\Models\Kwarran;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -31,32 +34,33 @@ class AuthController extends Controller
             'total_gudep' => (int) Kwarran::sum('jumlah_gudep'),
         ];
 
-        return view('auth.login', compact('captchaCode', 'portalSummary'));
+        $accountsByRole = $this->getLoginAccountsByRole();
+
+        return view('auth.login', compact('captchaCode', 'portalSummary', 'accountsByRole'));
     }
 
     /**
-     * Proses Login ke Portal e-Pusda
-     * Menggunakan proteksi SQL Injection, validasi ketat, CSRF, dan rate limiting
+     * Proses Login ke Portal e-Pusda.
+     * Mendukung autentikasi dari tabel `users` maupun sinkronisasi langsung
+     * dengan tabel `app_md_user` pada database localhost.
      */
     public function login(Request $request): RedirectResponse
     {
-        // 1. Validasi input ketat (mencegah payload berbahaya)
         $validated = $request->validate([
             'role' => ['required', 'string', 'in:kwarcab,kwarran,gudep,pembina'],
             'identifier' => ['required', 'string', 'max:255'],
-            'password' => ['required', 'string', 'min:6'],
+            'password' => ['required', 'string'],
             'captcha' => ['required', 'string'],
         ], [
-            'identifier.required' => 'Nomor Induk Anggota (NIA) atau Email wajib diisi.',
+            'identifier.required' => 'Username, NIA, atau Email wajib diisi.',
             'password.required' => 'Kata sandi wajib diisi.',
             'captcha.required' => 'Kode keamanan captcha wajib diisi.',
             'role.required' => 'Pilih tingkatan hak akses.',
         ]);
 
-        // 2. Verifikasi Captcha
+        // Verifikasi Captcha
         $sessionCaptcha = session('scout_captcha');
         if (! $sessionCaptcha || trim($request->captcha) !== trim($sessionCaptcha)) {
-            // Regenerate captcha baru
             session(['scout_captcha' => strval(rand(1000, 9999))]);
 
             return back()->withInput()->withErrors([
@@ -64,24 +68,29 @@ class AuthController extends Controller
             ]);
         }
 
-        // Regenerate captcha setelah dipakai
         session(['scout_captcha' => strval(rand(1000, 9999))]);
 
-        // 3. Pencarian User secara aman (Prepared Statements / Parameter Binding)
-        // Mencegah SQL Injection dengan Eloquent ORM
         $identifier = trim($validated['identifier']);
-        $user = User::where(function ($query) use ($identifier) {
-            $query->where('email', $identifier)
+        $password = $validated['password'];
+
+        $user = User::where(function ($query) use ($identifier): void {
+            $query->where('username', $identifier)
+                ->orWhere('email', $identifier)
                 ->orWhere('nia', $identifier);
         })->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
-            return back()->withInput()->withErrors([
-                'identifier' => 'Kombinasi NIA/Email dan Kata Sandi tidak cocok.',
-            ]);
+        if (! $user || ! Hash::check($password, $user->password)) {
+            $syncedUser = $this->attemptLegacyUserSync($identifier, $password);
+
+            if (! $syncedUser) {
+                return back()->withInput()->withErrors([
+                    'identifier' => 'Kombinasi Username/NIA/Email dan Kata Sandi tidak cocok.',
+                ]);
+            }
+
+            $user = $syncedUser;
         }
 
-        // 4. Authenticate session
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
@@ -89,7 +98,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Tampilan Dashboard Internal e-Pusda (Setelah Login)
+     * Tampilan Dashboard Internal e-Pusda (Setelah Login).
      */
     public function dashboard(): View|RedirectResponse
     {
@@ -99,11 +108,20 @@ class AuthController extends Controller
 
         $user = Auth::user();
 
+        if ($user->role === 'kwarran') {
+            $kwarranData = $this->buildKwarranDashboardData($user);
+
+            return view('dashboard-kwarran', [
+                'user' => $user,
+                ...$kwarranData,
+            ]);
+        }
+
         return view('dashboard', compact('user'));
     }
 
     /**
-     * Logout dari Portal e-Pusda
+     * Logout dari Portal e-Pusda.
      */
     public function logout(Request $request): RedirectResponse
     {
@@ -112,5 +130,406 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home')->with('success', 'Anda telah berhasil keluar dari Portal e-Pusda.');
+    }
+
+    /**
+     * Ambil daftar akun dikelompokkan per role dari `app_md_user` (jika tersedia) dan `users`.
+     *
+     * @return array<string, list<array{identifier: string, label: string}>>
+     */
+    private function getLoginAccountsByRole(): array
+    {
+        $grouped = [
+            'kwarcab' => [],
+            'kwarran' => [],
+            'gudep' => [],
+            'pembina' => [],
+        ];
+
+        $seen = [];
+        $connection = $this->resolveLegacyConnection();
+
+        if ($connection) {
+            $legacyUsers = DB::connection($connection)
+                ->table('app_md_user')
+                ->where('flag_del', 0)
+                ->orderBy('level_user')
+                ->orderBy('name_user')
+                ->get(['name_user', 'login_user', 'level_user']);
+
+            foreach ($legacyUsers as $legacyUser) {
+                $loginUser = trim((string) ($legacyUser->login_user ?? ''));
+                if ($loginUser === '') {
+                    continue;
+                }
+
+                $role = $this->mapLegacyLevelToRole((int) ($legacyUser->level_user ?? 0));
+                $seen[$role.'|'.$loginUser] = true;
+
+                $grouped[$role][] = [
+                    'identifier' => $loginUser,
+                    'label' => trim((string) $legacyUser->name_user).' ('.$loginUser.')',
+                ];
+            }
+        }
+
+        $localUsers = User::orderBy('name')->get(['name', 'username', 'email', 'role']);
+        foreach ($localUsers as $localUser) {
+            $role = array_key_exists($localUser->role, $grouped) ? $localUser->role : 'pembina';
+            $identifier = $localUser->username ?: $localUser->email;
+            if (! $identifier || isset($seen[$role.'|'.$identifier])) {
+                continue;
+            }
+
+            $grouped[$role][] = [
+                'identifier' => $identifier,
+                'label' => $localUser->name.' ('.$identifier.')',
+            ];
+        }
+
+        return $grouped;
+    }
+
+    private function mapLegacyLevelToRole(int $level): string
+    {
+        return match ($level) {
+            6 => 'kwarran',
+            7 => 'gudep',
+            1, 2, 3, 4, 5 => 'kwarcab',
+            default => 'pembina',
+        };
+    }
+
+    /**
+     * Cocokkan kredensial dengan tabel `app_md_user` di database lokal lalu sinkronkan ke `users`.
+     */
+    private function attemptLegacyUserSync(string $identifier, string $password): ?User
+    {
+        $connection = $this->resolveLegacyConnection();
+
+        if (! $connection) {
+            return null;
+        }
+
+        $legacyUser = DB::connection($connection)
+            ->table('app_md_user')
+            ->where('flag_del', 0)
+            ->where(function ($query) use ($identifier): void {
+                $query->where('login_user', $identifier)
+                    ->orWhere('email_user', $identifier);
+            })
+            ->first();
+
+        if (! $legacyUser || ! is_string($legacyUser->pswd ?? null)) {
+            return null;
+        }
+
+        if (! hash_equals(strtolower($legacyUser->pswd), md5($password))) {
+            return null;
+        }
+
+        $instansiName = null;
+        if (! empty($legacyUser->id_instansi) && Schema::connection($connection)->hasTable('app_md_instansi')) {
+            $instansiName = DB::connection($connection)
+                ->table('app_md_instansi')
+                ->where('id_instansi', $legacyUser->id_instansi)
+                ->where('flag_del', 0)
+                ->value('name_instansi');
+        }
+
+        $mappedRole = $this->mapLegacyLevelToRole((int) ($legacyUser->level_user ?? 0));
+
+        $rawEmail = trim((string) ($legacyUser->email_user ?? ''));
+        $isGenericEmail = $rawEmail === '' || $rawEmail === '-' || $rawEmail === 'user@mail.com';
+        $safeEmail = $isGenericEmail
+            ? strtolower($legacyUser->login_user).'@pramukakabbogor.or.id'
+            : $rawEmail;
+
+        $existingByUsername = User::where('username', $legacyUser->login_user)->first();
+
+        if ($existingByUsername) {
+            $existingByUsername->forceFill([
+                'name' => $legacyUser->name_user,
+                'role' => $mappedRole,
+                'instansi' => $instansiName ?? $existingByUsername->instansi,
+                'password' => $password,
+            ])->save();
+
+            return $existingByUsername;
+        }
+
+        $emailOwner = User::where('email', $safeEmail)->first();
+        if ($emailOwner) {
+            $safeEmail = strtolower($legacyUser->login_user).'.'.$legacyUser->id_user.'@pramukakabbogor.or.id';
+        }
+
+        return User::create([
+            'name' => $legacyUser->name_user,
+            'email' => $safeEmail,
+            'username' => $legacyUser->login_user,
+            'role' => $mappedRole,
+            'instansi' => $instansiName ?? 'Gerakan Pramuka Kabupaten Bogor',
+            'password' => $password,
+        ]);
+    }
+
+    /**
+     * Kumpulkan data real Kwarran dari database untuk halaman desk Kwarran.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildKwarranDashboardData(User $user): array
+    {
+        $connection = $this->resolveLegacyConnection();
+        $instansi = null;
+        $gudeps = collect();
+        $pengurusKwartir = collect();
+        $pengurusGudep = collect();
+        $anggotaList = collect();
+
+        $kwarranName = $this->extractKwarranName($user);
+        $kwarranRecord = Kwarran::where('nama', 'like', '%'.$kwarranName.'%')->first();
+
+        if ($connection) {
+            $instansi = $this->findLegacyInstansi($connection, $user, $kwarranName);
+
+            if ($instansi) {
+                if (Schema::connection($connection)->hasTable('app_md_gudep')) {
+                    $gudeps = DB::connection($connection)
+                        ->table('app_md_gudep as g')
+                        ->leftJoin('app_md_gudepjenjang as j', 'g.id_gudepjenjang', '=', 'j.id_gudepjenjang')
+                        ->where('g.flag_del', 0)
+                        ->where('g.id_instansi', $instansi->id_instansi)
+                        ->orderBy('g.name_gudep')
+                        ->select([
+                            'g.id_gudep',
+                            'g.name_gudep',
+                            'g.no_gudep_pa',
+                            'g.no_gudep_pi',
+                            'g.st_pangkalan',
+                            'g.st_aktif',
+                            'g.str_desa',
+                            'g.str_kec',
+                            'g.npsn_pangkalan',
+                            'g.gps_lat',
+                            'g.gps_long',
+                            'g.jum_pembina',
+                            'g.jum_pelatih',
+                            'g.jum_siswa',
+                            'j.name_gudepjenjang as jenjang',
+                        ])
+                        ->get();
+                }
+
+                if (Schema::connection($connection)->hasTable('app_md_kwartirsdm')) {
+                    $pengurusKwartir = DB::connection($connection)
+                        ->table('app_md_kwartirsdm as s')
+                        ->leftJoin('app_md_pandujab as p', 's.id_pandujab', '=', 'p.id_pandujab')
+                        ->where('s.flag_del', 0)
+                        ->where('s.id_instansi', $instansi->id_instansi)
+                        ->orderBy('s.order_kwartirsdm')
+                        ->select([
+                            's.id_kwartirsdm',
+                            's.name_kwartirsdm as nama',
+                            's.no_nia as nia',
+                            's.order_kwartirsdm as urutan',
+                            'p.name_pandujab as jabatan',
+                        ])
+                        ->get();
+                }
+
+                if (Schema::connection($connection)->hasTable('app_md_gudepsdm') && Schema::connection($connection)->hasTable('app_md_gudep')) {
+                    $pengurusGudep = DB::connection($connection)
+                        ->table('app_md_gudepsdm as s')
+                        ->join('app_md_gudep as g', 's.id_gudep', '=', 'g.id_gudep')
+                        ->leftJoin('app_md_pandujab as p', 's.id_pandujab', '=', 'p.id_pandujab')
+                        ->where('s.flag_del', 0)
+                        ->where('g.flag_del', 0)
+                        ->where('g.id_instansi', $instansi->id_instansi)
+                        ->orderBy('g.name_gudep')
+                        ->orderBy('s.order_gudepsdm')
+                        ->select([
+                            's.id_gudepsdm',
+                            'g.name_gudep as gudep',
+                            'p.name_pandujab as jabatan',
+                            's.no_nia as nia',
+                            's.name_gudepsdm as nama',
+                            's.order_gudepsdm as urutan',
+                        ])
+                        ->get();
+                }
+
+                if (Schema::connection($connection)->hasTable('app_md_anggota')) {
+                    $anggotaList = DB::connection($connection)
+                        ->table('app_md_anggota as a')
+                        ->leftJoin('app_md_gudep as g', 'a.id_gudep', '=', 'g.id_gudep')
+                        ->where('a.flag_del', 0)
+                        ->where(function ($query) use ($instansi): void {
+                            $query->where('a.id_instansi', $instansi->id_instansi)
+                                ->orWhere('g.id_instansi', $instansi->id_instansi);
+                        })
+                        ->orderBy('a.name_anggota')
+                        ->select([
+                            'a.id_anggota',
+                            'a.no_nia',
+                            'a.name_anggota',
+                            'a.jenis_kel',
+                            'a.jenis_anggota',
+                            'a.status_aktif',
+                            'a.unit_tugas',
+                            'g.name_gudep as gudep',
+                        ])
+                        ->get();
+                }
+            }
+        }
+
+        $totalGudep = $gudeps->count() > 0 ? $gudeps->count() : (int) ($kwarranRecord?->jumlah_gudep ?? 0);
+        $gudepAktif = $gudeps->filter(fn (object $item): bool => strtoupper((string) ($item->st_aktif ?? '')) === 'AKTIF')->count();
+        $gudepTidakAktif = max(0, $gudeps->count() - $gudepAktif);
+
+        $anggotaAktif = $anggotaList->filter(fn (object $item): bool => strtoupper((string) ($item->status_aktif ?? '')) === 'AKTIF')->count();
+        $anggotaTidakAktif = max(0, $anggotaList->count() - $anggotaAktif);
+
+        $anggotaMuda = $anggotaList->filter(fn (object $item): bool => $this->isAnggotaMuda($item))->values();
+        $anggotaDewasa = $anggotaList->filter(fn (object $item): bool => ! $this->isAnggotaMuda($item))->values();
+
+        return [
+            'kwarranName' => $kwarranName,
+            'kwarranRecord' => $kwarranRecord,
+            'instansi' => $instansi,
+            'gudeps' => $gudeps,
+            'pengurusKwartir' => $pengurusKwartir,
+            'pengurusGudep' => $pengurusGudep,
+            'anggotaMuda' => $anggotaMuda,
+            'anggotaDewasa' => $anggotaDewasa,
+            'stats' => [
+                'total_kwarran' => 1,
+                'kwarran_aktif' => strtoupper((string) ($instansi->status_aktif ?? 'AKTIF')) === 'AKTIF' ? 1 : 0,
+                'kwarran_tidak_aktif' => strtoupper((string) ($instansi->status_aktif ?? 'AKTIF')) === 'AKTIF' ? 0 : 1,
+                'total_gudep' => $totalGudep,
+                'gudep_aktif' => $gudepAktif,
+                'gudep_tidak_aktif' => $gudepTidakAktif,
+                'gudep_aktif_pct' => $totalGudep > 0 ? round(($gudepAktif / $totalGudep) * 100, 2) : 0,
+                'gudep_tidak_aktif_pct' => $totalGudep > 0 ? round(($gudepTidakAktif / $totalGudep) * 100, 2) : 0,
+                'total_anggota' => $anggotaList->count(),
+                'anggota_aktif' => $anggotaAktif,
+                'anggota_tidak_aktif' => $anggotaTidakAktif,
+                'laki_total' => $this->countGender($anggotaList, 'L'),
+                'perempuan_total' => $this->countGender($anggotaList, 'P'),
+                'laki_muda' => $this->countGender($anggotaMuda, 'L'),
+                'perempuan_muda' => $this->countGender($anggotaMuda, 'P'),
+                'laki_dewasa' => $this->countGender($anggotaDewasa, 'L'),
+                'perempuan_dewasa' => $this->countGender($anggotaDewasa, 'P'),
+                'siaga' => $this->countKeyword($anggotaList, 'siaga'),
+                'penggalang' => $this->countKeyword($anggotaList, 'penggalang'),
+                'penegak' => $this->countKeyword($anggotaList, 'penegak'),
+                'pandega' => $this->countKeyword($anggotaList, 'pandega'),
+                'andalan' => $this->countKeyword($anggotaList, 'andalan'),
+                'pembina' => $this->countKeyword($anggotaList, 'pembina'),
+                'pelatih' => $this->countKeyword($anggotaList, 'pelatih'),
+                'mabi' => $this->countKeyword($anggotaList, 'mabi'),
+            ],
+        ];
+    }
+
+    private function isAnggotaMuda(object $item): bool
+    {
+        $haystack = strtolower(trim((string) ($item->jenis_anggota ?? '').' '.(string) ($item->unit_tugas ?? '')));
+
+        return str_contains($haystack, 'siaga')
+            || str_contains($haystack, 'penggalang')
+            || str_contains($haystack, 'penegak')
+            || str_contains($haystack, 'pandega')
+            || str_contains($haystack, 'muda');
+    }
+
+    /**
+     * @param  Collection<int, object>  $items
+     */
+    private function countGender(Collection $items, string $prefix): int
+    {
+        return $items->filter(fn (object $item): bool => str_starts_with(strtoupper(trim((string) ($item->jenis_kel ?? ''))), $prefix))->count();
+    }
+
+    /**
+     * @param  Collection<int, object>  $items
+     */
+    private function countKeyword(Collection $items, string $keyword): int
+    {
+        return $items->filter(function (object $item) use ($keyword): bool {
+            $haystack = strtolower(trim((string) ($item->jenis_anggota ?? '').' '.(string) ($item->unit_tugas ?? '')));
+
+            return str_contains($haystack, $keyword);
+        })->count();
+    }
+
+    private function resolveLegacyConnection(): ?string
+    {
+        foreach ([config('database.default'), 'legacy'] as $connectionName) {
+            if (! is_string($connectionName) || $connectionName === '') {
+                continue;
+            }
+
+            try {
+                if (Schema::connection($connectionName)->hasTable('app_md_user')) {
+                    return $connectionName;
+                }
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+
+        return null;
+    }
+
+    private function extractKwarranName(User $user): string
+    {
+        $source = $user->instansi ?: $user->name;
+        $cleaned = preg_replace('/^(admin\s+)?(kwartir\s+ranting|kwarran)\s+(kecamatan\s+)?/i', '', trim((string) $source));
+
+        if ($cleaned !== null && $cleaned !== '') {
+            return trim($cleaned);
+        }
+
+        if ($user->username && str_contains($user->username, '.')) {
+            return trim(explode('.', $user->username, 2)[1]);
+        }
+
+        return 'Cibinong';
+    }
+
+    private function findLegacyInstansi(string $connection, User $user, string $kwarranName): ?object
+    {
+        if (! Schema::connection($connection)->hasTable('app_md_instansi')) {
+            return null;
+        }
+
+        if ($user->username) {
+            $legacyUser = DB::connection($connection)
+                ->table('app_md_user')
+                ->where('login_user', $user->username)
+                ->where('flag_del', 0)
+                ->first();
+
+            if ($legacyUser && ! empty($legacyUser->id_instansi)) {
+                $byId = DB::connection($connection)
+                    ->table('app_md_instansi')
+                    ->where('id_instansi', $legacyUser->id_instansi)
+                    ->where('flag_del', 0)
+                    ->first();
+
+                if ($byId) {
+                    return $byId;
+                }
+            }
+        }
+
+        return DB::connection($connection)
+            ->table('app_md_instansi')
+            ->where('cat_instansi', 'KWARRAN')
+            ->where('flag_del', 0)
+            ->where('name_instansi', 'like', '%'.$kwarranName.'%')
+            ->first();
     }
 }
