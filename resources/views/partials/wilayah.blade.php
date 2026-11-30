@@ -86,7 +86,7 @@
                             <span
                                 class="font-mono font-bold tabular-nums"
                                 :class="activeWilayah === '{{ $region['key'] }}' ? 'text-amberScout-400' : 'text-amberScout-200'"
-                            >{{ $region['gudep_share'] }}%</span>
+                            >100%</span>
                         </div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-bold text-emerald-300 tabular-nums">{{ number_format($region['gudep_aktif']) }} <span class="font-medium text-scout-300">Aktif</span></span>

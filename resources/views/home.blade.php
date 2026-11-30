@@ -37,7 +37,7 @@
             <!-- Desktop Single-Line Tactile Navigation Rail with Sliding Active Pill -->
             <nav
                 x-ref="desktopNav"
-                class="scout-nav-rail hidden lg:flex items-center gap-0.5 p-1 rounded-[0.9rem] text-[13px] font-semibold"
+                class="relative hidden lg:flex items-center gap-0.5 text-[13px] font-semibold"
                 aria-label="Navigasi Utama"
             >
                 <span x-ref="navIndicator" class="scout-nav-indicator" aria-hidden="true"></span>
