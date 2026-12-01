@@ -614,7 +614,7 @@
                     </div>
 
                     <div class="print-table-wrap overflow-x-auto border border-white/10 rounded-2xl bg-[#241A12]">
-                        <table class="print-data-table min-w-full divide-y divide-white/10 text-xs">
+                        <table class="print-data-table min-w-full divide-y divide-white/10 text-xs whitespace-nowrap">
                             <thead class="bg-[#17110C]/90 text-amberScout-400 uppercase font-extrabold">
                                 <tr>
                                     <th class="px-3 py-3 text-left">#</th>
@@ -634,10 +634,10 @@
                                         <td class="px-3 py-2.5 font-bold text-white" x-text="row.name_instansi"></td>
                                         <td class="px-3 py-2.5 text-scout-200" x-text="row.cat_instansi"></td>
                                         <td class="px-3 py-2.5 text-scout-200" x-text="row.wilayah || ('Wilayah ' + row.id_panduwil)"></td>
-                                        <td class="px-3 py-2.5 max-w-xs text-scout-300" x-text="row.addr_instansi"></td>
+                                        <td class="px-3 py-2.5 text-scout-300" x-text="row.addr_instansi"></td>
                                         <td class="px-3 py-2.5 font-mono text-scout-300" x-text="row.telp_instansi"></td>
-                                        <td class="px-3 py-2.5">
-                                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold" :class="row.status_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-white/10 text-scout-400'" x-text="row.status_aktif"></span>
+                                        <td class="px-3 py-2.5 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold whitespace-nowrap" :class="row.status_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'" x-text="row.status_aktif"></span>
                                         </td>
                                         <td class="px-3 py-2.5 text-center">
                                             <div class="inline-flex gap-1.5">
@@ -684,7 +684,7 @@
                     </div>
 
                     <div class="print-table-wrap overflow-x-auto border border-white/10 rounded-2xl bg-[#241A12]">
-                        <table class="print-data-table min-w-full divide-y divide-white/10 text-xs">
+                        <table class="print-data-table min-w-full divide-y divide-white/10 text-xs whitespace-nowrap">
                             <thead class="bg-[#17110C]/90 text-amberScout-400 uppercase font-extrabold">
                                 <tr>
                                     <th class="px-3 py-3 text-left">#</th>
@@ -823,7 +823,7 @@
                     </div>
 
                     <div class="print-table-wrap overflow-x-auto border border-white/10 rounded-2xl bg-[#241A12]">
-                        <table class="print-data-table min-w-full divide-y divide-white/10 text-xs">
+                        <table class="print-data-table min-w-full divide-y divide-white/10 text-xs whitespace-nowrap">
                             <thead class="bg-[#17110C]/90 text-amberScout-400 uppercase font-extrabold">
                                 <tr>
                                     <th class="px-3 py-3 text-left">#</th>
@@ -850,8 +850,8 @@
                                         <td class="px-3 py-2.5 text-scout-300" x-text="row.jenjang || '-'"></td>
                                         <td class="px-3 py-2.5 text-scout-300" x-text="row.str_desa || '-'"></td>
                                         <td class="px-3 py-2.5 text-scout-200" x-text="row.str_kec || '-'"></td>
-                                        <td class="px-3 py-2.5">
-                                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold" :class="row.st_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-white/10 text-scout-400'" x-text="row.st_aktif"></span>
+                                        <td class="px-3 py-2.5 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold whitespace-nowrap" :class="row.st_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'" x-text="row.st_aktif"></span>
                                         </td>
                                         <td class="px-3 py-2.5 text-center font-mono text-scout-300" x-text="`${row.jum_pembina} / ${row.jum_pelatih}`"></td>
                                         <td class="px-3 py-2.5 text-center">
@@ -904,7 +904,7 @@
                     </div>
 
                     <div class="print-table-wrap overflow-x-auto border border-white/10 rounded-2xl bg-[#241A12]">
-                        <table class="print-data-table min-w-full divide-y divide-white/10 text-xs">
+                        <table class="print-data-table min-w-full divide-y divide-white/10 text-xs whitespace-nowrap">
                             <thead class="bg-[#17110C]/90 text-amberScout-400 uppercase font-extrabold">
                                 <tr>
                                     <th class="px-3 py-3 text-left">#</th>
@@ -957,7 +957,7 @@
                                     <option value="{{ $kw->id_instansi }}">{{ $kw->name_instansi }}</option>
                                 @endforeach
                             </select>
-                            <input type="text" x-model.debounce.300ms="anggotaFilter.search" @input="loadAnggota(1)" placeholder="Cari nama, NIA, gudep..." class="px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-xs text-white placeholder-scout-400">
+                            <input type="text" x-model.debounce.300ms="anggotaFilter.search" @input="loadAnggota(1)" :placeholder="activeTab === 'anggota_dewasa' ? 'Cari nama, NIA, unit tugas...' : 'Cari nama, NIA, gudep...'" class="px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-xs text-white placeholder-scout-400">
                         </div>
                     </div>
 
@@ -975,7 +975,7 @@
                     </div>
 
                     <div class="print-table-wrap overflow-x-auto border border-white/10 rounded-2xl bg-[#241A12]">
-                        <table class="print-data-table min-w-full divide-y divide-white/10 text-xs">
+                        <table class="print-data-table min-w-full divide-y divide-white/10 text-xs whitespace-nowrap">
                             <thead class="bg-[#17110C]/90 text-amberScout-400 uppercase font-extrabold">
                                 <tr>
                                     <th class="px-3 py-3 text-left">#</th>
@@ -984,7 +984,7 @@
                                     <th class="px-3 py-3 text-left">Jenis Kelamin</th>
                                     <th class="px-3 py-3 text-left">Tempat / Tgl Lahir</th>
                                     <th class="px-3 py-3 text-left">Kwartir</th>
-                                    <th class="px-3 py-3 text-left">Gudep / Unit Tugas</th>
+                                    <th class="px-3 py-3 text-left" x-text="activeTab === 'anggota_dewasa' ? 'Unit Tugas' : 'Gudep'"></th>
                                     <th class="px-3 py-3 text-left">Status</th>
                                     <th class="px-3 py-3 text-left">Gol/Kategori</th>
                                     <th class="print-hide-col px-3 py-3 text-center">Proses</th>
@@ -999,9 +999,9 @@
                                         <td class="px-3 py-2.5 text-scout-200" x-text="row.jenis_kel"></td>
                                         <td class="px-3 py-2.5 text-scout-300" x-text="`${row.tempat_lahir || '-'}, ${(row.tgl_lahir || '').substring(0, 10)}`"></td>
                                         <td class="px-3 py-2.5 text-scout-200" x-text="row.kwartir || '-'"></td>
-                                        <td class="px-3 py-2.5 text-scout-300" x-text="row.gudep || row.unit_tugas || '-'"></td>
-                                        <td class="px-3 py-2.5">
-                                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold" :class="row.status_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-white/10 text-scout-400'" x-text="row.status_aktif"></span>
+                                        <td class="px-3 py-2.5 text-scout-300" x-text="activeTab === 'anggota_dewasa' ? (row.unit_tugas || '-') : (row.gudep || row.unit_tugas || '-')"></td>
+                                        <td class="px-3 py-2.5 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold whitespace-nowrap" :class="row.status_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'" x-text="row.status_aktif"></span>
                                         </td>
                                         <td class="px-3 py-2.5 font-semibold text-amberScout-300" x-text="row.golongan || '-'"></td>
                                         <td class="px-3 py-2.5 text-center">
@@ -1068,11 +1068,11 @@
                 </div>
                 <div>
                     <label class="font-bold text-scout-300 block mb-1">Latitude</label>
-                    <input type="text" x-model="forms.kwartir.gps_lat" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                    <input type="text" x-model="forms.kwartir.gps_lat" readonly class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-scout-300 font-mono cursor-not-allowed">
                 </div>
                 <div>
                     <label class="font-bold text-scout-300 block mb-1">Longitude</label>
-                    <input type="text" x-model="forms.kwartir.gps_long" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                    <input type="text" x-model="forms.kwartir.gps_long" readonly class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-scout-300 font-mono cursor-not-allowed">
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
@@ -1177,11 +1177,11 @@
                 </div>
                 <div>
                     <label class="font-bold text-scout-300 block mb-1">Latitude</label>
-                    <input type="text" x-model="forms.gudep.gps_lat" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                    <input type="text" x-model="forms.gudep.gps_lat" readonly class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-scout-300 font-mono cursor-not-allowed">
                 </div>
                 <div>
                     <label class="font-bold text-scout-300 block mb-1">Longitude</label>
-                    <input type="text" x-model="forms.gudep.gps_long" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                    <input type="text" x-model="forms.gudep.gps_long" readonly class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-scout-300 font-mono cursor-not-allowed">
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">

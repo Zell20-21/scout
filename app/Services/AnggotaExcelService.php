@@ -614,7 +614,7 @@ class AnggotaExcelService
 
         if ($isDewasa) {
             // M..P Khusus Dewasa
-            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Unit Tugas" prompt="Contoh: Kwarran Cibinong / SMAN 1 Cibinong" sqref="M3:M1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Unit Tugas" prompt="Contoh: Kwarcab Kab. Bogor / Kwarran Cibinong" sqref="M3:M1000"/>';
             $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Format Masa Bakti" prompt="Contoh: 2023-2028" sqref="N3:N1000"/>';
             $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Pendidikan Kepramukaan" prompt="Contoh: KMD / KML / KPD / KPL" sqref="O3:O1000"/>';
             $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Keterangan" prompt="Opsional. Catatan tambahan anggota" sqref="P3:P1000"/>';

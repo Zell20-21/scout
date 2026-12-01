@@ -1344,7 +1344,7 @@ class AdminController extends Controller
             }
 
             $unitTugas = trim((string) ($row['unit tugas'] ?? $row['gudep'] ?? $row['gudep / unit tugas'] ?? $row['unit_tugas'] ?? ''));
-            $gudepId = $unitTugas !== '' ? ($gudepMap[strtolower($unitTugas)] ?? 0) : 0;
+            $gudepId = ($jenis === 'MUDA' && $unitTugas !== '') ? ($gudepMap[strtolower($unitTugas)] ?? 0) : 0;
 
             $rawStatus = strtoupper(trim((string) ($row['status'] ?? $row['status_aktif'] ?? 'AKTIF')));
             $statusAktif = $rawStatus === 'TIDAK AKTIF' ? 'TIDAK AKTIF' : 'AKTIF';

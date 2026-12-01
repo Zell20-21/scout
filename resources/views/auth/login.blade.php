@@ -245,13 +245,6 @@
                         <label for="identifier" class="block text-xs font-bold text-scout-950">
                             <span x-text="accountsForRole.length > 0 && !manualIdentifier && !isManualOnlyRole ? 'Pilih Akun / Username (' + roleLabel + ')' : 'Username, NIA, atau Email'">Username, NIA, atau Email</span>
                         </label>
-                        <button
-                            type="button"
-                            x-show="accountsForRole.length > 0 && !isManualOnlyRole"
-                            @click="manualIdentifier = !manualIdentifier; if (!manualIdentifier && accountsForRole.length > 0 && !accountsForRole.some(a => a.identifier === form.identifier)) { form.identifier = accountsForRole[0].identifier; }"
-                            class="text-[11px] font-bold text-scout-700 hover:text-scout-950 underline underline-offset-2"
-                            x-text="manualIdentifier ? 'Pilih dari daftar akun' : 'Ketik manual NIA/Email'"
-                        ></button>
                     </div>
 
                     <template x-if="accountsForRole.length > 0 && !manualIdentifier && !isManualOnlyRole">
