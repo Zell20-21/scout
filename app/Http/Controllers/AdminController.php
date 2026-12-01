@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AnggotaExcelService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AdminController extends Controller
 {
@@ -44,6 +47,14 @@ class AdminController extends Controller
             ? DB::connection($connection)->table('app_md_pandulevel')->where('flag_del', 0)->orderBy('id_pandulevel')->get(['id_pandulevel', 'name_pandulevel', 'comt_pandulevel'])
             : collect();
 
+        $gudepOptions = Schema::connection($connection)->hasTable('app_md_gudep')
+            ? DB::connection($connection)
+                ->table('app_md_gudep')
+                ->where('flag_del', 0)
+                ->orderBy('name_gudep')
+                ->get(['id_gudep', 'id_instansi', 'name_gudep'])
+            : collect();
+
         return view('admin.dashboard', [
             'user' => $user,
             'summary' => $summary,
@@ -52,6 +63,7 @@ class AdminController extends Controller
             'jenjangOptions' => $jenjangOptions,
             'jabatanOptions' => $jabatanOptions,
             'levelOptions' => $levelOptions,
+            'gudepOptions' => $gudepOptions,
         ]);
     }
 
@@ -888,6 +900,275 @@ class AdminController extends Controller
             ->update(['flag_del' => 1, 'tgl_data' => now()]);
 
         return response()->json(['status' => 'success', 'message' => 'Data Anggota berhasil dihapus.']);
+    }
+
+    /**
+     * Unduh file Excel (.xlsx) kosong dengan kolom standar Anggota Muda / Anggota Dewasa.
+     */
+    public function downloadAnggotaTemplate(Request $request, AnggotaExcelService $excelService): BinaryFileResponse
+    {
+        $this->authorizeKwarcab();
+
+        $jenis = strtoupper((string) $request->input('jenis', 'MUDA'));
+        if (! in_array($jenis, ['MUDA', 'DEWASA'], true)) {
+            $jenis = 'MUDA';
+        }
+
+        $connection = $this->resolveConnection();
+
+        $kwartirs = Schema::connection($connection)->hasTable('app_md_instansi')
+            ? DB::connection($connection)
+                ->table('app_md_instansi')
+                ->where('flag_del', 0)
+                ->orderByRaw("CASE WHEN cat_instansi = 'KWARCAB' THEN 0 ELSE 1 END, name_instansi ASC")
+                ->pluck('name_instansi')
+                ->map(fn (mixed $name): string => trim((string) $name))
+                ->filter()
+                ->values()
+                ->all()
+            : [];
+
+        $gudeps = Schema::connection($connection)->hasTable('app_md_gudep')
+            ? DB::connection($connection)
+                ->table('app_md_gudep')
+                ->where('flag_del', 0)
+                ->orderBy('name_gudep')
+                ->pluck('name_gudep')
+                ->map(fn (mixed $name): string => trim((string) $name))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all()
+            : [];
+
+        $levels = [];
+        if (Schema::connection($connection)->hasTable('app_md_pandulevel')) {
+            $allLevels = DB::connection($connection)
+                ->table('app_md_pandulevel')
+                ->where('flag_del', 0)
+                ->orderBy('id_pandulevel')
+                ->get(['name_pandulevel', 'comt_pandulevel']);
+
+            $filteredLevels = $allLevels->filter(
+                fn (object $item): bool => strtoupper(trim((string) $item->comt_pandulevel)) === $jenis
+            );
+
+            $levels = ($filteredLevels->isNotEmpty() ? $filteredLevels : $allLevels)
+                ->pluck('name_pandulevel')
+                ->map(fn (mixed $name): string => trim((string) $name))
+                ->filter()
+                ->values()
+                ->all();
+        }
+
+        $path = $excelService->generateEmptyTemplate($jenis, [
+            'kwartirs' => $kwartirs,
+            'gudeps' => $gudeps,
+            'levels' => $levels,
+        ]);
+        $filename = $jenis === 'DEWASA'
+            ? 'inputan-anggota-dewasa.xlsx'
+            : 'inputan-anggota-muda.xlsx';
+
+        return response()->download($path, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Impor data Anggota Muda atau Anggota Dewasa dari file Excel (.xlsx) atau CSV.
+     */
+    public function importAnggota(Request $request, AnggotaExcelService $excelService): JsonResponse
+    {
+        $this->authorizeKwarcab();
+
+        $validated = $request->validate([
+            'jenis' => ['required', 'string', 'in:MUDA,DEWASA'],
+            'file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:5120'],
+        ]);
+
+        try {
+            $parsed = $excelService->parseUploadedFileWithMeta($request->file('file'));
+        } catch (RuntimeException $exception) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $exception->getMessage(),
+            ], 422);
+        }
+
+        $detectedJenis = $parsed['detected_jenis'];
+        $jenis = $validated['jenis'];
+
+        if ($detectedJenis !== null && $detectedJenis !== $jenis) {
+            $fileLabel = $detectedJenis === 'DEWASA' ? 'Anggota Dewasa' : 'Anggota Muda';
+            $targetLabel = $jenis === 'DEWASA' ? 'Anggota Dewasa' : 'Anggota Muda';
+
+            return response()->json([
+                'status' => 'error',
+                'message' => "File Excel ini adalah template {$fileLabel}, bukan {$targetLabel}. Silakan unggah di tab {$fileLabel}.",
+            ], 422);
+        }
+
+        $rows = $parsed['rows'];
+        if ($rows === []) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'File tidak memiliki baris data untuk diimpor.',
+            ], 422);
+        }
+
+        $connection = $this->resolveConnection();
+
+        $instansiMap = DB::connection($connection)
+            ->table('app_md_instansi')
+            ->where('flag_del', 0)
+            ->get(['id_instansi', 'name_instansi'])
+            ->mapWithKeys(fn (object $item): array => [
+                strtolower(trim((string) $item->name_instansi)) => (int) $item->id_instansi,
+            ]);
+
+        $defaultInstansiId = $instansiMap->first() ?? 2;
+
+        $levelRows = DB::connection($connection)
+            ->table('app_md_pandulevel')
+            ->where('flag_del', 0)
+            ->get(['id_pandulevel', 'name_pandulevel', 'comt_pandulevel']);
+
+        $levelMap = $levelRows->mapWithKeys(fn (object $item): array => [
+            strtolower(trim((string) $item->name_pandulevel)) => (int) $item->id_pandulevel,
+        ]);
+
+        $defaultLevelId = $levelRows
+            ->first(fn (object $item): bool => strtoupper((string) $item->comt_pandulevel) === $jenis)
+            ?->id_pandulevel ?? ($jenis === 'DEWASA' ? 6 : 2);
+
+        $gudepMap = DB::connection($connection)
+            ->table('app_md_gudep')
+            ->where('flag_del', 0)
+            ->get(['id_gudep', 'name_gudep'])
+            ->mapWithKeys(fn (object $item): array => [
+                strtolower(trim((string) $item->name_gudep)) => (int) $item->id_gudep,
+            ]);
+
+        $nextId = ((int) DB::connection($connection)->table('app_md_anggota')->max('id_anggota')) + 1;
+        $userId = Auth::id() ?? 0;
+        $now = now();
+        $currentYear = (int) date('Y');
+
+        $records = [];
+        $errors = [];
+
+        foreach ($rows as $index => $row) {
+            $rowNumber = $index + 2;
+            $nama = trim((string) ($row['nama lengkap'] ?? $row['name_anggota'] ?? $row['nama'] ?? ''));
+
+            if ($nama === '') {
+                $errors[] = "Baris {$rowNumber}: Nama Lengkap wajib diisi.";
+
+                continue;
+            }
+
+            $noNia = trim((string) ($row['nomor anggota'] ?? $row['no_nia'] ?? $row['nia'] ?? '-'));
+            if ($noNia === '') {
+                $noNia = '-';
+            }
+
+            $rawGender = strtoupper(trim((string) ($row['jenis kelamin'] ?? $row['jenis_kel'] ?? 'LAKI-LAKI')));
+            $jenisKel = in_array($rawGender, ['P', 'PEREMPUAN', 'WANITA'], true) ? 'PEREMPUAN' : 'LAKI-LAKI';
+
+            $tempatLahir = trim((string) ($row['tempat lahir'] ?? $row['tempat_lahir'] ?? 'BOGOR'));
+            if ($tempatLahir === '') {
+                $tempatLahir = 'BOGOR';
+            }
+
+            $rawDate = $row['tanggal lahir'] ?? $row['tgl lahir'] ?? $row['tgl_lahir'] ?? '';
+            $tglLahir = $excelService->normalizeDate($rawDate);
+
+            $rawKwartir = trim((string) ($row['kwartir'] ?? $row['id_instansi'] ?? ''));
+            $instansiId = $defaultInstansiId;
+            if ($rawKwartir !== '') {
+                if (is_numeric($rawKwartir)) {
+                    $instansiId = (int) $rawKwartir;
+                } else {
+                    $instansiId = $instansiMap[strtolower($rawKwartir)] ?? $defaultInstansiId;
+                }
+            }
+
+            $unitTugas = trim((string) ($row['gudep / unit tugas'] ?? $row['unit tugas'] ?? $row['gudep'] ?? $row['unit_tugas'] ?? ''));
+            $gudepId = $unitTugas !== '' ? ($gudepMap[strtolower($unitTugas)] ?? 0) : 0;
+
+            $rawStatus = strtoupper(trim((string) ($row['status'] ?? $row['status_aktif'] ?? 'AKTIF')));
+            $statusAktif = $rawStatus === 'TIDAK AKTIF' ? 'TIDAK AKTIF' : 'AKTIF';
+
+            $rawGol = trim((string) ($row['gol/kategori'] ?? $row['golongan'] ?? $row['id_pandulevel'] ?? ''));
+            $levelId = (int) $defaultLevelId;
+            if ($rawGol !== '') {
+                if (is_numeric($rawGol)) {
+                    $levelId = (int) $rawGol;
+                } else {
+                    $levelId = $levelMap[strtolower($rawGol)] ?? (int) $defaultLevelId;
+                }
+            }
+
+            $records[] = [
+                'id_anggota' => $nextId++,
+                'no_nia' => $noNia,
+                'name_anggota' => $nama,
+                'tempat_lahir' => $tempatLahir,
+                'tgl_lahir' => $tglLahir,
+                'jenis_kel' => $jenisKel,
+                'jenis_anggota' => $jenis,
+                'status_aktif' => $statusAktif,
+                'id_instansi' => $instansiId,
+                'comt_anggota' => '-',
+                'addr_anggota' => '-',
+                'id_kec' => 0,
+                'id_kel' => 0,
+                'email_anggota' => '-',
+                'telp_anggota' => '-',
+                'id_pandulevel' => $levelId,
+                'id_gudep' => $gudepId,
+                'id_pandusku' => 0,
+                'jum_skk' => 0,
+                'tahun_masuk' => $currentYear,
+                'unit_tugas' => $unitTugas,
+                'sertifikasi' => '-',
+                'masa_bakti' => '-',
+                'id_user' => $userId,
+                'tgl_data' => $now,
+                'flag_del' => 0,
+            ];
+        }
+
+        if ($records === []) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Tidak ada baris valid yang dapat diimpor.',
+                'errors' => array_slice($errors, 0, 5),
+            ], 422);
+        }
+
+        DB::connection($connection)->transaction(function () use ($connection, $records): void {
+            foreach (array_chunk($records, 250) as $chunk) {
+                DB::connection($connection)->table('app_md_anggota')->insert($chunk);
+            }
+        });
+
+        $importedCount = count($records);
+        $skippedCount = count($errors);
+        $label = $jenis === 'DEWASA' ? 'Anggota Dewasa' : 'Anggota Muda';
+        $message = "{$importedCount} data {$label} berhasil diimpor.";
+        if ($skippedCount > 0) {
+            $message .= " ({$skippedCount} baris dilewati)";
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => $message,
+            'imported' => $importedCount,
+            'skipped' => $skippedCount,
+            'errors' => array_slice($errors, 0, 5),
+        ]);
     }
 
     /**

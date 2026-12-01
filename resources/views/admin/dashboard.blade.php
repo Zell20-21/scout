@@ -55,6 +55,7 @@
         jenjangOptions: {{ \Illuminate\Support\Js::from($jenjangOptions) }},
         jabatanOptions: {{ \Illuminate\Support\Js::from($jabatanOptions) }},
         levelOptions: {{ \Illuminate\Support\Js::from($levelOptions) }},
+        gudepOptions: {{ \Illuminate\Support\Js::from($gudepOptions ?? []) }},
         csrfToken: {{ \Illuminate\Support\Js::from(csrf_token()) }},
         routes: {
             overview: {{ \Illuminate\Support\Js::from(route('admin.api.overview')) }},
@@ -63,6 +64,8 @@
             gudeps: {{ \Illuminate\Support\Js::from(route('admin.api.gudeps.index')) }},
             pengurusGudep: {{ \Illuminate\Support\Js::from(route('admin.api.pengurus-gudep.index')) }},
             anggota: {{ \Illuminate\Support\Js::from(route('admin.api.anggota.index')) }},
+            anggotaTemplate: {{ \Illuminate\Support\Js::from(route('admin.api.anggota.template')) }},
+            anggotaImport: {{ \Illuminate\Support\Js::from(route('admin.api.anggota.import')) }},
             geojson: {{ \Illuminate\Support\Js::from(asset('data/bogor-kecamatan.geojson')) }}
         }
     })"
@@ -800,7 +803,9 @@
                         <div class="text-xs text-scout-300">
                             Showing <strong class="text-white" x-text="anggotaMeta.from"></strong> to <strong class="text-white" x-text="anggotaMeta.to"></strong> of <strong class="text-white" x-text="formatNum(anggotaMeta.total)"></strong> entries
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" @click="downloadAnggotaTemplate()" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-emerald-500/35 text-xs font-bold text-emerald-300">Inputan Anggota</button>
+                            <button type="button" @click="openAnggotaImportModal()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-xs font-bold text-sky-200">Upload Excel</button>
                             <button type="button" @click="exportCsv('anggota')" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-white/10 text-xs font-bold text-scout-200">Excel / CSV</button>
                             <button type="button" @click="window.print()" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-white/10 text-xs font-bold text-scout-200">Cetak</button>
                             <button type="button" @click="openAnggotaModal()" class="px-3.5 py-1.5 rounded-xl bg-amberScout-400 hover:bg-amberScout-200 text-xs font-extrabold text-scout-950">+ Tambah</button>
@@ -1049,8 +1054,8 @@
                     <input type="text" x-model="forms.anggota.tempat_lahir" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
                 </div>
                 <div>
-                    <label class="font-bold text-scout-300 block mb-1">Tanggal Lahir</label>
-                    <input type="date" x-model="forms.anggota.tgl_lahir" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    <label class="font-bold text-scout-300 block mb-1">Tanggal Lahir <span class="text-[10px] font-mono text-scout-400">(YYYY-MM-DD)</span></label>
+                    <input type="date" x-model="forms.anggota.tgl_lahir" placeholder="YYYY-MM-DD" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
                 </div>
                 <div>
                     <label class="font-bold text-scout-300 block mb-1">Kwartir</label>
@@ -1069,8 +1074,16 @@
                     </select>
                 </div>
                 <div>
-                    <label class="font-bold text-scout-300 block mb-1">Unit Tugas / Pangkalan</label>
-                    <input type="text" x-model="forms.anggota.unit_tugas" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    <label class="font-bold text-scout-300 block mb-1">Gudep / Unit Tugas</label>
+                    <select x-model="forms.anggota.unit_tugas" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                        <option value="">-- Pilih Gudep / Unit Tugas --</option>
+                        <template x-for="gd in filteredGudepOptions()" :key="gd.id_gudep">
+                            <option :value="gd.name_gudep" x-text="gd.name_gudep"></option>
+                        </template>
+                        <template x-if="forms.anggota.unit_tugas && !filteredGudepOptions().some(g => g.name_gudep === forms.anggota.unit_tugas)">
+                            <option :value="forms.anggota.unit_tugas" x-text="forms.anggota.unit_tugas"></option>
+                        </template>
+                    </select>
                 </div>
                 <div>
                     <label class="font-bold text-scout-300 block mb-1">Status</label>
@@ -1083,6 +1096,48 @@
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" @click="modals.anggota = false" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-scout-300">Batal</button>
                 <button type="button" @click="saveAnggota()" class="px-4 py-2 rounded-xl bg-amberScout-400 text-scout-950 text-xs font-extrabold">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL UPLOAD EXCEL ANGGOTA ==================== -->
+    <div x-show="modals.anggotaImport" x-cloak class="no-print fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#241A12] border border-white/15 text-scout-100 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl" @click.outside="modals.anggotaImport = false">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-extrabold text-white" x-text="activeTab === 'anggota_dewasa' ? 'Upload Excel Anggota Dewasa' : 'Upload Excel Anggota Muda'"></h3>
+                    <p class="text-[11px] text-scout-300 mt-0.5">Unggah file <span class="font-mono text-amberScout-300">.xlsx</span> atau <span class="font-mono text-amberScout-300">.csv</span> sesuai kolom template.</p>
+                </div>
+                <button type="button" @click="downloadAnggotaTemplate()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[11px] font-bold text-emerald-300 whitespace-nowrap">
+                    Unduh Inputan Anggota
+                </button>
+            </div>
+
+            <div class="rounded-xl bg-[#17110C] border border-white/10 p-3.5 space-y-2.5">
+                <label class="font-bold text-xs text-scout-200 block">Pilih File Excel (.xlsx / .csv) *</label>
+                <input
+                    type="file"
+                    x-ref="anggotaImportInput"
+                    accept=".xlsx,.csv"
+                    @change="handleAnggotaFileChange($event)"
+                    class="w-full text-xs text-scout-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amberScout-400 file:text-scout-950 hover:file:bg-amberScout-200 cursor-pointer"
+                >
+                <p class="text-[11px] text-scout-400">
+                    Kolom: Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>, contoh <span class="font-mono text-amberScout-300">2010-01-01</span>), Kwartir, Gudep / Unit Tugas, Gol/Kategori.
+                </p>
+            </div>
+
+            <div x-show="anggotaImportState.error" class="rounded-xl bg-rose-950/80 border border-rose-500/40 px-3 py-2 text-xs text-rose-200" x-text="anggotaImportState.error"></div>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" @click="modals.anggotaImport = false" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-scout-300">Batal</button>
+                <button
+                    type="button"
+                    :disabled="anggotaImportState.loading"
+                    @click="submitAnggotaImport()"
+                    class="px-4 py-2 rounded-xl bg-amberScout-400 hover:bg-amberScout-200 disabled:opacity-50 text-scout-950 text-xs font-extrabold"
+                    x-text="anggotaImportState.loading ? 'Mengunggah...' : 'Upload & Impor'"
+                ></button>
             </div>
         </div>
     </div>
@@ -1162,8 +1217,9 @@ function adminPortalApp(config) {
         anggotaFilter: { instansi_id: '', search: '' },
         anggotaMeta: { current_page: 1, last_page: 1, total: 0, from: 0, to: 0 },
 
-        modals: { kwartir: false, pengurusKwartir: false, gudep: false, anggota: false },
+        modals: { kwartir: false, pengurusKwartir: false, gudep: false, anggota: false, anggotaImport: false },
         forms: { kwartir: {}, pengurusKwartir: {}, gudep: {}, anggota: {} },
+        anggotaImportState: { file: null, loading: false, error: '' },
 
         init() {
             fetch(config.routes.geojson).then(r => r.json()).then(d => { this.geoJsonData = d; }).catch(() => {});
@@ -1171,6 +1227,14 @@ function adminPortalApp(config) {
 
         formatNum(n) {
             return Number(n || 0).toLocaleString('en-US');
+        },
+
+        filteredGudepOptions() {
+            const list = config.gudepOptions || [];
+            const instansiId = Number(this.forms.anggota?.id_instansi || 0);
+            if (!instansiId) return list;
+            const matched = list.filter(g => Number(g.id_instansi) === instansiId);
+            return matched.length ? matched : list;
         },
 
         showToast(message, type = 'success') {
@@ -1662,6 +1726,58 @@ function adminPortalApp(config) {
                 this.loadAnggota(this.anggotaMeta.current_page);
                 this.loadOverview();
             });
+        },
+        downloadAnggotaTemplate() {
+            const jenis = this.activeTab === 'anggota_dewasa' ? 'DEWASA' : 'MUDA';
+            window.location.href = `${config.routes.anggotaTemplate}?jenis=${encodeURIComponent(jenis)}`;
+        },
+        openAnggotaImportModal() {
+            this.anggotaImportState = { file: null, loading: false, error: '' };
+            if (this.$refs.anggotaImportInput) {
+                this.$refs.anggotaImportInput.value = '';
+            }
+            this.modals.anggotaImport = true;
+        },
+        handleAnggotaFileChange(event) {
+            const files = event.target?.files;
+            this.anggotaImportState.file = files && files.length ? files[0] : null;
+            this.anggotaImportState.error = '';
+        },
+        async submitAnggotaImport() {
+            if (!this.anggotaImportState.file) {
+                this.anggotaImportState.error = 'Pilih file Excel (.xlsx atau .csv) terlebih dahulu.';
+                return;
+            }
+            const jenis = this.activeTab === 'anggota_dewasa' ? 'DEWASA' : 'MUDA';
+            const formData = new FormData();
+            formData.append('jenis', jenis);
+            formData.append('file', this.anggotaImportState.file);
+
+            this.anggotaImportState.loading = true;
+            this.anggotaImportState.error = '';
+            try {
+                const res = await fetch(config.routes.anggotaImport, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': config.csrfToken,
+                    },
+                    body: formData,
+                });
+                const json = await res.json();
+                if (!res.ok) {
+                    this.anggotaImportState.error = json.message || 'Gagal mengimpor data Excel.';
+                    return;
+                }
+                this.modals.anggotaImport = false;
+                this.showToast(json.message || 'Data berhasil diimpor.');
+                this.loadAnggota(1);
+                this.loadOverview();
+            } catch (e) {
+                this.anggotaImportState.error = 'Terjadi kesalahan jaringan saat mengunggah file.';
+            } finally {
+                this.anggotaImportState.loading = false;
+            }
         },
 
         async deleteRecord(resource, id, label) {

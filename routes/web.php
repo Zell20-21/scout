@@ -52,6 +52,8 @@ Route::middleware('auth')->prefix('portal/api/admin')->name('admin.api.')->group
     Route::delete('/pengurus-gudep/{id}', [AdminController::class, 'deletePengurusGudep'])->name('pengurus-gudep.destroy');
 
     Route::get('/anggota', [AdminController::class, 'getAnggota'])->name('anggota.index');
+    Route::get('/anggota/template', [AdminController::class, 'downloadAnggotaTemplate'])->name('anggota.template');
+    Route::post('/anggota/import', [AdminController::class, 'importAnggota'])->name('anggota.import');
     Route::post('/anggota', [AdminController::class, 'storeAnggota'])->name('anggota.store');
     Route::put('/anggota/{id}', [AdminController::class, 'updateAnggota'])->name('anggota.update');
     Route::delete('/anggota/{id}', [AdminController::class, 'deleteAnggota'])->name('anggota.destroy');

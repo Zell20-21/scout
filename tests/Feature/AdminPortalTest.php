@@ -3,11 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\AnggotaExcelService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
+use ZipArchive;
 
 class AdminPortalTest extends TestCase
 {
@@ -55,6 +58,139 @@ class AdminPortalTest extends TestCase
             ->assertOk()
             ->assertJsonPath('status', 'success')
             ->assertJsonPath('pins.0.name_gudep', 'GUDEP SMAN 1 CIBINONG');
+    }
+
+    public function test_kwarcab_admin_can_download_empty_excel_template_for_muda_and_dewasa(): void
+    {
+        $this->seedMinimalLegacyTables();
+
+        DB::table('app_md_pandulevel')->insert([
+            ['id_pandulevel' => 2, 'name_pandulevel' => 'PENGGALANG', 'comt_pandulevel' => 'MUDA', 'flag_del' => 0],
+            ['id_pandulevel' => 6, 'name_pandulevel' => 'PEMBINA', 'comt_pandulevel' => 'DEWASA', 'flag_del' => 0],
+        ]);
+
+        $admin = User::factory()->create([
+            'name' => 'Admin Smartscout',
+            'username' => 'smartscout.admin',
+            'role' => 'kwarcab',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get('/portal/api/admin/anggota/template?jenis=MUDA');
+
+        $response->assertOk();
+        $this->assertStringContainsString(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            (string) $response->headers->get('Content-Type')
+        );
+
+        $file = $response->getFile();
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($file->getPathname()) === true);
+        $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $refXml = $zip->getFromName('xl/worksheets/sheet2.xml');
+        $zip->close();
+
+        $this->assertIsString($sheetXml);
+        $this->assertIsString($refXml);
+        foreach ((new AnggotaExcelService)->columns() as $heading) {
+            $this->assertStringContainsString(htmlspecialchars($heading, ENT_XML1 | ENT_QUOTES, 'UTF-8'), $sheetXml);
+        }
+        $this->assertStringContainsString('INPUTAN DATA ANGGOTA MUDA', $sheetXml);
+        $this->assertStringNotContainsString('>Status<', $sheetXml);
+        $this->assertStringNotContainsString('<row r="3"', $sheetXml);
+        $this->assertStringContainsString('<dataValidations', $sheetXml);
+        $this->assertStringContainsString('sqref="E3:E1000"', $sheetXml);
+        $this->assertStringContainsString('YYYY-MM-DD', $sheetXml);
+        $this->assertStringContainsString('Referensi!$A$2:$A$2', $sheetXml);
+        $this->assertStringContainsString('Referensi!$B$2:$B$2', $sheetXml);
+        $this->assertStringContainsString('Referensi!$C$2:$C$2', $sheetXml);
+        $this->assertStringContainsString('KWARRAN CIBINONG', $refXml);
+        $this->assertStringContainsString('GUDEP SMAN 1 CIBINONG', $refXml);
+        $this->assertStringContainsString('PENGGALANG', $refXml);
+        $this->assertStringNotContainsString('PEMBINA', $refXml);
+
+        $this->actingAs($admin)
+            ->postJson('/portal/api/admin/anggota/import', [
+                'jenis' => 'DEWASA',
+                'file' => new UploadedFile($file->getPathname(), 'inputan-anggota-muda.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true),
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('status', 'error')
+            ->assertJsonFragment(['message' => 'File Excel ini adalah template Anggota Muda, bukan Anggota Dewasa. Silakan unggah di tab Anggota Muda.']);
+
+        $dewasaResponse = $this->actingAs($admin)
+            ->get('/portal/api/admin/anggota/template?jenis=DEWASA');
+
+        $dewasaResponse->assertOk()
+            ->assertDownload('inputan-anggota-dewasa.xlsx');
+
+        $dewasaZip = new ZipArchive;
+        $this->assertTrue($dewasaZip->open($dewasaResponse->getFile()->getPathname()) === true);
+        $dewasaSheetXml = $dewasaZip->getFromName('xl/worksheets/sheet1.xml');
+        $dewasaZip->close();
+
+        $this->assertIsString($dewasaSheetXml);
+        $this->assertStringContainsString('INPUTAN DATA ANGGOTA DEWASA', $dewasaSheetXml);
+    }
+
+    public function test_kwarcab_admin_can_import_anggota_muda_and_dewasa_from_csv(): void
+    {
+        $this->seedMinimalLegacyTables();
+
+        DB::table('app_md_pandulevel')->insert([
+            ['id_pandulevel' => 2, 'name_pandulevel' => 'PENGGALANG', 'comt_pandulevel' => 'MUDA', 'flag_del' => 0],
+            ['id_pandulevel' => 6, 'name_pandulevel' => 'PEMBINA', 'comt_pandulevel' => 'DEWASA', 'flag_del' => 0],
+        ]);
+
+        $admin = User::factory()->create([
+            'name' => 'Admin Smartscout',
+            'username' => 'smartscout.admin',
+            'role' => 'kwarcab',
+        ]);
+
+        $csvMuda = implode("\n", [
+            'Nomor Anggota,Nama Lengkap,Jenis Kelamin,Tempat Lahir,Tanggal Lahir,Kwartir,Gudep / Unit Tugas,Status,Gol/Kategori',
+            '0901.01.001,Budi Santoso,LAKI-LAKI,BOGOR,2011-05-12,KWARRAN CIBINONG,GUDEP SMAN 1 CIBINONG,AKTIF,PENGGALANG',
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson('/portal/api/admin/anggota/import', [
+                'jenis' => 'MUDA',
+                'file' => UploadedFile::fake()->createWithContent('anggota-muda.csv', $csvMuda),
+            ])
+            ->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('imported', 1);
+
+        $this->assertDatabaseHas('app_md_anggota', [
+            'name_anggota' => 'Budi Santoso',
+            'jenis_anggota' => 'MUDA',
+            'id_instansi' => 10,
+            'id_gudep' => 1,
+            'id_pandulevel' => 2,
+        ]);
+
+        $csvDewasa = implode("\n", [
+            'Nomor Anggota;Nama Lengkap;Jenis Kelamin;Tempat Lahir;Tanggal Lahir;Kwartir;Gudep / Unit Tugas;Status;Gol/Kategori',
+            '0901.02.002;Siti Aminah;PEREMPUAN;BOGOR;1988-08-17;KWARRAN CIBINONG;Kwarran Cibinong;AKTIF;PEMBINA',
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson('/portal/api/admin/anggota/import', [
+                'jenis' => 'DEWASA',
+                'file' => UploadedFile::fake()->createWithContent('anggota-dewasa.csv', $csvDewasa),
+            ])
+            ->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('imported', 1);
+
+        $this->assertDatabaseHas('app_md_anggota', [
+            'name_anggota' => 'Siti Aminah',
+            'jenis_anggota' => 'DEWASA',
+            'jenis_kel' => 'PEREMPUAN',
+            'id_pandulevel' => 6,
+        ]);
     }
 
     private function seedMinimalLegacyTables(): void
@@ -126,12 +262,30 @@ class AdminPortalTest extends TestCase
 
         Schema::create('app_md_anggota', function (Blueprint $table): void {
             $table->integer('id_anggota')->primary();
+            $table->string('no_nia')->default('-');
+            $table->string('name_anggota')->default('');
+            $table->string('tempat_lahir')->default('BOGOR');
+            $table->string('tgl_lahir')->default('2010-01-01');
             $table->integer('id_instansi')->default(10);
             $table->integer('id_gudep')->default(1);
             $table->integer('id_pandulevel')->default(2);
             $table->string('jenis_anggota')->default('MUDA');
             $table->string('jenis_kel')->default('LAKI-LAKI');
             $table->string('status_aktif')->default('AKTIF');
+            $table->string('comt_anggota')->default('-');
+            $table->string('addr_anggota')->default('-');
+            $table->integer('id_kec')->default(0);
+            $table->integer('id_kel')->default(0);
+            $table->string('email_anggota')->default('-');
+            $table->string('telp_anggota')->default('-');
+            $table->integer('id_pandusku')->default(0);
+            $table->integer('jum_skk')->default(0);
+            $table->integer('tahun_masuk')->default(2026);
+            $table->string('unit_tugas')->default('');
+            $table->string('sertifikasi')->default('-');
+            $table->string('masa_bakti')->default('-');
+            $table->integer('id_user')->default(0);
+            $table->timestamp('tgl_data')->nullable();
             $table->tinyInteger('flag_del')->default(0);
         });
 

@@ -196,21 +196,6 @@
             <p data-veil-sub class="mt-2 text-xs sm:text-sm font-medium text-scout-300 min-h-[1.25rem]">
                 Menyiapkan gerbang autentikasi Portal e-Pandu...
             </p>
-
-            <!-- Precision Linear Progress Rail + Tabular Percentage -->
-            <div class="mt-6 w-full max-w-xs space-y-2">
-                <div class="w-full h-[3px] rounded-full bg-white/10 overflow-hidden">
-                    <div
-                        data-veil-bar
-                        class="h-full w-full bg-amberScout-400 rounded-full origin-left"
-                        style="transform: scaleX(0);"
-                    ></div>
-                </div>
-                <div class="flex items-center justify-between text-[11px] font-mono text-scout-300 tabular-nums">
-                    <span>Memuat halaman</span>
-                    <span data-veil-pct class="font-bold text-amberScout-200">0%</span>
-                </div>
-            </div>
         </div>
     </div>
 
