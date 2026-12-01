@@ -447,7 +447,7 @@
             },
 
             get isManualOnlyRole() {
-                return this.form.role === 'gudep' || this.form.role === 'satudata';
+                return this.form.role === 'gudep';
             },
 
             get accountsForRole() {

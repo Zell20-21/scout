@@ -55,6 +55,24 @@ class AdminController extends Controller
                 ->get(['id_gudep', 'id_instansi', 'name_gudep'])
             : collect();
 
+        $kecamatanOptions = (Schema::connection($connection)->hasTable('app_md_kec') && Schema::connection($connection)->hasTable('app_md_instansi'))
+            ? DB::connection($connection)
+                ->table('app_md_kec')
+                ->where('flag_del', 0)
+                ->whereIn('id_kec', function ($q): void {
+                    $q->select('id_kec')
+                        ->from('app_md_instansi')
+                        ->where('flag_del', 0)
+                        ->where('id_kec', '>', 0);
+                })
+                ->orderBy('name_kec')
+                ->get(['id_kec', 'name_kec'])
+            : collect();
+
+        $skuOptions = Schema::connection($connection)->hasTable('app_md_pandusku')
+            ? DB::connection($connection)->table('app_md_pandusku')->where('flag_del', 0)->orderBy('id_pandusku')->get(['id_pandusku', 'name_pandusku'])
+            : collect();
+
         return view('admin.dashboard', [
             'user' => $user,
             'summary' => $summary,
@@ -64,6 +82,32 @@ class AdminController extends Controller
             'jabatanOptions' => $jabatanOptions,
             'levelOptions' => $levelOptions,
             'gudepOptions' => $gudepOptions,
+            'kecamatanOptions' => $kecamatanOptions,
+            'skuOptions' => $skuOptions,
+        ]);
+    }
+
+    /**
+     * Endpoint JSON daftar Desa/Kelurahan berdasarkan Kecamatan.
+     */
+    public function getKels(Request $request): JsonResponse
+    {
+        $this->authorizeKwarcab();
+        $connection = $this->resolveConnection();
+        $idKec = $request->integer('id_kec');
+
+        $kels = ($idKec > 0 && Schema::connection($connection)->hasTable('app_md_kel'))
+            ? DB::connection($connection)
+                ->table('app_md_kel')
+                ->where('flag_del', 0)
+                ->where('id_kec', $idKec)
+                ->orderBy('name_kel')
+                ->get(['id_kel', 'name_kel'])
+            : collect();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $kels,
         ]);
     }
 
@@ -263,8 +307,7 @@ class AdminController extends Controller
             });
         }
 
-        $perPage = min(100, max(10, $request->integer('per_page', 25)));
-        $paginator = $query
+        $query = $query
             ->orderBy('i.name_instansi')
             ->orderBy('s.order_kwartirsdm')
             ->select([
@@ -276,8 +319,27 @@ class AdminController extends Controller
                 's.no_nia',
                 's.name_kwartirsdm as nama',
                 's.order_kwartirsdm as urutan',
-            ])
-            ->paginate($perPage);
+            ]);
+
+        if ($request->boolean('all')) {
+            $items = $query->limit(5000)->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $items,
+                'meta' => [
+                    'current_page' => 1,
+                    'last_page' => 1,
+                    'per_page' => $items->count(),
+                    'total' => $items->count(),
+                    'from' => $items->isNotEmpty() ? 1 : 0,
+                    'to' => $items->count(),
+                ],
+            ]);
+        }
+
+        $perPage = min(100, max(10, $request->integer('per_page', 25)));
+        $paginator = $query->paginate($perPage);
 
         return response()->json([
             'status' => 'success',
@@ -493,8 +555,7 @@ class AdminController extends Controller
                 ->all();
         }
 
-        $perPage = min(100, max(10, $request->integer('per_page', 25)));
-        $paginator = $baseQuery
+        $query = $baseQuery
             ->orderBy('g.str_kec')
             ->orderBy('g.name_gudep')
             ->select([
@@ -516,8 +577,28 @@ class AdminController extends Controller
                 'g.jum_siswa',
                 'j.name_gudepjenjang as jenjang',
                 'i.name_instansi as kwartir',
-            ])
-            ->paginate($perPage);
+            ]);
+
+        if ($request->boolean('all')) {
+            $items = $query->limit(5000)->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $items,
+                'desa_options' => $desaOptions,
+                'meta' => [
+                    'current_page' => 1,
+                    'last_page' => 1,
+                    'per_page' => $items->count(),
+                    'total' => $items->count(),
+                    'from' => $items->isNotEmpty() ? 1 : 0,
+                    'to' => $items->count(),
+                ],
+            ]);
+        }
+
+        $perPage = min(100, max(10, $request->integer('per_page', 25)));
+        $paginator = $query->paginate($perPage);
 
         return response()->json([
             'status' => 'success',
@@ -681,8 +762,7 @@ class AdminController extends Controller
             });
         }
 
-        $perPage = min(100, max(10, $request->integer('per_page', 25)));
-        $paginator = $query
+        $query = $query
             ->orderBy('g.name_gudep')
             ->orderBy('s.order_gudepsdm')
             ->select([
@@ -695,8 +775,27 @@ class AdminController extends Controller
                 's.no_nia',
                 's.name_gudepsdm as nama',
                 's.order_gudepsdm as urutan',
-            ])
-            ->paginate($perPage);
+            ]);
+
+        if ($request->boolean('all')) {
+            $items = $query->limit(5000)->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $items,
+                'meta' => [
+                    'current_page' => 1,
+                    'last_page' => 1,
+                    'per_page' => $items->count(),
+                    'total' => $items->count(),
+                    'from' => $items->isNotEmpty() ? 1 : 0,
+                    'to' => $items->count(),
+                ],
+            ]);
+        }
+
+        $perPage = min(100, max(10, $request->integer('per_page', 25)));
+        $paginator = $query->paginate($perPage);
 
         return response()->json([
             'status' => 'success',
@@ -763,8 +862,7 @@ class AdminController extends Controller
             });
         }
 
-        $perPage = min(100, max(10, $request->integer('per_page', 25)));
-        $paginator = $query
+        $query = $query
             ->orderBy('a.name_anggota')
             ->select([
                 'a.id_anggota',
@@ -777,16 +875,43 @@ class AdminController extends Controller
                 'a.status_aktif',
                 'a.id_instansi',
                 'a.id_gudep',
+                'a.id_kec',
+                'a.id_kel',
                 'a.id_pandulevel',
+                'a.id_pandusku',
+                'a.jum_skk',
+                'a.tahun_masuk',
                 'a.unit_tugas',
+                'a.sertifikasi',
+                'a.masa_bakti',
+                'a.comt_anggota',
                 'a.addr_anggota',
                 'a.telp_anggota',
                 'a.email_anggota',
                 'i.name_instansi as kwartir',
                 'g.name_gudep as gudep',
                 'l.name_pandulevel as golongan',
-            ])
-            ->paginate($perPage);
+            ]);
+
+        if ($request->boolean('all')) {
+            $items = $query->limit(5000)->get();
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $items,
+                'meta' => [
+                    'current_page' => 1,
+                    'last_page' => 1,
+                    'per_page' => $items->count(),
+                    'total' => $items->count(),
+                    'from' => $items->isNotEmpty() ? 1 : 0,
+                    'to' => $items->count(),
+                ],
+            ]);
+        }
+
+        $perPage = min(100, max(10, $request->integer('per_page', 25)));
+        $paginator = $query->paginate($perPage);
 
         return response()->json([
             'status' => 'success',
@@ -814,8 +939,20 @@ class AdminController extends Controller
             'jenis_anggota' => ['required', 'string', 'in:MUDA,DEWASA'],
             'status_aktif' => ['required', 'string', 'in:AKTIF,TIDAK AKTIF'],
             'id_instansi' => ['required', 'integer', 'min:1'],
+            'id_kec' => ['nullable', 'integer', 'min:0'],
+            'id_kel' => ['nullable', 'integer', 'min:0'],
+            'addr_anggota' => ['nullable', 'string', 'max:255'],
+            'email_anggota' => ['nullable', 'string', 'max:255'],
+            'telp_anggota' => ['nullable', 'string', 'max:255'],
             'id_pandulevel' => ['required', 'integer', 'min:1'],
+            'id_gudep' => ['nullable', 'integer', 'min:0'],
+            'id_pandusku' => ['nullable', 'integer', 'min:0'],
+            'jum_skk' => ['nullable', 'integer', 'min:0'],
+            'tahun_masuk' => ['nullable', 'integer', 'min:0'],
             'unit_tugas' => ['nullable', 'string', 'max:255'],
+            'sertifikasi' => ['nullable', 'string', 'max:255'],
+            'masa_bakti' => ['nullable', 'string', 'max:255'],
+            'comt_anggota' => ['nullable', 'string', 'max:255'],
         ]);
 
         $connection = $this->resolveConnection();
@@ -831,20 +968,20 @@ class AdminController extends Controller
             'jenis_anggota' => $validated['jenis_anggota'],
             'status_aktif' => $validated['status_aktif'],
             'id_instansi' => $validated['id_instansi'],
-            'comt_anggota' => '-',
-            'addr_anggota' => '-',
-            'id_kec' => 0,
-            'id_kel' => 0,
-            'email_anggota' => '-',
-            'telp_anggota' => '-',
+            'comt_anggota' => $validated['comt_anggota'] ?? '-',
+            'addr_anggota' => $validated['addr_anggota'] ?? '-',
+            'id_kec' => (int) ($validated['id_kec'] ?? 0),
+            'id_kel' => (int) ($validated['id_kel'] ?? 0),
+            'email_anggota' => $validated['email_anggota'] ?? '-',
+            'telp_anggota' => $validated['telp_anggota'] ?? '-',
             'id_pandulevel' => $validated['id_pandulevel'],
-            'id_gudep' => 0,
-            'id_pandusku' => 0,
-            'jum_skk' => 0,
-            'tahun_masuk' => (int) date('Y'),
+            'id_gudep' => (int) ($validated['id_gudep'] ?? 0),
+            'id_pandusku' => (int) ($validated['id_pandusku'] ?? 0),
+            'jum_skk' => (int) ($validated['jum_skk'] ?? 0),
+            'tahun_masuk' => (int) ($validated['tahun_masuk'] ?? date('Y')),
             'unit_tugas' => $validated['unit_tugas'] ?? '',
-            'sertifikasi' => '-',
-            'masa_bakti' => '-',
+            'sertifikasi' => $validated['sertifikasi'] ?? '-',
+            'masa_bakti' => $validated['masa_bakti'] ?? '-',
             'id_user' => Auth::id(),
             'tgl_data' => now(),
             'flag_del' => 0,
@@ -865,8 +1002,20 @@ class AdminController extends Controller
             'jenis_anggota' => ['required', 'string', 'in:MUDA,DEWASA'],
             'status_aktif' => ['required', 'string', 'in:AKTIF,TIDAK AKTIF'],
             'id_instansi' => ['required', 'integer', 'min:1'],
+            'id_kec' => ['nullable', 'integer', 'min:0'],
+            'id_kel' => ['nullable', 'integer', 'min:0'],
+            'addr_anggota' => ['nullable', 'string', 'max:255'],
+            'email_anggota' => ['nullable', 'string', 'max:255'],
+            'telp_anggota' => ['nullable', 'string', 'max:255'],
             'id_pandulevel' => ['required', 'integer', 'min:1'],
+            'id_gudep' => ['nullable', 'integer', 'min:0'],
+            'id_pandusku' => ['nullable', 'integer', 'min:0'],
+            'jum_skk' => ['nullable', 'integer', 'min:0'],
+            'tahun_masuk' => ['nullable', 'integer', 'min:0'],
             'unit_tugas' => ['nullable', 'string', 'max:255'],
+            'sertifikasi' => ['nullable', 'string', 'max:255'],
+            'masa_bakti' => ['nullable', 'string', 'max:255'],
+            'comt_anggota' => ['nullable', 'string', 'max:255'],
         ]);
 
         $connection = $this->resolveConnection();
@@ -882,8 +1031,20 @@ class AdminController extends Controller
                 'jenis_anggota' => $validated['jenis_anggota'],
                 'status_aktif' => $validated['status_aktif'],
                 'id_instansi' => $validated['id_instansi'],
+                'id_kec' => (int) ($validated['id_kec'] ?? 0),
+                'id_kel' => (int) ($validated['id_kel'] ?? 0),
+                'addr_anggota' => $validated['addr_anggota'] ?? '-',
+                'email_anggota' => $validated['email_anggota'] ?? '-',
+                'telp_anggota' => $validated['telp_anggota'] ?? '-',
                 'id_pandulevel' => $validated['id_pandulevel'],
+                'id_gudep' => (int) ($validated['id_gudep'] ?? 0),
+                'id_pandusku' => (int) ($validated['id_pandusku'] ?? 0),
+                'jum_skk' => (int) ($validated['jum_skk'] ?? 0),
+                'tahun_masuk' => (int) ($validated['tahun_masuk'] ?? date('Y')),
                 'unit_tugas' => $validated['unit_tugas'] ?? '',
+                'sertifikasi' => $validated['sertifikasi'] ?? '-',
+                'masa_bakti' => $validated['masa_bakti'] ?? '-',
+                'comt_anggota' => $validated['comt_anggota'] ?? '-',
                 'tgl_data' => now(),
             ]);
 

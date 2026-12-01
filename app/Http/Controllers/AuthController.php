@@ -73,6 +73,21 @@ class AuthController extends Controller
         $identifier = trim($validated['identifier']);
         $password = $validated['password'];
 
+        if ($validated['role'] === 'satudata') {
+            $satuDataUser = $this->attemptSatuDataInstansiAuth($identifier, $password);
+
+            if (! $satuDataUser) {
+                return back()->withInput()->withErrors([
+                    'identifier' => 'Kwartir atau Kata Sandi Satu Data tidak cocok.',
+                ]);
+            }
+
+            Auth::login($satuDataUser, $request->boolean('remember'));
+            $request->session()->regenerate();
+
+            return redirect()->route('dashboard')->with('success', 'Selamat datang di Portal Satu Data, '.$satuDataUser->instansi.'!');
+        }
+
         $user = User::where(function ($query) use ($identifier): void {
             $query->where('username', $identifier)
                 ->orWhere('email', $identifier)
@@ -119,6 +134,10 @@ class AuthController extends Controller
 
         if ($user->role === 'kwarcab' && $this->resolveLegacyConnection() !== null) {
             return app(AdminController::class)->index($user);
+        }
+
+        if ($user->role === 'satudata') {
+            return app(SatuDataController::class)->index($user);
         }
 
         return view('dashboard', compact('user'));
@@ -212,7 +231,70 @@ class AuthController extends Controller
             ];
         }
 
+        if ($connection && Schema::connection($connection)->hasTable('app_md_instansi')) {
+            $instansiList = DB::connection($connection)
+                ->table('app_md_instansi')
+                ->where('flag_del', 0)
+                ->whereIn('cat_instansi', ['KWARCAB', 'KWARRAN'])
+                ->whereNotIn('id_instansi', [1, 3])
+                ->orderByRaw("CASE WHEN cat_instansi = 'KWARCAB' THEN 0 ELSE 1 END, name_instansi ASC")
+                ->get(['id_instansi', 'name_instansi']);
+
+            foreach ($instansiList as $inst) {
+                $grouped['satudata'][] = [
+                    'identifier' => (string) $inst->id_instansi,
+                    'label' => trim((string) $inst->name_instansi),
+                ];
+            }
+        }
+
         return $grouped;
+    }
+
+    /**
+     * Autentikasi akun Satu Data menggunakan `app_md_instansi` (`st_pswd` MD5).
+     */
+    private function attemptSatuDataInstansiAuth(string $identifier, string $password): ?User
+    {
+        $connection = $this->resolveLegacyConnection();
+        if (! $connection || ! Schema::connection($connection)->hasTable('app_md_instansi')) {
+            return null;
+        }
+
+        $instansi = DB::connection($connection)
+            ->table('app_md_instansi')
+            ->where('flag_del', 0)
+            ->whereIn('cat_instansi', ['KWARCAB', 'KWARRAN'])
+            ->where(function ($q) use ($identifier): void {
+                if (is_numeric($identifier)) {
+                    $q->where('id_instansi', (int) $identifier);
+                } else {
+                    $q->where('name_instansi', $identifier);
+                }
+            })
+            ->first();
+
+        if (! $instansi || ! is_string($instansi->st_pswd ?? null) || $instansi->st_pswd === '') {
+            return null;
+        }
+
+        if (! hash_equals(strtolower($instansi->st_pswd), md5($password))) {
+            return null;
+        }
+
+        $username = 'satudata.'.$instansi->id_instansi;
+        $email = 'satudata.'.$instansi->id_instansi.'@pramukakabbogor.or.id';
+
+        return User::updateOrCreate(
+            ['username' => $username],
+            [
+                'name' => 'Satu Data '.$instansi->name_instansi,
+                'email' => $email,
+                'role' => 'satudata',
+                'instansi' => $instansi->name_instansi,
+                'password' => $password,
+            ]
+        );
     }
 
     private function mapLegacyLevelToRole(int $level): string

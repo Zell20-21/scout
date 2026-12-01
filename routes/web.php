@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\SatuDataController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -32,6 +33,7 @@ Route::get('/portal/dashboard', [AuthController::class, 'dashboard'])->name('das
 // Admin Kwarcab Interactive API Endpoints (Protected)
 Route::middleware('auth')->prefix('portal/api/admin')->name('admin.api.')->group(function () {
     Route::get('/overview', [AdminController::class, 'getOverview'])->name('overview');
+    Route::get('/kels', [AdminController::class, 'getKels'])->name('kels.index');
 
     Route::get('/kwartirs', [AdminController::class, 'getKwartirs'])->name('kwartirs.index');
     Route::post('/kwartirs', [AdminController::class, 'storeKwartir'])->name('kwartirs.store');
@@ -57,6 +59,12 @@ Route::middleware('auth')->prefix('portal/api/admin')->name('admin.api.')->group
     Route::post('/anggota', [AdminController::class, 'storeAnggota'])->name('anggota.store');
     Route::put('/anggota/{id}', [AdminController::class, 'updateAnggota'])->name('anggota.update');
     Route::delete('/anggota/{id}', [AdminController::class, 'deleteAnggota'])->name('anggota.destroy');
+});
+
+// Portal Satu Data API Endpoints (Protected)
+Route::middleware('auth')->prefix('portal/api/satudata')->name('satudata.api.')->group(function () {
+    Route::get('/instansi/{id}', [SatuDataController::class, 'getInstansiProfile'])->name('instansi');
+    Route::get('/gudep/{id}', [SatuDataController::class, 'getGudepProfile'])->name('gudep');
 });
 
 // Fallback: semua URL tidak dikenal diarahkan ke landing page default
