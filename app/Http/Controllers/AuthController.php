@@ -151,6 +151,7 @@ class AuthController extends Controller
         ];
 
         $excludedKwarcabLogins = ['superadmin', 'admin', 'adminkwarcab'];
+        $excludedKwarranLogins = ['enikwaran'];
         $seen = [];
         $connection = $this->resolveLegacyConnection();
 
@@ -175,6 +176,9 @@ class AuthController extends Controller
                 if ($role === 'kwarcab' && in_array(strtolower($loginUser), $excludedKwarcabLogins, true)) {
                     continue;
                 }
+                if ($role === 'kwarran' && in_array(strtolower($loginUser), $excludedKwarranLogins, true)) {
+                    continue;
+                }
 
                 $seen[$role.'|'.$loginUser] = true;
 
@@ -196,6 +200,9 @@ class AuthController extends Controller
                 continue;
             }
             if ($role === 'kwarcab' && (in_array(strtolower((string) $localUser->username), $excludedKwarcabLogins, true) || strtolower((string) $localUser->email) === 'admin@pramukakabbogor.or.id')) {
+                continue;
+            }
+            if ($role === 'kwarran' && in_array(strtolower((string) $localUser->username), $excludedKwarranLogins, true)) {
                 continue;
             }
 

@@ -3,14 +3,13 @@
 @section('title', 'Masuk Portal e-Pandu - Smart Scout Kwarcab Kabupaten Bogor')
 
 @php
-    $allowedRoles = ['kwarcab', 'kwarran', 'gudep', 'satudata'];
+    $allowedRoles = ['kwarcab', 'kwarran', 'satudata'];
     $requestedRole = request()->query('role');
     $initialRole = old('role', in_array($requestedRole, $allowedRoles, true) ? $requestedRole : 'kwarcab');
 
     $roleOptions = [
         ['value' => 'kwarcab', 'label' => 'Kwarcab', 'hint' => 'Tingkat Kabupaten'],
         ['value' => 'kwarran', 'label' => 'Kwarran', 'hint' => 'Tingkat Kecamatan'],
-        ['value' => 'gudep', 'label' => 'Gugus Depan', 'hint' => 'Pangkalan Sekolah'],
         ['value' => 'satudata', 'label' => 'Satu Data', 'hint' => 'Portal Satu Data'],
     ];
 @endphp
@@ -210,7 +209,7 @@
                     <legend class="block text-xs font-bold text-scout-950">
                         Tingkatan Hak Akses
                     </legend>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         @foreach($roleOptions as $option)
                             <label
                                 :class="form.role === '{{ $option['value'] }}'
