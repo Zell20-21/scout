@@ -138,36 +138,6 @@
     <!-- Main Desk Workspace (Centered Full Width, Same as Desk Kwarran) -->
     <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        <!-- Centered Rekapitulasi Bar -->
-        <section class="no-print rounded-2xl bg-[#241A12] border border-white/10 p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Logo Smart Scout" class="h-16 sm:h-20 w-auto object-contain flex-shrink-0">
-                <div>
-                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-amberScout-400">
-                        REKAPITULASI KWARTIR CABANG KABUPATEN BOGOR
-                    </div>
-                    <div class="text-xs text-scout-300 mt-0.5">
-                        Wilayah I s.d. IV &middot; Role <span class="font-mono text-white">ADMIN KWARCAB</span> &middot; Status <span class="text-emerald-400 font-bold">AKTIF</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-3 sm:gap-4">
-                <div class="px-4 py-2.5 rounded-xl bg-[#17110C] border border-white/5 text-center">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-scout-400">KWARRAN</div>
-                    <div class="text-lg sm:text-xl font-extrabold text-white tabular-nums" x-text="formatNum(summary.total_kwarran)"></div>
-                </div>
-                <div class="px-4 py-2.5 rounded-xl bg-[#17110C] border border-white/5 text-center">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-scout-400">GUDEP</div>
-                    <div class="text-lg sm:text-xl font-extrabold text-emerald-400 tabular-nums" x-text="formatNum(summary.total_gudep)"></div>
-                </div>
-                <div class="px-4 py-2.5 rounded-xl bg-[#17110C] border border-white/5 text-center">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-scout-400">ANGGOTA</div>
-                    <div class="text-lg sm:text-xl font-extrabold text-sky-400 tabular-nums" x-text="formatNum(summary.total_anggota)"></div>
-                </div>
-            </div>
-        </section>
-
         <!-- CENTER WORKSPACE PANEL -->
         <main class="space-y-6">
 
@@ -411,31 +381,35 @@
                         DATA PER WILAYAH DAN KWARRAN
                     </div>
 
-                    <!-- Wilayah #1 - #4 Accordions -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <template x-for="wil in summary.wilayah_groups" :key="wil.id_panduwil">
-                            <div class="rounded-xl border border-white/10 overflow-hidden bg-[#241A12]">
-                                <button
-                                    type="button"
-                                    @click="expandedWilayah = (expandedWilayah === wil.id_panduwil ? null : wil.id_panduwil)"
-                                    class="w-full px-4 py-3 bg-[#2B1F16] hover:bg-[#35261B] text-amberScout-400 flex items-center justify-between text-xs font-extrabold uppercase tracking-wide transition"
-                                >
-                                    <span x-text="wil.label"></span>
-                                    <span class="text-[11px] font-semibold text-scout-200" x-text="`${wil.kwarran_count} Kwarran · ${formatNum(wil.gudep_total)} Gudep`"></span>
-                                </button>
-                                <div x-show="expandedWilayah === wil.id_panduwil" x-collapse class="p-3 space-y-1.5 max-h-64 overflow-y-auto bg-[#17110C]/70">
-                                    <template x-for="kw in wil.kwarrans" :key="kw.id_instansi">
-                                        <div class="flex items-center justify-between bg-[#241A12] px-3 py-2 rounded-lg border border-white/10 text-xs">
-                                            <span class="font-bold text-white" x-text="kw.name_instansi"></span>
-                                            <button
-                                                type="button"
-                                                @click="jumpToKwarranGudeps(kw.id_instansi, wil.id_panduwil)"
-                                                class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold"
-                                                x-text="`${formatNum(kw.total_gudep)} Gudep →`"
-                                            ></button>
+                    <!-- Wilayah #1 - #4 Accordions (2 Independent Columns -> Zero Empty Gap) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                        <template x-for="colIdx in [0, 1]" :key="colIdx">
+                            <div class="flex flex-col gap-3">
+                                <template x-for="wil in (summary.wilayah_groups || []).filter((_, i) => i % 2 === colIdx)" :key="wil.id_panduwil">
+                                    <div class="rounded-xl border border-white/10 overflow-hidden bg-[#241A12]">
+                                        <button
+                                            type="button"
+                                            @click="toggleWilayah(wil.id_panduwil)"
+                                            class="w-full px-4 py-3 bg-[#2B1F16] hover:bg-[#35261B] text-amberScout-400 flex items-center justify-between text-xs font-extrabold uppercase tracking-wide transition"
+                                        >
+                                            <span x-text="wil.label"></span>
+                                            <span class="text-[11px] font-semibold text-scout-200" x-text="`${wil.kwarran_count} Kwarran · ${formatNum(wil.gudep_total)} Gudep`"></span>
+                                        </button>
+                                        <div x-show="isWilayahOpen(wil.id_panduwil)" class="p-3 space-y-1.5 max-h-64 overflow-y-auto bg-[#17110C]/70">
+                                            <template x-for="kw in wil.kwarrans" :key="kw.id_instansi">
+                                                <div class="flex items-center justify-between bg-[#241A12] px-3 py-2 rounded-lg border border-white/10 text-xs">
+                                                    <span class="font-bold text-white" x-text="kw.name_instansi"></span>
+                                                    <button
+                                                        type="button"
+                                                        @click="jumpToKwarranGudeps(kw.id_instansi, wil.id_panduwil)"
+                                                        class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold"
+                                                        x-text="`${formatNum(kw.total_gudep)} Gudep →`"
+                                                    ></button>
+                                                </div>
+                                            </template>
                                         </div>
-                                    </template>
-                                </div>
+                                    </div>
+                                </template>
                             </div>
                         </template>
                     </div>
@@ -1135,8 +1109,21 @@ function adminPortalApp(config) {
         ],
         summary: config.initialSummary,
         overviewWilayahId: '0',
-        expandedWilayah: null,
+        openWilayahIds: [],
         toast: { show: false, message: '', type: 'success' },
+
+        isWilayahOpen(id) {
+            return this.openWilayahIds.includes(Number(id));
+        },
+
+        toggleWilayah(id) {
+            const numId = Number(id);
+            if (this.openWilayahIds.includes(numId)) {
+                this.openWilayahIds = this.openWilayahIds.filter(x => x !== numId);
+            } else {
+                this.openWilayahIds = [...this.openWilayahIds, numId];
+            }
+        },
 
         kwartirs: [],
         kwartirFilter: { wilayah_id: '', search: '' },

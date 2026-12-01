@@ -223,26 +223,15 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-1 text-xs font-semibold text-scout-200">
-                    <a href="#hero" @click.prevent="selectNavSection('hero')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Beranda</a>
-                    <a href="#pimpinan" @click.prevent="selectNavSection('pimpinan')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Pimpinan</a>
-                    <a href="#wilayah" @click.prevent="selectNavSection('wilayah')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Wilayah &amp; {{ $stats['total_kwarran'] }} Kwarran</a>
-                    <a href="#satudata" @click.prevent="selectNavSection('satudata')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Satu Data</a>
-                    <a href="#epusda" @click.prevent="selectNavSection('epusda')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">e-Pandu</a>
-                    <a href="#kontak" @click.prevent="selectNavSection('kontak')" class="inline-flex items-center min-h-[38px] hover:text-white transition-colors">Kontak</a>
-                </div>
-            </div>
-
-            <!-- Tier 2: KOMTI Credit & Institutional Colophon -->
-            <div class="pt-6 sm:pt-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5 text-xs text-scout-400">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4">
+                <!-- KOMTI Credit -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4 text-xs">
                     <img
                         src="{{ asset('images/logo-komti.png') }}"
                         alt="Logo KOMTI Kwarcab Kabupaten Bogor"
                         width="160"
                         height="72"
                         loading="lazy"
-                        class="h-11 sm:h-12 w-auto object-contain flex-shrink-0"
+                        class="h-11 sm:h-12 w-auto object-contain flex-shrink-0 self-start sm:self-center"
                     >
                     <div class="space-y-0.5 leading-snug">
                         <div class="text-scout-200 font-semibold">Bidang Komunikasi, Media dan Teknologi Informasi</div>
@@ -250,8 +239,11 @@
                         <div class="text-scout-400">Copyright &copy; 2025 - {{ date('Y') }}</div>
                     </div>
                 </div>
+            </div>
 
-                <div class="flex flex-col sm:flex-row sm:items-center gap-y-1.5 sm:gap-x-5 lg:text-right">
+            <!-- Tier 2: Centered Institutional Colophon -->
+            <div class="pt-6 sm:pt-7 flex items-center justify-center text-center text-xs text-scout-400">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-center gap-y-1.5 sm:gap-x-5">
                     <span>Gedung Graha Pandu, Komplek Pemkab Bogor, Cibinong</span>
                     <span class="hidden sm:inline text-white/20" aria-hidden="true">|</span>
                     <a href="mailto:sekretariat@pramukakabbogor.or.id" class="text-scout-200 hover:text-white transition-colors break-all sm:break-normal">
