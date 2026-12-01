@@ -10,38 +10,74 @@ use ZipArchive;
 class AnggotaExcelService
 {
     /**
-     * Kolom resmi untuk template dan impor Anggota Muda & Anggota Dewasa.
+     * Kolom resmi untuk template dan impor sesuai jenis anggota (MUDA / DEWASA).
      *
      * @return list<string>
      */
-    public function columns(): array
+    public function columnsFor(string $jenis): array
     {
-        return [
+        $common = [
+            'Kecamatan',
+            'Desa / Kelurahan',
+            'Kwartir',
             'Nomor Anggota',
             'Nama Lengkap',
             'Jenis Kelamin',
             'Tempat Lahir',
             'Tanggal Lahir',
-            'Kwartir',
-            'Gudep / Unit Tugas',
-            'Gol/Kategori',
+            'Alamat',
+            'Email',
+            'Telpon',
+            'Jenjang',
         ];
+
+        if (strtoupper($jenis) === 'DEWASA') {
+            return [
+                ...$common,
+                'Unit Tugas',
+                'Masa Bakti',
+                'Pendidikan Kepramukaan',
+                'Keterangan',
+            ];
+        }
+
+        return [
+            ...$common,
+            'Gudep',
+            'Tahun Masuk',
+            'Tingkat SKU',
+            'Jumlah SKK',
+            'Keterangan',
+        ];
+    }
+
+    /**
+     * Kolom default (Anggota Muda) untuk kompatibilitas.
+     *
+     * @return list<string>
+     */
+    public function columns(): array
+    {
+        return $this->columnsFor('MUDA');
     }
 
     /**
      * Buat file Excel (.xlsx) kosong yang hanya berisi baris header kolom
      * beserta dropdown validasi data dari database pada sheet Referensi.
      *
-     * @param  array{kwartirs?: list<string>, gudeps?: list<string>, levels?: list<string>}  $dropdownOptions
+     * @param  array{kwartirs?: list<string>, gudeps?: list<string>, levels?: list<string>, kecamatans?: list<string>, kels?: list<string>, skus?: list<string>}  $dropdownOptions
      */
     public function generateEmptyTemplate(string $jenis, array $dropdownOptions = []): string
     {
         $sheetName = strtoupper($jenis) === 'DEWASA' ? 'Anggota Dewasa' : 'Anggota Muda';
-        $columns = $this->columns();
+        $columns = $this->columnsFor($jenis);
 
         $kwartirs = array_values(array_filter(array_map('trim', $dropdownOptions['kwartirs'] ?? [])));
         $gudeps = array_values(array_filter(array_map('trim', $dropdownOptions['gudeps'] ?? [])));
         $levels = array_values(array_filter(array_map('trim', $dropdownOptions['levels'] ?? [])));
+        $kecamatans = array_values(array_filter(array_map('trim', $dropdownOptions['kecamatans'] ?? [])));
+        $kels = array_values(array_filter(array_map('trim', $dropdownOptions['kels'] ?? [])));
+        $skus = array_values(array_filter(array_map('trim', $dropdownOptions['skus'] ?? [])));
 
         $tempPath = tempnam(sys_get_temp_dir(), 'anggota_tpl_');
         if ($tempPath === false) {
@@ -61,8 +97,15 @@ class AnggotaExcelService
         $zip->addFromString('xl/workbook.xml', $this->buildWorkbookXml($sheetName));
         $zip->addFromString('xl/_rels/workbook.xml.rels', $this->buildWorkbookRelsXml());
         $zip->addFromString('xl/styles.xml', $this->buildStylesXml());
-        $zip->addFromString('xl/worksheets/sheet1.xml', $this->buildSheetXml($jenis, $columns, count($kwartirs), count($gudeps), count($levels)));
-        $zip->addFromString('xl/worksheets/sheet2.xml', $this->buildReferenceSheetXml($kwartirs, $gudeps, $levels));
+        $zip->addFromString('xl/worksheets/sheet1.xml', $this->buildSheetXml($jenis, $columns, [
+            'kwartirs' => count($kwartirs),
+            'gudeps' => count($gudeps),
+            'levels' => count($levels),
+            'kecamatans' => count($kecamatans),
+            'kels' => count($kels),
+            'skus' => count($skus),
+        ]));
+        $zip->addFromString('xl/worksheets/sheet2.xml', $this->buildReferenceSheetXml($kwartirs, $gudeps, $levels, $kecamatans, $skus, $kels));
         $zip->close();
 
         return $xlsxPath;
@@ -496,8 +539,9 @@ class AnggotaExcelService
 
     /**
      * @param  list<string>  $columns
+     * @param  array{kwartirs: int, gudeps: int, levels: int, kecamatans: int, kels: int, skus: int}  $counts
      */
-    private function buildSheetXml(string $jenis, array $columns, int $kwartirCount, int $gudepCount, int $levelCount): string
+    private function buildSheetXml(string $jenis, array $columns, array $counts): string
     {
         $isDewasa = strtoupper($jenis) === 'DEWASA';
         $bannerText = $isDewasa
@@ -524,24 +568,76 @@ class AnggotaExcelService
         $bannerRowXml = "<row r=\"1\" ht=\"26\" customHeight=\"1\"><c r=\"A1\" t=\"inlineStr\" s=\"{$bannerStyle}\"><is><t>{$escapedBanner}</t></is></c></row>";
         $mergeCellsXml = "<mergeCells count=\"1\"><mergeCell ref=\"A1:{$lastColLetter}1\"/></mergeCells>";
 
-        $validations = [
-            '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" sqref="C3:C1000"><formula1>"LAKI-LAKI,PEREMPUAN"</formula1></dataValidation>',
-            '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Format Tanggal Lahir" prompt="Gunakan format YYYY-MM-DD (contoh: 2010-01-01)" sqref="E3:E1000"/>',
-        ];
+        $validations = [];
 
-        if ($kwartirCount > 0) {
-            $endRow = $kwartirCount + 1;
-            $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" sqref=\"F3:F1000\"><formula1>Referensi!\$A\$2:\$A\${$endRow}</formula1></dataValidation>";
+        // A: Kecamatan (dropdown DB + placeholder)
+        if ($counts['kecamatans'] > 0) {
+            $endRow = $counts['kecamatans'] + 1;
+            $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Kecamatan\" prompt=\"Pilih Kecamatan dari daftar dropdown\" sqref=\"A3:A1000\"><formula1>Referensi!\$D\$2:\$D\${$endRow}</formula1></dataValidation>";
+        } else {
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Kecamatan" prompt="Contoh: Cibinong" sqref="A3:A1000"/>';
         }
 
-        if ($gudepCount > 0) {
-            $endRow = $gudepCount + 1;
-            $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" sqref=\"G3:G1000\"><formula1>Referensi!\$B\$2:\$B\${$endRow}</formula1></dataValidation>";
+        // B: Desa / Kelurahan (dropdown DB + placeholder)
+        if ($counts['kels'] > 0) {
+            $endRow = $counts['kels'] + 1;
+            $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Desa / Kelurahan\" prompt=\"Pilih Desa / Kelurahan dari daftar dropdown\" sqref=\"B3:B1000\"><formula1>Referensi!\$F\$2:\$F\${$endRow}</formula1></dataValidation>";
+        } else {
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Desa / Kelurahan" prompt="Contoh: Ciriung" sqref="B3:B1000"/>';
         }
 
-        if ($levelCount > 0) {
-            $endRow = $levelCount + 1;
-            $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" sqref=\"H3:H1000\"><formula1>Referensi!\$C\$2:\$C\${$endRow}</formula1></dataValidation>";
+        // C: Kwartir (dropdown DB + placeholder)
+        if ($counts['kwartirs'] > 0) {
+            $endRow = $counts['kwartirs'] + 1;
+            $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Kwartir\" prompt=\"Pilih Kwartir dari daftar dropdown\" sqref=\"C3:C1000\"><formula1>Referensi!\$A\$2:\$A\${$endRow}</formula1></dataValidation>";
+        } else {
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Kwartir" prompt="Contoh: KWARRAN CIBINONG" sqref="C3:C1000"/>';
+        }
+
+        // D..K: Identitas (placeholder untuk setiap kolom)
+        $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Nomor Anggota" prompt="Contoh: 0901.01.0001 (isi - jika belum ada)" sqref="D3:D1000"/>';
+        $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Nama Lengkap" prompt="Wajib diisi. Contoh: Budi Santoso" sqref="E3:E1000"/>';
+        $validations[] = '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" promptTitle="Jenis Kelamin" prompt="Pilih LAKI-LAKI atau PEREMPUAN" sqref="F3:F1000"><formula1>"LAKI-LAKI,PEREMPUAN"</formula1></dataValidation>';
+        $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Tempat Lahir" prompt="Contoh: BOGOR" sqref="G3:G1000"/>';
+        $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Format Tanggal Lahir" prompt="Gunakan format YYYY-MM-DD (contoh: 2010-01-01)" sqref="H3:H1000"/>';
+        $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Alamat" prompt="Contoh: Jl. Tegar Beriman No. 1, Cibinong" sqref="I3:I1000"/>';
+        $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Email" prompt="Contoh: nama@email.com (kosongkan jika tidak ada)" sqref="J3:J1000"/>';
+        $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Telpon" prompt="Contoh: 081234567890" sqref="K3:K1000"/>';
+
+        // L: Jenjang (dropdown DB + placeholder)
+        if ($counts['levels'] > 0) {
+            $endRow = $counts['levels'] + 1;
+            $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Jenjang\" prompt=\"Pilih Jenjang dari daftar dropdown\" sqref=\"L3:L1000\"><formula1>Referensi!\$C\$2:\$C\${$endRow}</formula1></dataValidation>";
+        } else {
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Jenjang" prompt="Pilih Jenjang sesuai kategori anggota" sqref="L3:L1000"/>';
+        }
+
+        if ($isDewasa) {
+            // M..P Khusus Dewasa
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Unit Tugas" prompt="Contoh: Kwarran Cibinong / SMAN 1 Cibinong" sqref="M3:M1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Format Masa Bakti" prompt="Contoh: 2023-2028" sqref="N3:N1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Pendidikan Kepramukaan" prompt="Contoh: KMD / KML / KPD / KPL" sqref="O3:O1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Keterangan" prompt="Opsional. Catatan tambahan anggota" sqref="P3:P1000"/>';
+        } else {
+            // M..Q Khusus Muda
+            if ($counts['gudeps'] > 0) {
+                $endRow = $counts['gudeps'] + 1;
+                $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Gudep\" prompt=\"Pilih Gudep dari daftar dropdown\" sqref=\"M3:M1000\"><formula1>Referensi!\$B\$2:\$B\${$endRow}</formula1></dataValidation>";
+            } else {
+                $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Gudep" prompt="Contoh: GUDEP SMAN 1 CIBINONG" sqref="M3:M1000"/>';
+            }
+
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Tahun Masuk" prompt="Isi 4 digit tahun. Contoh: 2024" sqref="N3:N1000"/>';
+
+            if ($counts['skus'] > 0) {
+                $endRow = $counts['skus'] + 1;
+                $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Tingkat SKU\" prompt=\"Pilih Tingkat SKU dari daftar dropdown\" sqref=\"O3:O1000\"><formula1>Referensi!\$E\$2:\$E\${$endRow}</formula1></dataValidation>";
+            } else {
+                $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Tingkat SKU" prompt="Contoh: RAMU / RAKIT / TERAP" sqref="O3:O1000"/>';
+            }
+
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Jumlah SKK" prompt="Isi angka. Contoh: 5" sqref="P3:P1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Keterangan" prompt="Opsional. Catatan tambahan anggota" sqref="Q3:Q1000"/>';
         }
 
         $validationCount = count($validations);
@@ -563,10 +659,13 @@ class AnggotaExcelService
      * @param  list<string>  $kwartirs
      * @param  list<string>  $gudeps
      * @param  list<string>  $levels
+     * @param  list<string>  $kecamatans
+     * @param  list<string>  $skus
+     * @param  list<string>  $kels
      */
-    private function buildReferenceSheetXml(array $kwartirs, array $gudeps, array $levels): string
+    private function buildReferenceSheetXml(array $kwartirs, array $gudeps, array $levels, array $kecamatans, array $skus, array $kels): string
     {
-        $headers = ['Kwartir', 'Gudep / Unit Tugas', 'Gol/Kategori'];
+        $headers = ['Kwartir', 'Gudep', 'Jenjang', 'Kecamatan', 'Tingkat SKU', 'Desa / Kelurahan'];
         $headerCells = '';
         foreach ($headers as $colIdx => $heading) {
             $ref = $this->indexToColumnLetter($colIdx).'1';
@@ -575,7 +674,7 @@ class AnggotaExcelService
         }
 
         $rowsXml = "<row r=\"1\">{$headerCells}</row>";
-        $maxRows = max(count($kwartirs), count($gudeps), count($levels));
+        $maxRows = max(count($kwartirs), count($gudeps), count($levels), count($kecamatans), count($skus), count($kels));
 
         for ($i = 0; $i < $maxRows; $i++) {
             $rowNum = $i + 2;
@@ -584,6 +683,9 @@ class AnggotaExcelService
                 $kwartirs[$i] ?? null,
                 $gudeps[$i] ?? null,
                 $levels[$i] ?? null,
+                $kecamatans[$i] ?? null,
+                $skus[$i] ?? null,
+                $kels[$i] ?? null,
             ];
 
             foreach ($values as $colIdx => $value) {

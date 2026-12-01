@@ -1089,7 +1089,7 @@ class AdminController extends Controller
                 ->all()
             : [];
 
-        $gudeps = Schema::connection($connection)->hasTable('app_md_gudep')
+        $gudeps = ($jenis === 'MUDA' && Schema::connection($connection)->hasTable('app_md_gudep'))
             ? DB::connection($connection)
                 ->table('app_md_gudep')
                 ->where('flag_del', 0)
@@ -1098,6 +1098,49 @@ class AdminController extends Controller
                 ->map(fn (mixed $name): string => trim((string) $name))
                 ->filter()
                 ->unique()
+                ->values()
+                ->all()
+            : [];
+
+        $kecamatans = (Schema::connection($connection)->hasTable('app_md_kec') && Schema::connection($connection)->hasTable('app_md_instansi'))
+            ? DB::connection($connection)
+                ->table('app_md_kec')
+                ->where('flag_del', 0)
+                ->whereIn('id_kec', function ($q): void {
+                    $q->select('id_kec')
+                        ->from('app_md_instansi')
+                        ->where('flag_del', 0)
+                        ->where('id_kec', '>', 0);
+                })
+                ->orderBy('name_kec')
+                ->pluck('name_kec')
+                ->map(fn (mixed $name): string => trim((string) $name))
+                ->filter()
+                ->values()
+                ->all()
+            : [];
+
+        $kels = Schema::connection($connection)->hasTable('app_md_kel')
+            ? DB::connection($connection)
+                ->table('app_md_kel')
+                ->where('flag_del', 0)
+                ->orderBy('name_kel')
+                ->pluck('name_kel')
+                ->map(fn (mixed $name): string => trim((string) $name))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all()
+            : [];
+
+        $skus = ($jenis === 'MUDA' && Schema::connection($connection)->hasTable('app_md_pandusku'))
+            ? DB::connection($connection)
+                ->table('app_md_pandusku')
+                ->where('flag_del', 0)
+                ->orderBy('id_pandusku')
+                ->pluck('name_pandusku')
+                ->map(fn (mixed $name): string => trim((string) $name))
+                ->filter()
                 ->values()
                 ->all()
             : [];
@@ -1126,6 +1169,9 @@ class AdminController extends Controller
             'kwartirs' => $kwartirs,
             'gudeps' => $gudeps,
             'levels' => $levels,
+            'kecamatans' => $kecamatans,
+            'kels' => $kels,
+            'skus' => $skus,
         ]);
         $filename = $jenis === 'DEWASA'
             ? 'inputan-anggota-dewasa.xlsx'
@@ -1211,6 +1257,36 @@ class AdminController extends Controller
                 strtolower(trim((string) $item->name_gudep)) => (int) $item->id_gudep,
             ]);
 
+        $kecMap = Schema::connection($connection)->hasTable('app_md_kec')
+            ? DB::connection($connection)
+                ->table('app_md_kec')
+                ->where('flag_del', 0)
+                ->get(['id_kec', 'name_kec'])
+                ->mapWithKeys(fn (object $item): array => [
+                    strtolower(trim((string) $item->name_kec)) => (int) $item->id_kec,
+                ])
+            : collect();
+
+        $kelMap = Schema::connection($connection)->hasTable('app_md_kel')
+            ? DB::connection($connection)
+                ->table('app_md_kel')
+                ->where('flag_del', 0)
+                ->get(['id_kel', 'name_kel'])
+                ->mapWithKeys(fn (object $item): array => [
+                    strtolower(trim((string) $item->name_kel)) => (int) $item->id_kel,
+                ])
+            : collect();
+
+        $skuMap = Schema::connection($connection)->hasTable('app_md_pandusku')
+            ? DB::connection($connection)
+                ->table('app_md_pandusku')
+                ->where('flag_del', 0)
+                ->get(['id_pandusku', 'name_pandusku'])
+                ->mapWithKeys(fn (object $item): array => [
+                    strtolower(trim((string) $item->name_pandusku)) => (int) $item->id_pandusku,
+                ])
+            : collect();
+
         $nextId = ((int) DB::connection($connection)->table('app_md_anggota')->max('id_anggota')) + 1;
         $userId = Auth::id() ?? 0;
         $now = now();
@@ -1245,6 +1321,18 @@ class AdminController extends Controller
             $rawDate = $row['tanggal lahir'] ?? $row['tgl lahir'] ?? $row['tgl_lahir'] ?? '';
             $tglLahir = $excelService->normalizeDate($rawDate);
 
+            $rawKec = trim((string) ($row['kecamatan'] ?? $row['id_kec'] ?? ''));
+            $kecId = 0;
+            if ($rawKec !== '') {
+                $kecId = is_numeric($rawKec) ? (int) $rawKec : ($kecMap[strtolower($rawKec)] ?? 0);
+            }
+
+            $rawKel = trim((string) ($row['desa / kelurahan'] ?? $row['desa'] ?? $row['kelurahan'] ?? $row['id_kel'] ?? ''));
+            $kelId = 0;
+            if ($rawKel !== '') {
+                $kelId = is_numeric($rawKel) ? (int) $rawKel : ($kelMap[strtolower($rawKel)] ?? 0);
+            }
+
             $rawKwartir = trim((string) ($row['kwartir'] ?? $row['id_instansi'] ?? ''));
             $instansiId = $defaultInstansiId;
             if ($rawKwartir !== '') {
@@ -1255,13 +1343,13 @@ class AdminController extends Controller
                 }
             }
 
-            $unitTugas = trim((string) ($row['gudep / unit tugas'] ?? $row['unit tugas'] ?? $row['gudep'] ?? $row['unit_tugas'] ?? ''));
+            $unitTugas = trim((string) ($row['unit tugas'] ?? $row['gudep'] ?? $row['gudep / unit tugas'] ?? $row['unit_tugas'] ?? ''));
             $gudepId = $unitTugas !== '' ? ($gudepMap[strtolower($unitTugas)] ?? 0) : 0;
 
             $rawStatus = strtoupper(trim((string) ($row['status'] ?? $row['status_aktif'] ?? 'AKTIF')));
             $statusAktif = $rawStatus === 'TIDAK AKTIF' ? 'TIDAK AKTIF' : 'AKTIF';
 
-            $rawGol = trim((string) ($row['gol/kategori'] ?? $row['golongan'] ?? $row['id_pandulevel'] ?? ''));
+            $rawGol = trim((string) ($row['jenjang'] ?? $row['gol/kategori'] ?? $row['golongan'] ?? $row['id_pandulevel'] ?? ''));
             $levelId = (int) $defaultLevelId;
             if ($rawGol !== '') {
                 if (is_numeric($rawGol)) {
@@ -1270,6 +1358,25 @@ class AdminController extends Controller
                     $levelId = $levelMap[strtolower($rawGol)] ?? (int) $defaultLevelId;
                 }
             }
+
+            $rawSku = trim((string) ($row['tingkat sku'] ?? $row['id_pandusku'] ?? ''));
+            $skuId = 0;
+            if ($rawSku !== '') {
+                $skuId = is_numeric($rawSku) ? (int) $rawSku : ($skuMap[strtolower($rawSku)] ?? 0);
+            }
+
+            $rawTahunMasuk = trim((string) ($row['tahun masuk'] ?? $row['tahun_masuk'] ?? ''));
+            $tahunMasuk = is_numeric($rawTahunMasuk) ? (int) $rawTahunMasuk : $currentYear;
+
+            $rawJumSkk = trim((string) ($row['jumlah skk'] ?? $row['jum_skk'] ?? ''));
+            $jumSkk = is_numeric($rawJumSkk) ? max(0, (int) $rawJumSkk) : 0;
+
+            $alamat = trim((string) ($row['alamat'] ?? $row['addr_anggota'] ?? '-'));
+            $email = trim((string) ($row['email'] ?? $row['email_anggota'] ?? '-'));
+            $telpon = trim((string) ($row['telpon'] ?? $row['telepon'] ?? $row['telp_anggota'] ?? '-'));
+            $masaBakti = trim((string) ($row['masa bakti'] ?? $row['masa_bakti'] ?? '-'));
+            $sertifikasi = trim((string) ($row['pendidikan kepramukaan'] ?? $row['sertifikasi'] ?? '-'));
+            $keterangan = trim((string) ($row['keterangan'] ?? $row['comt_anggota'] ?? '-'));
 
             $records[] = [
                 'id_anggota' => $nextId++,
@@ -1281,20 +1388,20 @@ class AdminController extends Controller
                 'jenis_anggota' => $jenis,
                 'status_aktif' => $statusAktif,
                 'id_instansi' => $instansiId,
-                'comt_anggota' => '-',
-                'addr_anggota' => '-',
-                'id_kec' => 0,
-                'id_kel' => 0,
-                'email_anggota' => '-',
-                'telp_anggota' => '-',
+                'comt_anggota' => $keterangan !== '' ? $keterangan : '-',
+                'addr_anggota' => $alamat !== '' ? $alamat : '-',
+                'id_kec' => $kecId,
+                'id_kel' => $kelId,
+                'email_anggota' => $email !== '' ? $email : '-',
+                'telp_anggota' => $telpon !== '' ? $telpon : '-',
                 'id_pandulevel' => $levelId,
                 'id_gudep' => $gudepId,
-                'id_pandusku' => 0,
-                'jum_skk' => 0,
-                'tahun_masuk' => $currentYear,
+                'id_pandusku' => $skuId,
+                'jum_skk' => $jumSkk,
+                'tahun_masuk' => $tahunMasuk,
                 'unit_tugas' => $unitTugas,
-                'sertifikasi' => '-',
-                'masa_bakti' => '-',
+                'sertifikasi' => $sertifikasi !== '' ? $sertifikasi : '-',
+                'masa_bakti' => $masaBakti !== '' ? $masaBakti : '-',
                 'id_user' => $userId,
                 'tgl_data' => $now,
                 'flag_del' => 0,

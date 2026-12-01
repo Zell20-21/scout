@@ -201,7 +201,7 @@
 
     <!-- Alert Notifications (Safe-Area Aware, Zero Edge Overflow on Phones) -->
     @if(session('success'))
-    <div x-data="{ show: true }" x-show="show" x-transition role="status" aria-live="polite" class="scout-toast-safe fixed inset-x-4 sm:inset-x-auto sm:right-5 z-[70] sm:max-w-md bg-emerald-900 text-white px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl shadow-2xl border border-emerald-700/70 flex items-center gap-3">
+    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition role="status" aria-live="polite" class="scout-toast-safe fixed inset-x-4 sm:inset-x-auto sm:right-5 z-[70] sm:max-w-md bg-emerald-900 text-white px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl shadow-2xl border border-emerald-700/70 flex items-center gap-3">
         <svg class="w-5 h-5 flex-shrink-0 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
         <p class="text-sm font-medium leading-relaxed min-w-0 flex-1">{{ session('success') }}</p>
         <button type="button" @click="show = false" aria-label="Tutup notifikasi" class="ml-auto w-9 h-9 flex items-center justify-center text-emerald-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg flex-shrink-0">&times;</button>
@@ -209,7 +209,7 @@
     @endif
 
     @if(session('info'))
-    <div x-data="{ show: true }" x-show="show" x-transition role="status" aria-live="polite" class="scout-toast-safe fixed inset-x-4 sm:inset-x-auto sm:right-5 z-[70] sm:max-w-md bg-scout-950 text-white px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl shadow-2xl border border-amberScout-400/35 flex items-center gap-3">
+    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition role="status" aria-live="polite" class="scout-toast-safe fixed inset-x-4 sm:inset-x-auto sm:right-5 z-[70] sm:max-w-md bg-scout-950 text-white px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl shadow-2xl border border-amberScout-400/35 flex items-center gap-3">
         <svg class="w-5 h-5 flex-shrink-0 text-amberScout-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
         <p class="text-sm font-medium leading-relaxed min-w-0 flex-1">{{ session('info') }}</p>
         <button type="button" @click="show = false" aria-label="Tutup informasi" class="ml-auto w-9 h-9 flex items-center justify-center text-scout-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-lg flex-shrink-0">&times;</button>
@@ -217,7 +217,7 @@
     @endif
 
     @if($errors->any() && ! request()->routeIs('portal.login.form'))
-    <div x-data="{ show: true }" x-show="show" x-transition role="alert" class="scout-toast-safe fixed inset-x-4 sm:inset-x-auto sm:right-5 z-[70] sm:max-w-md bg-rose-950 text-white px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl shadow-2xl border border-rose-700">
+    <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition role="alert" class="scout-toast-safe fixed inset-x-4 sm:inset-x-auto sm:right-5 z-[70] sm:max-w-md bg-rose-950 text-white px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl shadow-2xl border border-rose-700">
         <div class="flex items-center gap-2 mb-1">
             <svg class="w-5 h-5 text-rose-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
             <span class="font-bold text-sm">Periksa kembali data Anda</span>

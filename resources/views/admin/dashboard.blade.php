@@ -482,13 +482,19 @@
                             </div>
                             <div class="space-y-2.5 pt-1">
                                 <template x-for="item in summary.jenjang_muda" :key="item.label">
-                                    <div class="grid grid-cols-12 items-center gap-2 border border-white/10 rounded-xl px-3 py-2 bg-[#17110C]/70">
-                                        <div class="col-span-5 text-xs font-semibold text-scout-200" x-text="item.label"></div>
-                                        <div class="col-span-7">
-                                            <div class="h-4 bg-scout-950 rounded overflow-hidden">
-                                                <div class="h-full text-[10px] font-bold text-white flex items-center justify-center" :style="`width: ${Math.max(10, item.pct)}%; background-color: ${item.color};`" x-text="`${item.pct}%`"></div>
+                                    <div class="border border-white/10 rounded-xl px-3.5 py-2.5 bg-[#17110C]/70 space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="w-2.5 h-2.5 rounded-full shrink-0" :style="`background-color: ${item.color};`"></span>
+                                                <span class="text-xs font-semibold text-scout-200 truncate" x-text="item.label"></span>
                                             </div>
-                                            <div class="text-[11px] text-scout-400 mt-1"><strong class="text-white" x-text="item.count"></strong> Orang</div>
+                                            <div class="flex items-center gap-2 shrink-0 text-xs tabular-nums">
+                                                <span class="text-scout-400"><strong class="text-white font-bold" x-text="formatNum(item.count)"></strong> Orang</span>
+                                                <span class="px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/10 text-[11px] font-extrabold text-white" x-text="`${item.pct}%`"></span>
+                                            </div>
+                                        </div>
+                                        <div class="h-2 bg-scout-950 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full transition-all duration-300" :style="`width: ${item.pct > 0 ? Math.max(2, item.pct) : 0}%; background-color: ${item.color};`"></div>
                                         </div>
                                     </div>
                                 </template>
@@ -515,13 +521,19 @@
                             </div>
                             <div class="space-y-2.5 pt-1">
                                 <template x-for="item in summary.kategori_dewasa" :key="item.label">
-                                    <div class="grid grid-cols-12 items-center gap-2 border border-white/10 rounded-xl px-3 py-2 bg-[#17110C]/70">
-                                        <div class="col-span-5 text-xs font-semibold text-scout-200" x-text="item.label"></div>
-                                        <div class="col-span-7">
-                                            <div class="h-4 bg-scout-950 rounded overflow-hidden">
-                                                <div class="h-full text-[10px] font-bold text-slate-900 flex items-center justify-center" :style="`width: ${Math.max(10, item.pct)}%; background-color: ${item.color};`" x-text="`${item.pct}%`"></div>
+                                    <div class="border border-white/10 rounded-xl px-3.5 py-2.5 bg-[#17110C]/70 space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="w-2.5 h-2.5 rounded-full shrink-0" :style="`background-color: ${item.color};`"></span>
+                                                <span class="text-xs font-semibold text-scout-200 truncate" x-text="item.label"></span>
                                             </div>
-                                            <div class="text-[11px] text-scout-400 mt-1"><strong class="text-white" x-text="item.count"></strong> Orang</div>
+                                            <div class="flex items-center gap-2 shrink-0 text-xs tabular-nums">
+                                                <span class="text-scout-400"><strong class="text-white font-bold" x-text="formatNum(item.count)"></strong> Orang</span>
+                                                <span class="px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/10 text-[11px] font-extrabold text-white" x-text="`${item.pct}%`"></span>
+                                            </div>
+                                        </div>
+                                        <div class="h-2 bg-scout-950 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full transition-all duration-300" :style="`width: ${item.pct > 0 ? Math.max(2, item.pct) : 0}%; background-color: ${item.color};`"></div>
                                         </div>
                                     </div>
                                 </template>
@@ -1373,7 +1385,8 @@
                     class="w-full text-xs text-scout-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amberScout-400 file:text-scout-950 hover:file:bg-amberScout-200 cursor-pointer"
                 >
                 <p class="text-[11px] text-scout-400">
-                    Kolom: Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>, contoh <span class="font-mono text-amberScout-300">2010-01-01</span>), Kwartir, Gudep / Unit Tugas, Gol/Kategori.
+                    <span x-show="activeTab === 'anggota_dewasa'">Kolom Dewasa: Kecamatan, Desa / Kelurahan, Kwartir, Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>), Alamat, Email, Telpon, Jenjang, Unit Tugas, Masa Bakti, Pendidikan Kepramukaan, Keterangan.</span>
+                    <span x-show="activeTab !== 'anggota_dewasa'">Kolom Muda: Kecamatan, Desa / Kelurahan, Kwartir, Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>), Alamat, Email, Telpon, Jenjang, Gudep, Tahun Masuk, Tingkat SKU, Jumlah SKK, Keterangan.</span>
                 </p>
             </div>
 

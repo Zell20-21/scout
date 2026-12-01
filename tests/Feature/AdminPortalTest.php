@@ -93,15 +93,16 @@ class AdminPortalTest extends TestCase
 
         $this->assertIsString($sheetXml);
         $this->assertIsString($refXml);
-        foreach ((new AnggotaExcelService)->columns() as $heading) {
+        foreach ((new AnggotaExcelService)->columnsFor('MUDA') as $heading) {
             $this->assertStringContainsString(htmlspecialchars($heading, ENT_XML1 | ENT_QUOTES, 'UTF-8'), $sheetXml);
         }
         $this->assertStringContainsString('INPUTAN DATA ANGGOTA MUDA', $sheetXml);
         $this->assertStringNotContainsString('>Status<', $sheetXml);
         $this->assertStringNotContainsString('<row r="3"', $sheetXml);
         $this->assertStringContainsString('<dataValidations', $sheetXml);
-        $this->assertStringContainsString('sqref="E3:E1000"', $sheetXml);
+        $this->assertStringContainsString('sqref="H3:H1000"', $sheetXml);
         $this->assertStringContainsString('YYYY-MM-DD', $sheetXml);
+        $this->assertStringContainsString('Contoh: 2024', $sheetXml);
         $this->assertStringContainsString('Referensi!$A$2:$A$2', $sheetXml);
         $this->assertStringContainsString('Referensi!$B$2:$B$2', $sheetXml);
         $this->assertStringContainsString('Referensi!$C$2:$C$2', $sheetXml);
@@ -132,6 +133,11 @@ class AdminPortalTest extends TestCase
 
         $this->assertIsString($dewasaSheetXml);
         $this->assertStringContainsString('INPUTAN DATA ANGGOTA DEWASA', $dewasaSheetXml);
+        $this->assertStringContainsString('2023-2028', $dewasaSheetXml);
+        foreach ((new AnggotaExcelService)->columnsFor('DEWASA') as $heading) {
+            $this->assertStringContainsString(htmlspecialchars($heading, ENT_XML1 | ENT_QUOTES, 'UTF-8'), $dewasaSheetXml);
+        }
+        $this->assertStringNotContainsString('>Gudep<', $dewasaSheetXml);
     }
 
     public function test_kwarcab_admin_can_import_anggota_muda_and_dewasa_from_csv(): void
