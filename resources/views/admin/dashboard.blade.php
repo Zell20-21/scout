@@ -435,7 +435,7 @@
                         </div>
                     </div>
 
-                    <div class="rounded-2xl overflow-hidden border border-white/10">
+                    <div class="relative z-0 rounded-2xl overflow-hidden border border-white/10">
                         <div id="admin-kwartir-map" class="w-full h-[360px] bg-[#17110C]"></div>
                     </div>
 
@@ -590,7 +590,7 @@
                     </div>
 
                     <!-- 1 Single Anti-Stacking Map with Cluster Badges + Reset Button + Wilayah Legend -->
-                    <div class="relative rounded-2xl overflow-hidden border border-white/10">
+                    <div class="relative z-0 rounded-2xl overflow-hidden border border-white/10">
                         <div id="admin-gudep-map" class="w-full h-[420px] bg-[#17110C]"></div>
                         <button
                             type="button"
