@@ -255,11 +255,17 @@ class SatuDataController extends Controller
         // 3. Rekap Anggota Muda & Dewasa (SQL aggregate agar tidak memuat ribuan baris ke PHP)
         $anggotaAgg = Schema::connection($connection)->hasTable('app_md_anggota')
             ? DB::connection($connection)
-                ->table('app_md_anggota')
-                ->where('flag_del', 0)
-                ->when(! $isKwarcab, fn ($q) => $q->where('id_instansi', $instansiId))
-                ->selectRaw('UPPER(COALESCE(jenis_anggota, \'\')) as jenis_key, id_pandulevel, UPPER(COALESCE(jenis_kel, \'\')) as jk_key, UPPER(COALESCE(status_aktif, \'\')) as status_key, COUNT(*) as total')
-                ->groupBy('jenis_key', 'id_pandulevel', 'jk_key', 'status_key')
+                ->table('app_md_anggota as a')
+                ->leftJoin('app_md_gudep as g', 'a.id_gudep', '=', 'g.id_gudep')
+                ->where('a.flag_del', 0)
+                ->when(! $isKwarcab, function ($q) use ($instansiId): void {
+                    $q->where(function ($sub) use ($instansiId): void {
+                        $sub->where('a.id_instansi', $instansiId)
+                            ->orWhere('g.id_instansi', $instansiId);
+                    });
+                })
+                ->selectRaw('UPPER(COALESCE(a.jenis_anggota, \'\')) as jenis_key, a.id_pandulevel, UPPER(COALESCE(a.jenis_kel, \'\')) as jk_key, UPPER(COALESCE(a.status_aktif, \'\')) as status_key, COUNT(*) as total')
+                ->groupBy('jenis_key', 'a.id_pandulevel', 'jk_key', 'status_key')
                 ->get()
             : collect();
 
