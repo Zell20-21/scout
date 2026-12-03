@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -102,8 +103,8 @@ class AdminController extends Controller
                 ->where('flag_del', 0)
                 ->when(
                     $idKec > 0,
-                    fn ($q) => $q->where('id_kec', $idKec),
-                    fn ($q) => $q->whereIn('id_kec', function ($sub): void {
+                    fn($q) => $q->where('id_kec', $idKec),
+                    fn($q) => $q->whereIn('id_kec', function ($sub): void {
                         $sub->select('id_kec')
                             ->from('app_md_instansi')
                             ->where('flag_del', 0)
@@ -162,22 +163,30 @@ class AdminController extends Controller
             });
         }
 
+        $columns = Schema::connection($connection)->getColumnListing('app_md_instansi');
+        $selects = [
+            'i.id_instansi',
+            'i.name_instansi',
+            'i.cat_instansi',
+            'i.id_panduwil',
+            'w.name_panduwil as wilayah',
+            'i.addr_instansi',
+            'k.name_kec as kecamatan',
+            'i.telp_instansi',
+            'i.mail_instansi',
+            'i.status_aktif',
+            'i.gps_lat',
+            'i.gps_long',
+        ];
+        foreach (['media_fb', 'media_ig', 'media_yt', 'media_x', 'media_tiktok', 'foto'] as $col) {
+            if (in_array($col, $columns, true)) {
+                $selects[] = "i.{$col}";
+            }
+        }
+
         $rows = $query
             ->orderByRaw("CASE WHEN i.cat_instansi = 'KWARCAB' THEN 0 ELSE 1 END, i.name_instansi ASC")
-            ->select([
-                'i.id_instansi',
-                'i.name_instansi',
-                'i.cat_instansi',
-                'i.id_panduwil',
-                'w.name_panduwil as wilayah',
-                'i.addr_instansi',
-                'k.name_kec as kecamatan',
-                'i.telp_instansi',
-                'i.mail_instansi',
-                'i.status_aktif',
-                'i.gps_lat',
-                'i.gps_long',
-            ])
+            ->select($selects)
             ->get();
 
         return response()->json([
@@ -200,12 +209,19 @@ class AdminController extends Controller
             'status_aktif' => ['required', 'string', 'in:AKTIF,TIDAK AKTIF'],
             'gps_lat' => ['nullable', 'string', 'max:64'],
             'gps_long' => ['nullable', 'string', 'max:64'],
+            'media_fb' => ['nullable', 'string', 'max:255'],
+            'media_ig' => ['nullable', 'string', 'max:255'],
+            'media_yt' => ['nullable', 'string', 'max:255'],
+            'media_x' => ['nullable', 'string', 'max:255'],
+            'media_tiktok' => ['nullable', 'string', 'max:255'],
+            'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
         $connection = $this->resolveConnection();
+        $columns = Schema::connection($connection)->getColumnListing('app_md_instansi');
         $nextId = ((int) DB::connection($connection)->table('app_md_instansi')->max('id_instansi')) + 1;
 
-        DB::connection($connection)->table('app_md_instansi')->insert([
+        $insertData = array_merge([
             'id_instansi' => $nextId,
             'name_instansi' => strtoupper(trim($validated['name_instansi'])),
             'comt_instansi' => '-',
@@ -220,11 +236,6 @@ class AdminController extends Controller
             'no_sk' => '-',
             'tgl_sk' => now(),
             'status_aktif' => $validated['status_aktif'],
-            'media_fb' => '-',
-            'media_ig' => '-',
-            'media_yt' => '-',
-            'media_x' => '-',
-            'media_tiktok' => '-',
             'gps_lat' => $validated['gps_lat'] ?? '',
             'gps_long' => $validated['gps_long'] ?? '',
             'nama_oprdata' => '-',
@@ -236,7 +247,9 @@ class AdminController extends Controller
             'id_user' => (string) Auth::id(),
             'tgl_data' => now(),
             'flag_del' => 0,
-        ]);
+        ], $this->extractMediaAndFoto($request, $validated, $columns, 'kwartir', true));
+
+        DB::connection($connection)->table('app_md_instansi')->insert($insertData);
 
         return response()->json(['status' => 'success', 'message' => 'Data Kwartir berhasil ditambahkan.']);
     }
@@ -254,24 +267,33 @@ class AdminController extends Controller
             'status_aktif' => ['required', 'string', 'in:AKTIF,TIDAK AKTIF'],
             'gps_lat' => ['nullable', 'string', 'max:64'],
             'gps_long' => ['nullable', 'string', 'max:64'],
+            'media_fb' => ['nullable', 'string', 'max:255'],
+            'media_ig' => ['nullable', 'string', 'max:255'],
+            'media_yt' => ['nullable', 'string', 'max:255'],
+            'media_x' => ['nullable', 'string', 'max:255'],
+            'media_tiktok' => ['nullable', 'string', 'max:255'],
+            'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
         $connection = $this->resolveConnection();
+        $columns = Schema::connection($connection)->getColumnListing('app_md_instansi');
+        $updateData = array_merge([
+            'name_instansi' => strtoupper(trim($validated['name_instansi'])),
+            'cat_instansi' => $validated['cat_instansi'],
+            'id_panduwil' => $validated['id_panduwil'],
+            'addr_instansi' => $validated['addr_instansi'] ?? '-',
+            'telp_instansi' => $validated['telp_instansi'] ?? '-',
+            'mail_instansi' => $validated['mail_instansi'] ?? '-',
+            'status_aktif' => $validated['status_aktif'],
+            'gps_lat' => $validated['gps_lat'] ?? '',
+            'gps_long' => $validated['gps_long'] ?? '',
+            'tgl_data' => now(),
+        ], $this->extractMediaAndFoto($request, $validated, $columns, 'kwartir'));
+
         DB::connection($connection)->table('app_md_instansi')
             ->where('id_instansi', $id)
             ->where('flag_del', 0)
-            ->update([
-                'name_instansi' => strtoupper(trim($validated['name_instansi'])),
-                'cat_instansi' => $validated['cat_instansi'],
-                'id_panduwil' => $validated['id_panduwil'],
-                'addr_instansi' => $validated['addr_instansi'] ?? '-',
-                'telp_instansi' => $validated['telp_instansi'] ?? '-',
-                'mail_instansi' => $validated['mail_instansi'] ?? '-',
-                'status_aktif' => $validated['status_aktif'],
-                'gps_lat' => $validated['gps_lat'] ?? '',
-                'gps_long' => $validated['gps_long'] ?? '',
-                'tgl_data' => now(),
-            ]);
+            ->update($updateData);
 
         return response()->json(['status' => 'success', 'message' => 'Data Kwartir berhasil diperbarui.']);
     }
@@ -316,19 +338,28 @@ class AdminController extends Controller
             });
         }
 
+        $columns = Schema::connection($connection)->getColumnListing('app_md_kwartirsdm');
+        $selects = [
+            's.id_kwartirsdm',
+            's.id_instansi',
+            's.id_pandujab',
+            'i.name_instansi as kwartir',
+            'p.name_pandujab as jabatan',
+            's.no_nia',
+            's.name_kwartirsdm as nama',
+            's.order_kwartirsdm as urutan',
+        ];
+        if (in_array('id_anggota', $columns, true)) {
+            $selects[] = 's.id_anggota';
+        }
+        if (in_array('foto', $columns, true)) {
+            $selects[] = 's.foto';
+        }
+
         $query = $query
             ->orderBy('i.name_instansi')
             ->orderBy('s.order_kwartirsdm')
-            ->select([
-                's.id_kwartirsdm',
-                's.id_instansi',
-                's.id_pandujab',
-                'i.name_instansi as kwartir',
-                'p.name_pandujab as jabatan',
-                's.no_nia',
-                's.name_kwartirsdm as nama',
-                's.order_kwartirsdm as urutan',
-            ]);
+            ->select($selects);
 
         if ($request->boolean('all')) {
             $items = $query->limit(5000)->get();
@@ -369,27 +400,40 @@ class AdminController extends Controller
         $this->authorizeKwarcab();
         $validated = $request->validate([
             'id_instansi' => ['required', 'integer', 'min:1'],
+            'id_anggota' => ['required', 'integer', 'min:1'],
             'id_pandujab' => ['required', 'string', 'max:255'],
-            'no_nia' => ['nullable', 'string', 'max:255'],
-            'name_kwartirsdm' => ['required', 'string', 'max:255'],
             'order_kwartirsdm' => ['nullable', 'integer', 'min:0'],
+            'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
         $connection = $this->resolveConnection();
+        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota']);
+        $columns = Schema::connection($connection)->getColumnListing('app_md_kwartirsdm');
         $nextId = ((int) DB::connection($connection)->table('app_md_kwartirsdm')->max('id_kwartirsdm')) + 1;
+        $nia = trim((string) ($anggota->no_nia ?? ''));
 
-        DB::connection($connection)->table('app_md_kwartirsdm')->insert([
+        $insertData = [
             'id_kwartirsdm' => $nextId,
             'id_instansi' => $validated['id_instansi'],
             'id_pandujab' => $validated['id_pandujab'],
-            'no_nia' => $validated['no_nia'] ?? '0',
-            'name_kwartirsdm' => trim($validated['name_kwartirsdm']),
+            'no_nia' => $nia !== '' ? $nia : '0',
+            'name_kwartirsdm' => trim((string) $anggota->name_anggota),
             'order_kwartirsdm' => $validated['order_kwartirsdm'] ?? 0,
             'comt_kwartirsdm' => '-',
             'id_user' => Auth::id(),
             'tgl_data' => now(),
             'flag_del' => 0,
-        ]);
+        ];
+
+        if (in_array('id_anggota', $columns, true)) {
+            $insertData['id_anggota'] = (int) $anggota->id_anggota;
+        }
+
+        if ($request->hasFile('foto') && in_array('foto', $columns, true)) {
+            $insertData['foto'] = $request->file('foto')->store('pengurus-kwartir', 'public');
+        }
+
+        DB::connection($connection)->table('app_md_kwartirsdm')->insert($insertData);
 
         return response()->json(['status' => 'success', 'message' => 'Pengurus Kwartir berhasil ditambahkan.']);
     }
@@ -399,24 +443,38 @@ class AdminController extends Controller
         $this->authorizeKwarcab();
         $validated = $request->validate([
             'id_instansi' => ['required', 'integer', 'min:1'],
+            'id_anggota' => ['required', 'integer', 'min:1'],
             'id_pandujab' => ['required', 'string', 'max:255'],
-            'no_nia' => ['nullable', 'string', 'max:255'],
-            'name_kwartirsdm' => ['required', 'string', 'max:255'],
             'order_kwartirsdm' => ['nullable', 'integer', 'min:0'],
+            'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
         $connection = $this->resolveConnection();
+        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota']);
+        $columns = Schema::connection($connection)->getColumnListing('app_md_kwartirsdm');
+        $nia = trim((string) ($anggota->no_nia ?? ''));
+
+        $updateData = [
+            'id_instansi' => $validated['id_instansi'],
+            'id_pandujab' => $validated['id_pandujab'],
+            'no_nia' => $nia !== '' ? $nia : '0',
+            'name_kwartirsdm' => trim((string) $anggota->name_anggota),
+            'order_kwartirsdm' => $validated['order_kwartirsdm'] ?? 0,
+            'tgl_data' => now(),
+        ];
+
+        if (in_array('id_anggota', $columns, true)) {
+            $updateData['id_anggota'] = (int) $anggota->id_anggota;
+        }
+
+        if ($request->hasFile('foto') && in_array('foto', $columns, true)) {
+            $updateData['foto'] = $request->file('foto')->store('pengurus-kwartir', 'public');
+        }
+
         DB::connection($connection)->table('app_md_kwartirsdm')
             ->where('id_kwartirsdm', $id)
             ->where('flag_del', 0)
-            ->update([
-                'id_instansi' => $validated['id_instansi'],
-                'id_pandujab' => $validated['id_pandujab'],
-                'no_nia' => $validated['no_nia'] ?? '0',
-                'name_kwartirsdm' => trim($validated['name_kwartirsdm']),
-                'order_kwartirsdm' => $validated['order_kwartirsdm'] ?? 0,
-                'tgl_data' => now(),
-            ]);
+            ->update($updateData);
 
         return response()->json(['status' => 'success', 'message' => 'Pengurus Kwartir berhasil diperbarui.']);
     }
@@ -566,27 +624,35 @@ class AdminController extends Controller
 
         $query = $baseQuery
             ->orderBy('g.str_kec')
-            ->orderBy('g.name_gudep')
-            ->select([
-                'g.id_gudep',
-                'g.id_instansi',
-                'g.id_gudepjenjang',
-                'g.name_gudep',
-                'g.no_gudep_pa',
-                'g.no_gudep_pi',
-                'g.st_pangkalan',
-                'g.st_aktif',
-                'g.str_desa',
-                'g.str_kec',
-                'g.gudep_addr',
-                'g.gps_lat',
-                'g.gps_long',
-                'g.jum_pembina',
-                'g.jum_pelatih',
-                'g.jum_siswa',
-                'j.name_gudepjenjang as jenjang',
-                'i.name_instansi as kwartir',
-            ]);
+            ->orderBy('g.name_gudep');
+        $columns = Schema::connection($connection)->getColumnListing('app_md_gudep');
+        $selects = [
+            'g.id_gudep',
+            'g.id_instansi',
+            'g.id_gudepjenjang',
+            'g.name_gudep',
+            'g.no_gudep_pa',
+            'g.no_gudep_pi',
+            'g.st_pangkalan',
+            'g.st_aktif',
+            'g.str_desa',
+            'g.str_kec',
+            'g.gudep_addr',
+            'g.gps_lat',
+            'g.gps_long',
+            'g.jum_pembina',
+            'g.jum_pelatih',
+            'g.jum_siswa',
+            'j.name_gudepjenjang as jenjang',
+            'i.name_instansi as kwartir',
+        ];
+        foreach (['media_fb', 'media_ig', 'media_yt', 'media_x', 'media_tiktok', 'foto'] as $col) {
+            if (in_array($col, $columns, true)) {
+                $selects[] = "g.{$col}";
+            }
+        }
+
+        $query->select($selects);
 
         if ($request->boolean('all')) {
             $items = $query->limit(5000)->get();
@@ -642,12 +708,19 @@ class AdminController extends Controller
             'gps_long' => ['nullable', 'string', 'max:64'],
             'jum_pembina' => ['nullable', 'integer', 'min:0'],
             'jum_pelatih' => ['nullable', 'integer', 'min:0'],
+            'media_fb' => ['nullable', 'string', 'max:255'],
+            'media_ig' => ['nullable', 'string', 'max:255'],
+            'media_yt' => ['nullable', 'string', 'max:255'],
+            'media_x' => ['nullable', 'string', 'max:255'],
+            'media_tiktok' => ['nullable', 'string', 'max:255'],
+            'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
         $connection = $this->resolveConnection();
+        $columns = Schema::connection($connection)->getColumnListing('app_md_gudep');
         $nextId = ((int) DB::connection($connection)->table('app_md_gudep')->max('id_gudep')) + 1;
 
-        DB::connection($connection)->table('app_md_gudep')->insert([
+        $insertData = array_merge([
             'id_gudep' => $nextId,
             'id_instansi' => $validated['id_instansi'],
             'name_gudep' => strtoupper(trim($validated['name_gudep'])),
@@ -663,11 +736,6 @@ class AdminController extends Controller
             'gudep_web' => '-',
             'gudep_mail' => '-',
             'gudep_telp' => '-',
-            'media_fb' => '-',
-            'media_ig' => '-',
-            'media_yt' => '-',
-            'media_x' => '-',
-            'media_tiktok' => '-',
             'gps_lat' => $validated['gps_lat'] ?? '',
             'gps_long' => $validated['gps_long'] ?? '',
             'jum_pembina' => $validated['jum_pembina'] ?? 0,
@@ -680,7 +748,9 @@ class AdminController extends Controller
             'str_kec' => strtoupper(trim((string) ($validated['str_kec'] ?? '-'))),
             'str_desa' => strtoupper(trim((string) ($validated['str_desa'] ?? '-'))),
             'st_spstatus' => '-',
-        ]);
+        ], $this->extractMediaAndFoto($request, $validated, $columns, 'gudep', true));
+
+        DB::connection($connection)->table('app_md_gudep')->insert($insertData);
 
         return response()->json(['status' => 'success', 'message' => 'Data Gudep berhasil ditambahkan.']);
     }
@@ -703,29 +773,38 @@ class AdminController extends Controller
             'gps_long' => ['nullable', 'string', 'max:64'],
             'jum_pembina' => ['nullable', 'integer', 'min:0'],
             'jum_pelatih' => ['nullable', 'integer', 'min:0'],
+            'media_fb' => ['nullable', 'string', 'max:255'],
+            'media_ig' => ['nullable', 'string', 'max:255'],
+            'media_yt' => ['nullable', 'string', 'max:255'],
+            'media_x' => ['nullable', 'string', 'max:255'],
+            'media_tiktok' => ['nullable', 'string', 'max:255'],
+            'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
         $connection = $this->resolveConnection();
+        $columns = Schema::connection($connection)->getColumnListing('app_md_gudep');
+        $updateData = array_merge([
+            'id_instansi' => $validated['id_instansi'],
+            'name_gudep' => strtoupper(trim($validated['name_gudep'])),
+            'no_gudep_pa' => $validated['no_gudep_pa'] ?? '0',
+            'no_gudep_pi' => $validated['no_gudep_pi'] ?? '0',
+            'id_gudepjenjang' => $validated['id_gudepjenjang'],
+            'st_pangkalan' => strtoupper(trim($validated['st_pangkalan'])),
+            'st_aktif' => $validated['st_aktif'],
+            'str_kec' => strtoupper(trim((string) ($validated['str_kec'] ?? '-'))),
+            'str_desa' => strtoupper(trim((string) ($validated['str_desa'] ?? '-'))),
+            'gudep_addr' => $validated['gudep_addr'] ?? '-',
+            'gps_lat' => $validated['gps_lat'] ?? '',
+            'gps_long' => $validated['gps_long'] ?? '',
+            'jum_pembina' => $validated['jum_pembina'] ?? 0,
+            'jum_pelatih' => $validated['jum_pelatih'] ?? 0,
+            'tgl_data' => now(),
+        ], $this->extractMediaAndFoto($request, $validated, $columns, 'gudep'));
+
         DB::connection($connection)->table('app_md_gudep')
             ->where('id_gudep', $id)
             ->where('flag_del', 0)
-            ->update([
-                'id_instansi' => $validated['id_instansi'],
-                'name_gudep' => strtoupper(trim($validated['name_gudep'])),
-                'no_gudep_pa' => $validated['no_gudep_pa'] ?? '0',
-                'no_gudep_pi' => $validated['no_gudep_pi'] ?? '0',
-                'id_gudepjenjang' => $validated['id_gudepjenjang'],
-                'st_pangkalan' => strtoupper(trim($validated['st_pangkalan'])),
-                'st_aktif' => $validated['st_aktif'],
-                'str_kec' => strtoupper(trim((string) ($validated['str_kec'] ?? '-'))),
-                'str_desa' => strtoupper(trim((string) ($validated['str_desa'] ?? '-'))),
-                'gudep_addr' => $validated['gudep_addr'] ?? '-',
-                'gps_lat' => $validated['gps_lat'] ?? '',
-                'gps_long' => $validated['gps_long'] ?? '',
-                'jum_pembina' => $validated['jum_pembina'] ?? 0,
-                'jum_pelatih' => $validated['jum_pelatih'] ?? 0,
-                'tgl_data' => now(),
-            ]);
+            ->update($updateData);
 
         return response()->json(['status' => 'success', 'message' => 'Data Gudep berhasil diperbarui.']);
     }
@@ -783,8 +862,14 @@ class AdminController extends Controller
             's.name_gudepsdm as nama',
             's.order_gudepsdm as urutan',
         ];
+        if (in_array('id_anggota', $columns, true)) {
+            $selects[] = 's.id_anggota';
+        }
         if (in_array('comt_gudepsdm', $columns, true)) {
             $selects[] = 's.comt_gudepsdm as keterangan';
+        }
+        if (in_array('foto', $columns, true)) {
+            $selects[] = 's.foto';
         }
 
         $query = $query
@@ -831,29 +916,34 @@ class AdminController extends Controller
         $this->authorizeKwarcab();
         $validated = $request->validate([
             'id_gudep' => ['required', 'integer', 'min:1'],
+            'id_anggota' => ['required', 'integer', 'min:1'],
             'id_pandujab' => ['required', 'string', 'max:255'],
-            'no_nia' => ['nullable', 'string', 'max:255'],
-            'name_gudepsdm' => ['required', 'string', 'max:255'],
             'order_gudepsdm' => ['nullable', 'integer', 'min:0'],
             'comt_gudepsdm' => ['nullable', 'string', 'max:255'],
-            'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg', 'max:2048'],
+            'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
         $connection = $this->resolveConnection();
+        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota']);
         $columns = Schema::connection($connection)->getColumnListing('app_md_gudepsdm');
         $nextId = ((int) DB::connection($connection)->table('app_md_gudepsdm')->max('id_gudepsdm')) + 1;
+        $nia = trim((string) ($anggota->no_nia ?? ''));
 
         $insertData = [
             'id_gudepsdm' => $nextId,
             'id_gudep' => $validated['id_gudep'],
             'id_pandujab' => $validated['id_pandujab'],
-            'no_nia' => trim((string) ($validated['no_nia'] ?? '-')) !== '' ? trim((string) $validated['no_nia']) : '-',
-            'name_gudepsdm' => trim($validated['name_gudepsdm']),
+            'no_nia' => $nia !== '' ? $nia : '-',
+            'name_gudepsdm' => trim((string) $anggota->name_anggota),
             'order_gudepsdm' => (int) ($validated['order_gudepsdm'] ?? 0),
             'id_user' => Auth::id(),
             'tgl_data' => now(),
             'flag_del' => 0,
         ];
+
+        if (in_array('id_anggota', $columns, true)) {
+            $insertData['id_anggota'] = (int) $anggota->id_anggota;
+        }
 
         if (in_array('comt_gudepsdm', $columns, true)) {
             $comt = trim((string) ($validated['comt_gudepsdm'] ?? '-'));
@@ -880,25 +970,30 @@ class AdminController extends Controller
         $this->authorizeKwarcab();
         $validated = $request->validate([
             'id_gudep' => ['required', 'integer', 'min:1'],
+            'id_anggota' => ['required', 'integer', 'min:1'],
             'id_pandujab' => ['required', 'string', 'max:255'],
-            'no_nia' => ['nullable', 'string', 'max:255'],
-            'name_gudepsdm' => ['required', 'string', 'max:255'],
             'order_gudepsdm' => ['nullable', 'integer', 'min:0'],
             'comt_gudepsdm' => ['nullable', 'string', 'max:255'],
-            'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg', 'max:2048'],
+            'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
         $connection = $this->resolveConnection();
+        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota']);
         $columns = Schema::connection($connection)->getColumnListing('app_md_gudepsdm');
+        $nia = trim((string) ($anggota->no_nia ?? ''));
 
         $updateData = [
             'id_gudep' => $validated['id_gudep'],
             'id_pandujab' => $validated['id_pandujab'],
-            'no_nia' => trim((string) ($validated['no_nia'] ?? '-')) !== '' ? trim((string) $validated['no_nia']) : '-',
-            'name_gudepsdm' => trim($validated['name_gudepsdm']),
+            'no_nia' => $nia !== '' ? $nia : '-',
+            'name_gudepsdm' => trim((string) $anggota->name_anggota),
             'order_gudepsdm' => (int) ($validated['order_gudepsdm'] ?? 0),
             'tgl_data' => now(),
         ];
+
+        if (in_array('id_anggota', $columns, true)) {
+            $updateData['id_anggota'] = (int) $anggota->id_anggota;
+        }
 
         if (in_array('comt_gudepsdm', $columns, true)) {
             $comt = trim((string) ($validated['comt_gudepsdm'] ?? '-'));
@@ -1773,6 +1868,49 @@ class AdminController extends Controller
         if (!Auth::check() || Auth::user()->role !== 'kwarcab') {
             abort(403, 'Akses khusus Admin Kwarcab.');
         }
+    }
+
+    private function resolveAnggotaOrFail(string $connection, int $anggotaId): object
+    {
+        $anggota = DB::connection($connection)
+            ->table('app_md_anggota')
+            ->where('id_anggota', $anggotaId)
+            ->where('flag_del', 0)
+            ->first(['id_anggota', 'no_nia', 'name_anggota']);
+
+        if (! $anggota) {
+            throw ValidationException::withMessages([
+                'id_anggota' => ['Pengurus wajib dipilih dari data anggota yang terdaftar.'],
+            ]);
+        }
+
+        return $anggota;
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @param  array<int, string>  $columns
+     * @return array<string, mixed>
+     */
+    private function extractMediaAndFoto(Request $request, array $validated, array $columns, string $folder, bool $isCreate = false): array
+    {
+        $extra = [];
+        foreach (['media_fb', 'media_ig', 'media_yt', 'media_x', 'media_tiktok'] as $mediaCol) {
+            if (in_array($mediaCol, $columns, true)) {
+                if (array_key_exists($mediaCol, $validated)) {
+                    $val = trim((string) ($validated[$mediaCol] ?? ''));
+                    $extra[$mediaCol] = $val !== '' ? $val : '-';
+                } elseif ($isCreate) {
+                    $extra[$mediaCol] = '-';
+                }
+            }
+        }
+
+        if ($request->hasFile('foto') && in_array('foto', $columns, true)) {
+            $extra['foto'] = $request->file('foto')->store($folder, 'public');
+        }
+
+        return $extra;
     }
 
     private function resolveConnection(): string

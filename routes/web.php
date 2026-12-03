@@ -37,17 +37,17 @@ Route::middleware('auth')->prefix('portal/api/admin')->name('admin.api.')->group
 
     Route::get('/kwartirs', [AdminController::class, 'getKwartirs'])->name('kwartirs.index');
     Route::post('/kwartirs', [AdminController::class, 'storeKwartir'])->name('kwartirs.store');
-    Route::put('/kwartirs/{id}', [AdminController::class, 'updateKwartir'])->name('kwartirs.update');
+    Route::match(['put', 'post'], '/kwartirs/{id}', [AdminController::class, 'updateKwartir'])->name('kwartirs.update');
     Route::delete('/kwartirs/{id}', [AdminController::class, 'deleteKwartir'])->name('kwartirs.destroy');
 
     Route::get('/pengurus-kwartir', [AdminController::class, 'getPengurusKwartir'])->name('pengurus-kwartir.index');
     Route::post('/pengurus-kwartir', [AdminController::class, 'storePengurusKwartir'])->name('pengurus-kwartir.store');
-    Route::put('/pengurus-kwartir/{id}', [AdminController::class, 'updatePengurusKwartir'])->name('pengurus-kwartir.update');
+    Route::match(['put', 'post'], '/pengurus-kwartir/{id}', [AdminController::class, 'updatePengurusKwartir'])->name('pengurus-kwartir.update');
     Route::delete('/pengurus-kwartir/{id}', [AdminController::class, 'deletePengurusKwartir'])->name('pengurus-kwartir.destroy');
 
     Route::get('/gudeps', [AdminController::class, 'getGudeps'])->name('gudeps.index');
     Route::post('/gudeps', [AdminController::class, 'storeGudep'])->name('gudeps.store');
-    Route::put('/gudeps/{id}', [AdminController::class, 'updateGudep'])->name('gudeps.update');
+    Route::match(['put', 'post'], '/gudeps/{id}', [AdminController::class, 'updateGudep'])->name('gudeps.update');
     Route::delete('/gudeps/{id}', [AdminController::class, 'deleteGudep'])->name('gudeps.destroy');
 
     Route::get('/pengurus-gudep', [AdminController::class, 'getPengurusGudep'])->name('pengurus-gudep.index');
@@ -63,7 +63,11 @@ Route::middleware('auth')->prefix('portal/api/admin')->name('admin.api.')->group
     Route::delete('/anggota/{id}', [AdminController::class, 'deleteAnggota'])->name('anggota.destroy');
 });
 
-// Portal Satu Data API Endpoints (Protected)
+// Portal Satu Data Profile Page & API Endpoints (Protected)
+Route::middleware('auth')->get('/portal/kwartir/{instansiId}', [SatuDataController::class, 'showInstansi'])
+    ->whereNumber('instansiId')
+    ->name('satudata.instansi.show');
+
 Route::middleware('auth')->prefix('portal/api/satudata')->name('satudata.api.')->group(function () {
     Route::get('/instansi/{id}', [SatuDataController::class, 'getInstansiProfile'])->name('instansi');
     Route::get('/gudep/{id}', [SatuDataController::class, 'getGudepProfile'])->name('gudep');

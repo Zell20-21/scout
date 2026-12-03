@@ -17,6 +17,32 @@ class SatuDataController extends Controller
      */
     public function index(User $user): View
     {
+        // Tentukan default instansi sesuai akun Satu Data yang login
+        $initialInstansiId = 2;
+        if ($user->username && str_starts_with($user->username, 'satudata.')) {
+            $parsedId = (int) str_replace('satudata.', '', $user->username);
+            if ($parsedId > 0) {
+                $initialInstansiId = $parsedId;
+            }
+        }
+
+        return $this->renderDashboardView($user, $initialInstansiId);
+    }
+
+    /**
+     * Tampilkan halaman Profil Kwartir (Kwarcab/Kwarran) gaya Satu Data untuk id instansi tertentu.
+     */
+    public function showInstansi(int $instansiId): View
+    {
+        $this->authorizeSatuData();
+        /** @var User $user */
+        $user = Auth::user();
+
+        return $this->renderDashboardView($user, $instansiId);
+    }
+
+    private function renderDashboardView(User $user, int $initialInstansiId): View
+    {
         $connection = $this->resolveConnection();
         $sidebarInstansi = Schema::connection($connection)->hasTable('app_md_instansi')
             ? DB::connection($connection)
@@ -28,15 +54,6 @@ class SatuDataController extends Controller
                 ->orderByRaw("CASE WHEN cat_instansi = 'KWARCAB' THEN 0 ELSE 1 END, name_instansi ASC")
                 ->get(['id_instansi', 'name_instansi', 'cat_instansi'])
             : collect();
-
-        // Tentukan default instansi sesuai akun Satu Data yang login
-        $initialInstansiId = 2;
-        if ($user->username && str_starts_with($user->username, 'satudata.')) {
-            $parsedId = (int) str_replace('satudata.', '', $user->username);
-            if ($parsedId > 0) {
-                $initialInstansiId = $parsedId;
-            }
-        }
 
         $initialProfile = $this->buildInstansiProfile($connection, $initialInstansiId);
 
@@ -87,6 +104,10 @@ class SatuDataController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Data Gudep tidak ditemukan.'], 404);
         }
 
+        $pengurusGudepCols = ['s.id_gudepsdm', 's.name_gudepsdm as nama', 's.no_nia as nia', 'p.name_pandujab as jabatan'];
+        if (Schema::connection($connection)->hasColumn('app_md_gudepsdm', 'foto')) {
+            $pengurusGudepCols[] = 's.foto';
+        }
         $pengurus = Schema::connection($connection)->hasTable('app_md_gudepsdm')
             ? DB::connection($connection)
                 ->table('app_md_gudepsdm as s')
@@ -94,7 +115,7 @@ class SatuDataController extends Controller
                 ->where('s.flag_del', 0)
                 ->where('s.id_gudep', $id)
                 ->orderBy('s.order_gudepsdm')
-                ->get(['s.id_gudepsdm', 's.name_gudepsdm as nama', 's.no_nia as nia', 'p.name_pandujab as jabatan'])
+                ->get($pengurusGudepCols)
             : collect();
 
         $anggota = Schema::connection($connection)->hasTable('app_md_anggota')
@@ -159,6 +180,10 @@ class SatuDataController extends Controller
         $isKwarcab = ! $instansi || strtoupper((string) $instansi->cat_instansi) === 'KWARCAB';
 
         // 1. Pimpinan / Pengurus
+        $pengurusKwartirCols = ['s.id_kwartirsdm', 's.name_kwartirsdm as nama', 's.no_nia as nia', 'p.name_pandujab as jabatan', 's.order_kwartirsdm as urutan'];
+        if (Schema::connection($connection)->hasColumn('app_md_kwartirsdm', 'foto')) {
+            $pengurusKwartirCols[] = 's.foto';
+        }
         $pengurus = Schema::connection($connection)->hasTable('app_md_kwartirsdm')
             ? DB::connection($connection)
                 ->table('app_md_kwartirsdm as s')
@@ -166,7 +191,7 @@ class SatuDataController extends Controller
                 ->where('s.flag_del', 0)
                 ->where('s.id_instansi', $instansiId)
                 ->orderBy('s.order_kwartirsdm')
-                ->get(['s.id_kwartirsdm', 's.name_kwartirsdm as nama', 's.no_nia as nia', 'p.name_pandujab as jabatan', 's.order_kwartirsdm as urutan'])
+                ->get($pengurusKwartirCols)
             : collect();
 
         // 2. Rekap Gudep + Kelompok Gudep Aktif per Jenjang (SQL aggregate agar ringan)

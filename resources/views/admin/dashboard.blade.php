@@ -174,6 +174,8 @@
             overview: {{ \Illuminate\Support\Js::from(route('admin.api.overview')) }},
             kels: {{ \Illuminate\Support\Js::from(route('admin.api.kels.index')) }},
             kwartirs: {{ \Illuminate\Support\Js::from(route('admin.api.kwartirs.index')) }},
+            kwartirProfileBase: {{ \Illuminate\Support\Js::from(url('/portal/kwartir')) }},
+            instansiProfileBase: {{ \Illuminate\Support\Js::from(url('/portal/api/satudata/instansi')) }},
             pengurusKwartir: {{ \Illuminate\Support\Js::from(route('admin.api.pengurus-kwartir.index')) }},
             gudeps: {{ \Illuminate\Support\Js::from(route('admin.api.gudeps.index')) }},
             pengurusGudep: {{ \Illuminate\Support\Js::from(route('admin.api.pengurus-gudep.index')) }},
@@ -753,7 +755,7 @@
 
             <!-- ==================== TAB 2: DATABASE KWARTIR ==================== -->
             <section x-show="activeTab === 'database_kwartir'" x-cloak class="space-y-5">
-                <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-4">
+                <div x-show="!kwartirProfile" class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
                         <div>
                             <h2 class="text-lg font-extrabold text-white">DATA KWARTIR</h2>
@@ -801,7 +803,9 @@
                                 <template x-for="(row, idx) in kwartirs" :key="row.id_instansi">
                                     <tr class="hover:bg-white/[0.03]">
                                         <td class="px-3 py-2.5 font-mono text-scout-400" x-text="idx + 1"></td>
-                                        <td class="px-3 py-2.5 font-bold text-white" x-text="row.name_instansi"></td>
+                                        <td class="px-3 py-2.5">
+                                            <button type="button" @click="openKwartirProfile(row.id_instansi)" class="font-bold text-amberScout-300 hover:text-amberScout-200 hover:underline transition-colors text-left" x-text="row.name_instansi"></button>
+                                        </td>
                                         <td class="px-3 py-2.5 text-scout-200" x-text="row.cat_instansi"></td>
                                         <td class="px-3 py-2.5 text-scout-200" x-text="row.wilayah || ('Wilayah ' + row.id_panduwil)"></td>
                                         <td class="px-3 py-2.5 text-scout-300" x-text="row.addr_instansi"></td>
@@ -819,6 +823,159 @@
                                 </template>
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- PROFIL KWARTIR (Tampil saat nama kwartir diklik) -->
+                <div x-show="kwartirProfile" x-cloak class="space-y-5">
+                    <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                            <div>
+                                <h2 class="text-xl font-extrabold text-white tracking-tight">PROFIL KWARTIR</h2>
+                                <p class="text-xs font-bold uppercase tracking-wider text-amberScout-400" x-text="kwartirProfile?.instansi?.name_instansi || '-'"></p>
+                            </div>
+                            <button type="button" @click="kwartirProfile = null" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-scout-200 inline-flex items-center gap-1.5 self-start sm:self-auto">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                                <span>Kembali ke Data Kwartir</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                            <!-- Left Column: Foto + Detail Identitas + Sosmed -->
+                            <div class="xl:col-span-4 rounded-2xl bg-[#241A12] border border-white/10 p-4 space-y-4 text-xs">
+                                <div class="rounded-xl bg-[#17110C] border border-white/10 overflow-hidden flex items-center justify-center p-2">
+                                    <template x-if="kwartirProfile?.instansi?.foto && kwartirProfile.instansi.foto !== '-'">
+                                        <img :src="`/storage/${kwartirProfile.instansi.foto}`" :alt="kwartirProfile.instansi?.name_instansi || 'Foto Kwartir'" class="w-full h-44 object-cover rounded-lg">
+                                    </template>
+                                    <template x-if="!kwartirProfile?.instansi?.foto || kwartirProfile.instansi.foto === '-'">
+                                        <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Smart Scout" class="h-32 w-auto object-contain py-2">
+                                    </template>
+                                </div>
+
+                                <dl class="divide-y divide-white/10">
+                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Nomor SK</dt><dd class="text-white font-bold text-right" x-text="kwartirProfile?.instansi?.no_sk || '-'"></dd></div>
+                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Tanggal SK</dt><dd class="text-white font-bold font-mono text-right" x-text="kwartirProfile?.instansi?.tgl_sk ? String(kwartirProfile.instansi.tgl_sk).slice(0, 10) : '-'"></dd></div>
+                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Masa Bakti</dt><dd class="text-white font-bold font-mono" x-text="`${kwartirProfile?.instansi?.masabakti_start || 2025} - ${kwartirProfile?.instansi?.masabakti_end || 2030}`"></dd></div>
+                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Status</dt><dd class="font-bold" :class="kwartirProfile?.instansi?.status_aktif === 'AKTIF' ? 'text-emerald-400' : 'text-rose-400'" x-text="kwartirProfile?.instansi?.status_aktif || 'AKTIF'"></dd></div>
+                                    <div class="py-2 space-y-0.5"><dt class="text-scout-400 font-semibold">Alamat</dt><dd class="text-scout-200 leading-relaxed" x-text="kwartirProfile?.instansi?.addr_instansi || '-'"></dd></div>
+                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Kecamatan</dt><dd class="text-scout-200 font-semibold text-right" x-text="kwartirProfile?.instansi?.kecamatan || '-'"></dd></div>
+                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Telp.</dt><dd class="text-white font-mono text-right" x-text="kwartirProfile?.instansi?.telp_instansi || '-'"></dd></div>
+                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Email</dt><dd class="text-scout-200 break-all text-right" x-text="kwartirProfile?.instansi?.mail_instansi || '-'"></dd></div>
+                                </dl>
+
+                                <!-- Social Media Icons -->
+                                <div class="pt-1 flex flex-wrap items-center gap-2">
+                                    <!-- Facebook -->
+                                    <a :href="formatSocialUrl(kwartirProfile?.instansi?.media_fb, 'fb') || '#'" :target="formatSocialUrl(kwartirProfile?.instansi?.media_fb, 'fb') ? '_blank' : '_self'" @click="if (!formatSocialUrl(kwartirProfile?.instansi?.media_fb, 'fb')) $event.preventDefault()" class="w-8 h-8 rounded-lg inline-flex items-center justify-center bg-[#1877F2] text-white shadow-md shadow-[#1877F2]/35 hover:brightness-110 transition-all" title="Facebook">
+                                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.7V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V11H7.5v3h2.6v8h3.4z"/></svg>
+                                    </a>
+                                    <!-- Instagram -->
+                                    <a :href="formatSocialUrl(kwartirProfile?.instansi?.media_ig, 'ig') || '#'" :target="formatSocialUrl(kwartirProfile?.instansi?.media_ig, 'ig') ? '_blank' : '_self'" @click="if (!formatSocialUrl(kwartirProfile?.instansi?.media_ig, 'ig')) $event.preventDefault()" class="w-8 h-8 rounded-lg inline-flex items-center justify-center bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white shadow-md shadow-[#DD2A7B]/35 hover:brightness-110 transition-all" title="Instagram">
+                                        <svg class="w-4 h-4 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" class="fill-current stroke-none"/></svg>
+                                    </a>
+                                    <!-- YouTube -->
+                                    <a :href="formatSocialUrl(kwartirProfile?.instansi?.media_yt, 'yt') || '#'" :target="formatSocialUrl(kwartirProfile?.instansi?.media_yt, 'yt') ? '_blank' : '_self'" @click="if (!formatSocialUrl(kwartirProfile?.instansi?.media_yt, 'yt')) $event.preventDefault()" class="w-8 h-8 rounded-lg inline-flex items-center justify-center bg-[#FF0000] text-white shadow-md shadow-[#FF0000]/35 hover:brightness-110 transition-all" title="YouTube">
+                                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3-5.2 3z"/></svg>
+                                    </a>
+                                    <!-- X / Twitter -->
+                                    <a :href="formatSocialUrl(kwartirProfile?.instansi?.media_x, 'x') || '#'" :target="formatSocialUrl(kwartirProfile?.instansi?.media_x, 'x') ? '_blank' : '_self'" @click="if (!formatSocialUrl(kwartirProfile?.instansi?.media_x, 'x')) $event.preventDefault()" class="w-8 h-8 rounded-lg inline-flex items-center justify-center bg-[#1DA1F2] text-white shadow-md shadow-[#1DA1F2]/35 hover:brightness-110 transition-all" title="X / Twitter">
+                                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                    </a>
+                                    <!-- TikTok -->
+                                    <a :href="formatSocialUrl(kwartirProfile?.instansi?.media_tiktok, 'tiktok') || '#'" :target="formatSocialUrl(kwartirProfile?.instansi?.media_tiktok, 'tiktok') ? '_blank' : '_self'" @click="if (!formatSocialUrl(kwartirProfile?.instansi?.media_tiktok, 'tiktok')) $event.preventDefault()" class="w-8 h-8 rounded-lg inline-flex items-center justify-center bg-[#010101] border border-cyan-400/50 text-white shadow-md shadow-cyan-400/25 hover:brightness-125 transition-all" title="TikTok">
+                                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.73a8.19 8.19 0 0 0 4.77 1.52V6.81a4.84 4.84 0 0 1-1.01-.12z"/></svg>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Pimpinan & Pengurus + Anggota -->
+                            <div class="xl:col-span-8 space-y-5">
+                                <!-- PIMPINAN & PENGURUS -->
+                                <div class="rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden">
+                                    <div class="bg-[#2B1F16] border-b border-white/10 py-3 px-5 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400" x-text="kwartirProfile?.is_kwarcab ? 'PIMPINAN & PENGURUS KWARCAB' : 'PIMPINAN & PENGURUS KWARRAN'"></div>
+                                    <div class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-3.5 max-h-[360px] overflow-y-auto wilayah-scroll">
+                                        <template x-for="p in (kwartirProfile?.pengurus || [])" :key="p.id_kwartirsdm">
+                                            <div class="rounded-xl bg-[#17110C] border border-white/10 p-3 flex flex-col items-center text-center space-y-2">
+                                                <div class="w-16 h-20 rounded-xl overflow-hidden bg-[#241A12] border border-white/15 flex items-center justify-center">
+                                                    <template x-if="resolveKwartirLeaderPhoto(p)">
+                                                        <img :src="resolveKwartirLeaderPhoto(p)" :alt="p.nama" class="w-full h-full object-cover object-top">
+                                                    </template>
+                                                    <template x-if="!resolveKwartirLeaderPhoto(p)">
+                                                        <svg class="w-10 h-10 text-scout-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                                                    </template>
+                                                </div>
+                                                <div>
+                                                    <div class="text-xs font-bold text-white leading-snug" x-text="p.nama"></div>
+                                                    <div class="text-[10px] font-semibold text-amberScout-400 uppercase mt-0.5" x-text="p.jabatan || 'PENGURUS'"></div>
+                                                </div>
+                                            </div>
+                                        </template>
+                                        <template x-if="(kwartirProfile?.pengurus || []).length === 0">
+                                            <div class="col-span-full text-center text-xs text-scout-400 py-8">Belum ada data pengurus tercatat.</div>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- ANGGOTA -->
+                                <div class="rounded-2xl bg-[#241A12] border border-sky-500/30 overflow-hidden">
+                                    <div class="bg-sky-500/20 border-b border-sky-500/30 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                                        ANGGOTA
+                                    </div>
+                                    <div class="p-4 sm:p-5 space-y-5">
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                            <div class="rounded-xl bg-[#17110C] border border-white/10 p-3.5">
+                                                <div class="text-2xl font-extrabold text-white tabular-nums" x-text="formatNum(kwartirProfile?.anggota_stats?.total)"></div>
+                                                <div class="text-[11px] text-scout-400 font-semibold">Jumlah Anggota</div>
+                                            </div>
+                                            <div class="rounded-xl bg-[#17110C] border border-white/10 p-3.5">
+                                                <div class="text-2xl font-extrabold text-emerald-400 tabular-nums" x-text="formatNum(kwartirProfile?.anggota_stats?.aktif)"></div>
+                                                <div class="text-[11px] text-scout-300 font-semibold">Anggota Aktif</div>
+                                            </div>
+                                            <div class="rounded-xl bg-[#17110C] border border-white/10 p-3.5">
+                                                <div class="text-2xl font-extrabold text-scout-300 tabular-nums" x-text="formatNum(kwartirProfile?.anggota_stats?.tidak_aktif)"></div>
+                                                <div class="text-[11px] text-scout-400 font-semibold">Anggota Tidak Aktif</div>
+                                            </div>
+                                        </div>
+
+                                        <!-- ANGGOTA MUDA -->
+                                        <div class="space-y-2.5 pt-2 border-t border-white/10">
+                                            <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider">
+                                                <span class="text-sky-400">PUTRA</span>
+                                                <span class="text-amberScout-400">ANGGOTA MUDA</span>
+                                                <span class="text-rose-400">PUTRI</span>
+                                            </div>
+                                            <template x-for="r in (kwartirProfile?.anggota_stats?.muda?.rows || [])" :key="r.label">
+                                                <div class="grid grid-cols-12 items-center gap-2 text-xs">
+                                                    <div class="col-span-3 text-right font-mono text-[11px] text-scout-200 tabular-nums" x-text="`${formatNum(r.putra)} (${r.putra_pct}%)`"></div>
+                                                    <div class="col-span-2 flex justify-end"><div class="w-full h-2.5 bg-[#17110C] rounded-l-full overflow-hidden flex justify-end"><div class="h-full bg-sky-500 rounded-l-full" :style="`width: ${r.putra_pct}%`"></div></div></div>
+                                                    <div class="col-span-2 text-center font-bold text-white text-[11px]" x-text="r.label"></div>
+                                                    <div class="col-span-2"><div class="w-full h-2.5 bg-[#17110C] rounded-r-full overflow-hidden"><div class="h-full bg-rose-500 rounded-r-full" :style="`width: ${r.putri_pct}%`"></div></div></div>
+                                                    <div class="col-span-3 font-mono text-[11px] text-scout-200 tabular-nums" x-text="`${formatNum(r.putri)} (${r.putri_pct}%)`"></div>
+                                                </div>
+                                            </template>
+                                        </div>
+
+                                        <!-- ANGGOTA DEWASA -->
+                                        <div class="space-y-2.5 pt-3 border-t border-white/10">
+                                            <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider">
+                                                <span class="text-sky-400">PUTRA</span>
+                                                <span class="text-amberScout-400">ANGGOTA DEWASA</span>
+                                                <span class="text-rose-400">PUTRI</span>
+                                            </div>
+                                            <template x-for="r in (kwartirProfile?.anggota_stats?.dewasa?.rows || [])" :key="r.label">
+                                                <div class="grid grid-cols-12 items-center gap-2 text-xs">
+                                                    <div class="col-span-3 text-right font-mono text-[11px] text-scout-200 tabular-nums" x-text="`${formatNum(r.putra)} (${r.putra_pct}%)`"></div>
+                                                    <div class="col-span-2 flex justify-end"><div class="w-full h-2.5 bg-[#17110C] rounded-l-full overflow-hidden flex justify-end"><div class="h-full bg-sky-500 rounded-l-full" :style="`width: ${r.putra_pct}%`"></div></div></div>
+                                                    <div class="col-span-2 text-center font-bold text-white text-[11px]" x-text="r.label"></div>
+                                                    <div class="col-span-2"><div class="w-full h-2.5 bg-[#17110C] rounded-r-full overflow-hidden"><div class="h-full bg-rose-500 rounded-r-full" :style="`width: ${r.putri_pct}%`"></div></div></div>
+                                                    <div class="col-span-3 font-mono text-[11px] text-scout-200 tabular-nums" x-text="`${formatNum(r.putri)} (${r.putri_pct}%)`"></div>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1214,7 +1371,7 @@
 
     <!-- ==================== MODAL CRUD KWARTIR ==================== -->
     <div x-show="modals.kwartir" x-cloak class="no-print fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#241A12] border border-white/15 text-scout-100 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl" @click.outside="modals.kwartir = false">
+        <div class="bg-[#241A12] border border-white/15 text-scout-100 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto wilayah-scroll" @click.outside="modals.kwartir = false">
             <h3 class="text-base font-extrabold text-white" x-text="forms.kwartir.id_instansi ? 'Update Data Kwartir' : 'Tambah Data Kwartir'"></h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div class="sm:col-span-2">
@@ -1261,7 +1418,65 @@
                     <input type="text" x-model="forms.kwartir.gps_long" readonly class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-scout-300 font-mono cursor-not-allowed">
                 </div>
             </div>
-            <div class="flex justify-end gap-2 pt-2">
+
+            <!-- SOSIAL MEDIA -->
+            <div class="space-y-2 pt-1">
+                <div class="rounded-lg bg-[#17110C] border border-white/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amberScout-400">
+                    SOSIAL MEDIA
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="font-bold text-scout-300 block mb-1">Facebook</label>
+                        <input type="text" x-model="forms.kwartir.media_fb" placeholder="https://facebook.com/... atau -" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="font-bold text-scout-300 block mb-1">Instagram</label>
+                        <input type="text" x-model="forms.kwartir.media_ig" placeholder="@username atau URL" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="font-bold text-scout-300 block mb-1">YouTube</label>
+                        <input type="text" x-model="forms.kwartir.media_yt" placeholder="https://youtube.com/... atau -" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="font-bold text-scout-300 block mb-1">X / Twitter</label>
+                        <input type="text" x-model="forms.kwartir.media_x" placeholder="@username atau URL" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="font-bold text-scout-300 block mb-1">TikTok</label>
+                        <input type="text" x-model="forms.kwartir.media_tiktok" placeholder="@username atau URL" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPLOAD FOTO -->
+            <div class="space-y-2 pt-1">
+                <div class="rounded-lg bg-[#17110C] border border-white/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amberScout-400">
+                    UPLOAD FOTO
+                </div>
+                <div class="rounded-xl bg-[#17110C]/80 border border-white/10 p-3.5 space-y-2 text-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label class="font-bold text-scout-300 sm:w-32 shrink-0">Foto Kwartir</label>
+                        <input
+                            type="file"
+                            x-ref="kwartirFotoInput"
+                            accept=".bmp,.png,.jpg,.jpeg,.webp,image/bmp,image/png,image/jpeg,image/webp"
+                            @change="handleKwartirFotoChange($event)"
+                            class="w-full text-xs text-scout-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amberScout-400 file:text-scout-950 hover:file:bg-amberScout-200 cursor-pointer"
+                        >
+                    </div>
+                    <template x-if="forms.kwartir.foto && forms.kwartir.foto !== '-' && !kwartirFoto">
+                        <div class="flex items-center gap-2 pt-1">
+                            <img :src="`/storage/${forms.kwartir.foto}`" alt="Foto Kwartir" class="w-12 h-12 rounded-lg object-cover border border-white/15">
+                            <span class="text-[11px] text-scout-300 truncate" x-text="forms.kwartir.foto"></span>
+                        </div>
+                    </template>
+                    <p class="text-[11px] italic text-scout-400">
+                        Format File: bmp, png, jpg, jpeg, webp (maks. 2 MB)
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
                 <button type="button" @click="modals.kwartir = false" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-scout-300">Batal</button>
                 <button type="button" @click="saveKwartir()" class="px-4 py-2 rounded-xl bg-amberScout-400 text-scout-950 text-xs font-extrabold">Simpan</button>
             </div>
@@ -1289,20 +1504,76 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="sm:col-span-2">
+                <div class="sm:col-span-2 relative" @click.outside="pengurusAnggotaDropdownOpen = false">
                     <label class="font-bold text-scout-300 block mb-1">Nama Pengurus *</label>
-                    <input type="text" x-model="forms.pengurusKwartir.name_kwartirsdm" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    <input
+                        type="text"
+                        x-model="forms.pengurusKwartir.name_kwartirsdm"
+                        @focus="pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusKwartir.name_kwartirsdm)"
+                        @input.debounce.300ms="forms.pengurusKwartir.id_anggota = ''; pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusKwartir.name_kwartirsdm)"
+                        placeholder="Ketik nama atau NIA anggota terdaftar..."
+                        autocomplete="off"
+                        class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white placeholder-scout-400"
+                    >
+                    <div
+                        x-show="pengurusAnggotaDropdownOpen"
+                        x-cloak
+                        class="absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto wilayah-scroll rounded-xl bg-[#17110C] border border-white/15 shadow-2xl z-50 divide-y divide-white/10"
+                    >
+                        <template x-for="a in pengurusAnggotaOptions" :key="a.id_anggota">
+                            <button
+                                type="button"
+                                @click="selectPengurusAnggota('pengurusKwartir', a)"
+                                class="w-full text-left px-3 py-2 hover:bg-amberScout-400/15 transition-colors"
+                            >
+                                <span class="font-bold text-white block truncate" x-text="a.name_anggota"></span>
+                            </button>
+                        </template>
+                        <template x-if="pengurusAnggotaOptions.length === 0">
+                            <div class="px-3 py-2.5 text-[11px] text-scout-400">Anggota tidak ditemukan.</div>
+                        </template>
+                    </div>
+                    <p class="text-[11px] mt-1" :class="forms.pengurusKwartir.id_anggota ? 'text-emerald-400' : 'text-amberScout-400/90'" x-text="forms.pengurusKwartir.id_anggota ? 'Terhubung ke data Anggota terdaftar.' : 'Ketik lalu pilih nama dari dropdown Anggota terdaftar.'"></p>
                 </div>
                 <div>
                     <label class="font-bold text-scout-300 block mb-1">Nomor Anggota / NIA</label>
-                    <input type="text" x-model="forms.pengurusKwartir.no_nia" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                    <input type="text" x-model="forms.pengurusKwartir.no_nia" readonly placeholder="-" class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-scout-200 font-mono cursor-not-allowed">
                 </div>
                 <div>
                     <label class="font-bold text-scout-300 block mb-1">Urutan</label>
                     <input type="number" x-model="forms.pengurusKwartir.order_kwartirsdm" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
                 </div>
             </div>
-            <div class="flex justify-end gap-2 pt-2">
+
+            <!-- UPLOAD FOTO -->
+            <div class="space-y-2 pt-1">
+                <div class="rounded-lg bg-[#17110C] border border-white/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amberScout-400">
+                    UPLOAD FOTO
+                </div>
+                <div class="rounded-xl bg-[#17110C]/80 border border-white/10 p-3.5 space-y-2 text-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label class="font-bold text-scout-300 sm:w-32 shrink-0">Foto Pengurus</label>
+                        <input
+                            type="file"
+                            x-ref="pengurusKwartirFotoInput"
+                            accept=".bmp,.png,.jpg,.jpeg,.webp,image/bmp,image/png,image/jpeg,image/webp"
+                            @change="handlePengurusKwartirFotoChange($event)"
+                            class="w-full text-xs text-scout-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amberScout-400 file:text-scout-950 hover:file:bg-amberScout-200 cursor-pointer"
+                        >
+                    </div>
+                    <template x-if="forms.pengurusKwartir.foto && forms.pengurusKwartir.foto !== '-' && !pengurusKwartirFoto">
+                        <div class="flex items-center gap-2 pt-1">
+                            <img :src="`/storage/${forms.pengurusKwartir.foto}`" alt="Foto Pengurus Kwartir" class="w-12 h-12 rounded-lg object-cover border border-white/15">
+                            <span class="text-[11px] text-scout-300 truncate" x-text="forms.pengurusKwartir.foto"></span>
+                        </div>
+                    </template>
+                    <p class="text-[11px] italic text-scout-400">
+                        Format File: bmp, png, jpg, jpeg, webp (maks. 2 MB)
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
                 <button type="button" @click="modals.pengurusKwartir = false" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-scout-300">Batal</button>
                 <button type="button" @click="savePengurusKwartir()" class="px-4 py-2 rounded-xl bg-amberScout-400 text-scout-950 text-xs font-extrabold">Simpan</button>
             </div>
@@ -1311,7 +1582,7 @@
 
     <!-- ==================== MODAL CRUD GUDEP ==================== -->
     <div x-show="modals.gudep" x-cloak class="no-print fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#241A12] border border-white/15 text-scout-100 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" @click.outside="modals.gudep = false">
+        <div class="bg-[#241A12] border border-white/15 text-scout-100 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto wilayah-scroll" @click.outside="modals.gudep = false">
             <h3 class="text-base font-extrabold text-white" x-text="forms.gudep.id_gudep ? 'Update Data Gudep' : 'Tambah Data Gudep'"></h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div class="sm:col-span-2">
@@ -1370,7 +1641,65 @@
                     <input type="text" x-model="forms.gudep.gps_long" readonly class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-scout-300 font-mono cursor-not-allowed">
                 </div>
             </div>
-            <div class="flex justify-end gap-2 pt-2">
+
+            <!-- SOSIAL MEDIA -->
+            <div class="space-y-2 pt-1">
+                <div class="rounded-lg bg-[#17110C] border border-white/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amberScout-400">
+                    SOSIAL MEDIA
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="font-bold text-scout-300 block mb-1">Facebook</label>
+                        <input type="text" x-model="forms.gudep.media_fb" placeholder="https://facebook.com/... atau -" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="font-bold text-scout-300 block mb-1">Instagram</label>
+                        <input type="text" x-model="forms.gudep.media_ig" placeholder="@username atau URL" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="font-bold text-scout-300 block mb-1">YouTube</label>
+                        <input type="text" x-model="forms.gudep.media_yt" placeholder="https://youtube.com/... atau -" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    </div>
+                    <div>
+                        <label class="font-bold text-scout-300 block mb-1">X / Twitter</label>
+                        <input type="text" x-model="forms.gudep.media_x" placeholder="@username atau URL" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="font-bold text-scout-300 block mb-1">TikTok</label>
+                        <input type="text" x-model="forms.gudep.media_tiktok" placeholder="@username atau URL" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    </div>
+                </div>
+            </div>
+
+            <!-- UPLOAD FOTO -->
+            <div class="space-y-2 pt-1">
+                <div class="rounded-lg bg-[#17110C] border border-white/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amberScout-400">
+                    UPLOAD FOTO
+                </div>
+                <div class="rounded-xl bg-[#17110C]/80 border border-white/10 p-3.5 space-y-2 text-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label class="font-bold text-scout-300 sm:w-32 shrink-0">Foto Gudep</label>
+                        <input
+                            type="file"
+                            x-ref="gudepFotoInput"
+                            accept=".bmp,.png,.jpg,.jpeg,.webp,image/bmp,image/png,image/jpeg,image/webp"
+                            @change="handleGudepFotoChange($event)"
+                            class="w-full text-xs text-scout-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amberScout-400 file:text-scout-950 hover:file:bg-amberScout-200 cursor-pointer"
+                        >
+                    </div>
+                    <template x-if="forms.gudep.foto && forms.gudep.foto !== '-' && !gudepFoto">
+                        <div class="flex items-center gap-2 pt-1">
+                            <img :src="`/storage/${forms.gudep.foto}`" alt="Foto Gudep" class="w-12 h-12 rounded-lg object-cover border border-white/15">
+                            <span class="text-[11px] text-scout-300 truncate" x-text="forms.gudep.foto"></span>
+                        </div>
+                    </template>
+                    <p class="text-[11px] italic text-scout-400">
+                        Format File: bmp, png, jpg, jpeg, webp (maks. 2 MB)
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
                 <button type="button" @click="modals.gudep = false" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-scout-300">Batal</button>
                 <button type="button" @click="saveGudep()" class="px-4 py-2 rounded-xl bg-amberScout-400 text-scout-950 text-xs font-extrabold">Simpan</button>
             </div>
@@ -1404,11 +1733,38 @@
                 </div>
                 <div>
                     <label class="font-bold text-scout-300 block mb-1">Nomor Anggota</label>
-                    <input type="text" x-model="forms.pengurusGudep.no_nia" placeholder="-" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                    <input type="text" x-model="forms.pengurusGudep.no_nia" readonly placeholder="-" class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-scout-200 font-mono cursor-not-allowed">
                 </div>
-                <div>
+                <div class="relative" @click.outside="pengurusAnggotaDropdownOpen = false">
                     <label class="font-bold text-scout-300 block mb-1">Nama Pengurus *</label>
-                    <input type="text" x-model="forms.pengurusGudep.name_gudepsdm" placeholder="Nama Pengurus" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                    <input
+                        type="text"
+                        x-model="forms.pengurusGudep.name_gudepsdm"
+                        @focus="pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusGudep.name_gudepsdm)"
+                        @input.debounce.300ms="forms.pengurusGudep.id_anggota = ''; pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusGudep.name_gudepsdm)"
+                        placeholder="Ketik nama atau NIA anggota terdaftar..."
+                        autocomplete="off"
+                        class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white placeholder-scout-400"
+                    >
+                    <div
+                        x-show="pengurusAnggotaDropdownOpen"
+                        x-cloak
+                        class="absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto wilayah-scroll rounded-xl bg-[#17110C] border border-white/15 shadow-2xl z-50 divide-y divide-white/10"
+                    >
+                        <template x-for="a in pengurusAnggotaOptions" :key="a.id_anggota">
+                            <button
+                                type="button"
+                                @click="selectPengurusAnggota('pengurusGudep', a)"
+                                class="w-full text-left px-3 py-2 hover:bg-amberScout-400/15 transition-colors"
+                            >
+                                <span class="font-bold text-white block truncate" x-text="a.name_anggota"></span>
+                            </button>
+                        </template>
+                        <template x-if="pengurusAnggotaOptions.length === 0">
+                            <div class="px-3 py-2.5 text-[11px] text-scout-400">Anggota tidak ditemukan.</div>
+                        </template>
+                    </div>
+                    <p class="text-[11px] mt-1" :class="forms.pengurusGudep.id_anggota ? 'text-emerald-400' : 'text-amberScout-400/90'" x-text="forms.pengurusGudep.id_anggota ? 'Terhubung ke data Anggota terdaftar.' : 'Ketik lalu pilih nama dari dropdown Anggota terdaftar.'"></p>
                 </div>
                 <div>
                     <label class="font-bold text-scout-300 block mb-1">Urutan</label>
@@ -1431,13 +1787,19 @@
                         <input
                             type="file"
                             x-ref="pengurusGudepFotoInput"
-                            accept=".bmp,.png,.jpg,.jpeg,image/bmp,image/png,image/jpeg"
+                            accept=".bmp,.png,.jpg,.jpeg,.webp,image/bmp,image/png,image/jpeg,image/webp"
                             @change="handlePengurusGudepFotoChange($event)"
                             class="w-full text-xs text-scout-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amberScout-400 file:text-scout-950 hover:file:bg-amberScout-200 cursor-pointer"
                         >
                     </div>
+                    <template x-if="forms.pengurusGudep.foto && forms.pengurusGudep.foto !== '-' && !pengurusGudepFoto">
+                        <div class="flex items-center gap-2 pt-1">
+                            <img :src="`/storage/${forms.pengurusGudep.foto}`" alt="Foto Pengurus Gudep" class="w-12 h-12 rounded-lg object-cover border border-white/15">
+                            <span class="text-[11px] text-scout-300 truncate" x-text="forms.pengurusGudep.foto"></span>
+                        </div>
+                    </template>
                     <p class="text-[11px] italic text-scout-400">
-                        Format File: bmp, png, jpg, jpeg, BMP, PNG, JPG, JPEG
+                        Format File: bmp, png, jpg, jpeg, webp (maks. 2 MB)
                     </p>
                 </div>
             </div>
@@ -2014,7 +2376,13 @@ function adminPortalApp(config) {
 
         modals: { kwartir: false, pengurusKwartir: false, gudep: false, pengurusGudep: false, anggota: false, anggotaImport: false },
         forms: { kwartir: {}, pengurusKwartir: {}, gudep: {}, pengurusGudep: {}, anggota: {} },
+        kwartirFoto: null,
+        pengurusKwartirFoto: null,
+        gudepFoto: null,
         pengurusGudepFoto: null,
+        pengurusAnggotaOptions: [],
+        pengurusAnggotaDropdownOpen: false,
+        kwartirProfile: null,
         anggotaImportState: { file: null, loading: false, error: '', errors: [] },
 
         init() {
@@ -2053,6 +2421,7 @@ function adminPortalApp(config) {
                 window.sessionStorage.setItem(TAB_STORAGE_KEY, tabId);
             } catch (e) {}
             if (tabId === 'database_kwartir') {
+                this.kwartirProfile = null;
                 this.$nextTick(() => {
                     this.initKwartirMap();
                     this.loadKwartirs();
@@ -2483,61 +2852,228 @@ function adminPortalApp(config) {
             });
         },
 
+        async openKwartirProfile(id) {
+            try {
+                const res = await fetch(`${config.routes.instansiProfileBase}/${id}`, {
+                    headers: { 'Accept': 'application/json' },
+                });
+                const json = await res.json();
+                if (!res.ok || json.status !== 'success') {
+                    this.showToast(json.message || 'Gagal memuat profil kwartir.', 'error');
+                    return;
+                }
+                this.kwartirProfile = json.data;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (e) {
+                this.showToast('Terjadi kesalahan jaringan saat memuat profil kwartir.', 'error');
+            }
+        },
+        resolveKwartirLeaderPhoto(p) {
+            if (p?.foto && p.foto !== '-') {
+                return `/storage/${p.foto}`;
+            }
+            const jab = String(p?.jabatan || '').toLowerCase();
+            if (jab.includes('wakil') && jab.includes('mabicab')) return '{{ asset('images/leaders/waka_mabicab.png') }}';
+            if (jab.includes('sekretaris') && jab.includes('mabicab')) return '{{ asset('images/leaders/sek_mabicab.png') }}';
+            if (jab.includes('mabicab')) return '{{ asset('images/leaders/ka_mabicab.png') }}';
+            if (jab.includes('lpk')) return '{{ asset('images/leaders/ka_lpk.png') }}';
+            if (jab.includes('harian')) return '{{ asset('images/leaders/ka_harian.png') }}';
+            if (jab.includes('ketua kwarcab')) return '{{ asset('images/leaders/ka_kwarcab.png') }}';
+            return null;
+        },
+        formatSocialUrl(val, platform) {
+            const raw = String(val || '').trim();
+            if (!raw || raw === '-') {
+                return null;
+            }
+            if (/^https?:\/\//i.test(raw)) {
+                return raw;
+            }
+            const handle = raw.replace(/^@/, '');
+            const bases = {
+                fb: `https://facebook.com/${handle}`,
+                ig: `https://instagram.com/${handle}`,
+                yt: `https://youtube.com/${handle}`,
+                x: `https://x.com/${handle}`,
+                tiktok: `https://tiktok.com/@${handle}`,
+            };
+            return bases[platform] || null;
+        },
+
         openKwartirModal(row = null) {
-            this.forms.kwartir = row ? { ...row } : {
+            this.forms.kwartir = row ? {
+                ...row,
+                media_fb: row.media_fb ?? '-',
+                media_ig: row.media_ig ?? '-',
+                media_yt: row.media_yt ?? '-',
+                media_x: row.media_x ?? '-',
+                media_tiktok: row.media_tiktok ?? '-',
+                foto: row.foto ?? '',
+            } : {
                 id_instansi: null, name_instansi: '', cat_instansi: 'KWARRAN', id_panduwil: 1,
                 addr_instansi: '', telp_instansi: '', mail_instansi: '', status_aktif: 'AKTIF', gps_lat: '', gps_long: '',
+                media_fb: '-', media_ig: '-', media_yt: '-', media_x: '-', media_tiktok: '-', foto: '',
             };
+            this.kwartirFoto = null;
+            this.$nextTick(() => {
+                if (this.$refs.kwartirFotoInput) {
+                    this.$refs.kwartirFotoInput.value = '';
+                }
+            });
             this.modals.kwartir = true;
+        },
+        handleKwartirFotoChange(event) {
+            this.kwartirFoto = event.target.files?.[0] || null;
         },
         async saveKwartir() {
             const isEdit = Boolean(this.forms.kwartir.id_instansi);
             const url = isEdit ? `${config.routes.kwartirs}/${this.forms.kwartir.id_instansi}` : config.routes.kwartirs;
-            await this.submitJson(url, isEdit ? 'PUT' : 'POST', this.forms.kwartir, () => {
+            await this.submitMultipartForm(url, isEdit ? 'PUT' : 'POST', this.forms.kwartir, this.kwartirFoto, () => {
                 this.modals.kwartir = false;
                 this.loadKwartirs();
                 this.loadOverview();
             });
         },
 
+        async loadPengurusAnggotaOptions(search = '') {
+            try {
+                const params = new URLSearchParams({
+                    jenis: 'ALL',
+                    per_page: '30',
+                    search: String(search || '').trim(),
+                });
+                const res = await fetch(`${config.routes.anggota}?${params}`);
+                const json = await res.json();
+                this.pengurusAnggotaOptions = json.data || [];
+            } catch (e) {
+                this.pengurusAnggotaOptions = [];
+            }
+        },
+        selectPengurusAnggota(formKey, anggota) {
+            if (!anggota) {
+                return;
+            }
+            if (formKey === 'pengurusKwartir') {
+                this.forms.pengurusKwartir.id_anggota = String(anggota.id_anggota);
+                this.forms.pengurusKwartir.name_kwartirsdm = anggota.name_anggota || '';
+                this.forms.pengurusKwartir.no_nia = anggota.no_nia || '0';
+            } else if (formKey === 'pengurusGudep') {
+                this.forms.pengurusGudep.id_anggota = String(anggota.id_anggota);
+                this.forms.pengurusGudep.name_gudepsdm = anggota.name_anggota || '';
+                this.forms.pengurusGudep.no_nia = anggota.no_nia || '-';
+            }
+            this.pengurusAnggotaDropdownOpen = false;
+        },
+
         openPengurusKwartirModal(row = null) {
             this.forms.pengurusKwartir = row ? {
                 id_kwartirsdm: row.id_kwartirsdm,
                 id_instansi: String(row.id_instansi || '2'),
+                id_anggota: row.id_anggota ? String(row.id_anggota) : '',
                 id_pandujab: String(row.id_pandujab || '18'),
                 no_nia: row.no_nia || '0',
                 name_kwartirsdm: row.nama || '',
                 order_kwartirsdm: row.urutan ?? 1,
+                foto: row.foto ?? '',
             } : {
-                id_kwartirsdm: null, id_instansi: '2', id_pandujab: '18', no_nia: '0', name_kwartirsdm: '', order_kwartirsdm: 1,
+                id_kwartirsdm: null, id_instansi: '2', id_anggota: '', id_pandujab: '18', no_nia: '0', name_kwartirsdm: '', order_kwartirsdm: 1, foto: '',
             };
+            this.pengurusKwartirFoto = null;
+            this.pengurusAnggotaDropdownOpen = false;
+            this.loadPengurusAnggotaOptions(row?.nama || '');
+            this.$nextTick(() => {
+                if (this.$refs.pengurusKwartirFotoInput) {
+                    this.$refs.pengurusKwartirFotoInput.value = '';
+                }
+            });
             this.modals.pengurusKwartir = true;
+        },
+        handlePengurusKwartirFotoChange(event) {
+            this.pengurusKwartirFoto = event.target.files?.[0] || null;
         },
         async savePengurusKwartir() {
             const isEdit = Boolean(this.forms.pengurusKwartir.id_kwartirsdm);
             const url = isEdit ? `${config.routes.pengurusKwartir}/${this.forms.pengurusKwartir.id_kwartirsdm}` : config.routes.pengurusKwartir;
-            await this.submitJson(url, isEdit ? 'PUT' : 'POST', this.forms.pengurusKwartir, () => {
+            await this.submitMultipartForm(url, isEdit ? 'PUT' : 'POST', this.forms.pengurusKwartir, this.pengurusKwartirFoto, () => {
                 this.modals.pengurusKwartir = false;
                 this.loadPengurusKwartir(this.pengurusKwartirMeta.current_page);
             });
         },
 
         openGudepModal(row = null) {
-            this.forms.gudep = row ? { ...row } : {
+            this.forms.gudep = row ? {
+                ...row,
+                media_fb: row.media_fb ?? '-',
+                media_ig: row.media_ig ?? '-',
+                media_yt: row.media_yt ?? '-',
+                media_x: row.media_x ?? '-',
+                media_tiktok: row.media_tiktok ?? '-',
+                foto: row.foto ?? '',
+            } : {
                 id_gudep: null, id_instansi: this.gudepFilter.instansi_id || 10, name_gudep: '', st_pangkalan: '',
                 no_gudep_pa: '0', no_gudep_pi: '0', id_gudepjenjang: 1, st_aktif: 'AKTIF',
                 str_kec: '', str_desa: '', gudep_addr: '', gps_lat: '', gps_long: '', jum_pembina: 0, jum_pelatih: 0,
+                media_fb: '-', media_ig: '-', media_yt: '-', media_x: '-', media_tiktok: '-', foto: '',
             };
+            this.gudepFoto = null;
+            this.$nextTick(() => {
+                if (this.$refs.gudepFotoInput) {
+                    this.$refs.gudepFotoInput.value = '';
+                }
+            });
             this.modals.gudep = true;
+        },
+        handleGudepFotoChange(event) {
+            this.gudepFoto = event.target.files?.[0] || null;
         },
         async saveGudep() {
             const isEdit = Boolean(this.forms.gudep.id_gudep);
             const url = isEdit ? `${config.routes.gudeps}/${this.forms.gudep.id_gudep}` : config.routes.gudeps;
-            await this.submitJson(url, isEdit ? 'PUT' : 'POST', this.forms.gudep, () => {
+            await this.submitMultipartForm(url, isEdit ? 'PUT' : 'POST', this.forms.gudep, this.gudepFoto, () => {
                 this.modals.gudep = false;
                 this.loadGudeps(this.gudepMeta.current_page);
                 this.loadOverview();
             });
+        },
+        async submitMultipartForm(url, method, payload, fotoFile, onSuccess) {
+            try {
+                const formData = new FormData();
+                if (method === 'PUT') {
+                    formData.append('_method', 'PUT');
+                }
+                Object.entries(payload || {}).forEach(([key, value]) => {
+                    if (key === 'foto') {
+                        return;
+                    }
+                    if (value !== null && value !== undefined) {
+                        formData.append(key, value);
+                    }
+                });
+                if (fotoFile) {
+                    formData.append('foto', fotoFile);
+                }
+
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': config.csrfToken,
+                    },
+                    body: formData,
+                });
+                const json = await res.json();
+                if (!res.ok) {
+                    const firstErr = json.errors ? Object.values(json.errors)[0][0] : (json.message || 'Gagal menyimpan data.');
+                    this.showToast(firstErr, 'error');
+                    return;
+                }
+                this.showToast(json.message || 'Data berhasil disimpan.');
+                if (onSuccess) {
+                    onSuccess(json);
+                }
+            } catch (e) {
+                this.showToast('Terjadi kesalahan jaringan saat menyimpan data.', 'error');
+            }
         },
 
         openPengurusGudepModal(row = null) {
@@ -2545,21 +3081,27 @@ function adminPortalApp(config) {
             this.forms.pengurusGudep = row ? {
                 id_gudepsdm: row.id_gudepsdm,
                 id_gudep: String(row.id_gudep || firstGudepId),
+                id_anggota: row.id_anggota ? String(row.id_anggota) : '',
                 id_pandujab: String(row.id_pandujab || '1'),
                 no_nia: row.no_nia || '-',
                 name_gudepsdm: row.nama || '',
                 order_gudepsdm: row.urutan ?? 1,
                 comt_gudepsdm: row.keterangan || '-',
+                foto: row.foto ?? '',
             } : {
                 id_gudepsdm: null,
                 id_gudep: firstGudepId,
+                id_anggota: '',
                 id_pandujab: '1',
                 no_nia: '-',
                 name_gudepsdm: '',
                 order_gudepsdm: 1,
                 comt_gudepsdm: '-',
+                foto: '',
             };
             this.pengurusGudepFoto = null;
+            this.pengurusAnggotaDropdownOpen = false;
+            this.loadPengurusAnggotaOptions(row?.nama || '');
             if (this.$refs.pengurusGudepFotoInput) {
                 this.$refs.pengurusGudepFotoInput.value = '';
             }

@@ -66,7 +66,14 @@
             </div>
 
             <!-- Compact Avatar Account & Action Menu -->
-            <div class="relative shrink-0" x-data="{ accountMenuOpen: false }" @keydown.escape.window="accountMenuOpen = false">
+            <div class="flex items-center gap-2.5 shrink-0">
+                @if($user->role === 'kwarcab')
+                    <a href="{{ route('dashboard') }}" class="px-3 py-1.5 rounded-xl bg-amberScout-400/15 hover:bg-amberScout-400/25 border border-amberScout-400/40 text-amberScout-200 text-xs font-bold transition-colors inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        <span>Kembali ke Admin</span>
+                    </a>
+                @endif
+                <div class="relative shrink-0" x-data="{ accountMenuOpen: false }" @keydown.escape.window="accountMenuOpen = false">
                 <button
                     type="button"
                     @click="accountMenuOpen = !accountMenuOpen"
@@ -107,6 +114,7 @@
                             <span>Keluar</span>
                         </button>
                     </form>
+                </div>
                 </div>
             </div>
         </div>
@@ -167,7 +175,12 @@
                         <!-- Identitas Card -->
                         <div class="xl:col-span-4 h-full rounded-2xl bg-[#241A12] border border-white/10 p-4 sm:p-5 flex flex-col justify-between gap-4 text-xs">
                             <div class="rounded-xl bg-[#17110C] border border-white/10 p-4 flex items-center justify-center">
-                                <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Smart Scout" class="h-28 w-auto object-contain">
+                                <template x-if="profile.instansi?.foto && profile.instansi.foto !== '-'">
+                                    <img :src="`/storage/${profile.instansi.foto}`" :alt="profile.instansi?.name_instansi || 'Foto Kwartir'" class="w-full h-36 object-cover rounded-xl">
+                                </template>
+                                <template x-if="!profile.instansi?.foto || profile.instansi.foto === '-'">
+                                    <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Smart Scout" class="h-28 w-auto object-contain">
+                                </template>
                             </div>
                             <dl class="divide-y divide-white/10 flex-1 flex flex-col justify-center">
                                 <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Nomor SK</dt><dd class="text-white font-bold text-right" x-text="profile.instansi?.no_sk || '-'"></dd></div>
@@ -555,6 +568,7 @@ function satuDataApp(config) {
         },
 
         resolveLeaderPhoto(p) {
+            if (p?.foto && p.foto !== '-') return `/storage/${p.foto}`;
             const jab = String(p.jabatan || '').toLowerCase();
             if (jab.includes('wakil') && jab.includes('mabicab')) return '{{ asset('images/leaders/waka_mabicab.png') }}';
             if (jab.includes('sekretaris') && jab.includes('mabicab')) return '{{ asset('images/leaders/sek_mabicab.png') }}';
