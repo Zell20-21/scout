@@ -1643,8 +1643,8 @@
                     class="w-full text-xs text-scout-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amberScout-400 file:text-scout-950 hover:file:bg-amberScout-200 cursor-pointer"
                 >
                 <p class="text-[11px] text-scout-400">
-                    <span x-show="activeTab === 'anggota_dewasa'">Kolom Dewasa: Kecamatan, Desa / Kelurahan, Kwartir, Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>), Alamat, Email, Telpon, Status, Jenjang, Unit Tugas, Masa Bakti, Pendidikan Kepramukaan, Keterangan.</span>
-                    <span x-show="activeTab !== 'anggota_dewasa'">Kolom Muda: Kecamatan, Desa / Kelurahan, Kwartir, Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>), Alamat, Email, Telpon, Status, Jenjang, Gudep, Tahun Masuk, Tingkat SKU, Jumlah SKK, Keterangan.</span>
+                    <span x-show="activeTab === 'anggota_dewasa'">Kolom Dewasa: Kecamatan, Desa / Kelurahan, Kwartir, Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>), Alamat, Email, Telpon, Jenjang, Unit Tugas, Masa Bakti, Pendidikan Kepramukaan, Keterangan.</span>
+                    <span x-show="activeTab !== 'anggota_dewasa'">Kolom Muda: Kecamatan, Desa / Kelurahan, Kwartir, Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>), Alamat, Email, Telpon, Jenjang, Gudep, Tahun Masuk, Tingkat SKU, Jumlah SKK, Keterangan.</span>
                 </p>
             </div>
 

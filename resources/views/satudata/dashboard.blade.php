@@ -4,6 +4,25 @@
 
 @push('styles')
 <style>
+    .satudata-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(245, 196, 81, 0.35) rgba(23, 17, 12, 0.65);
+    }
+    .satudata-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    .satudata-scroll::-webkit-scrollbar-track {
+        background: rgba(23, 17, 12, 0.65);
+        border-radius: 9999px;
+    }
+    .satudata-scroll::-webkit-scrollbar-thumb {
+        background: rgba(181, 147, 111, 0.45);
+        border-radius: 9999px;
+    }
+    .satudata-scroll::-webkit-scrollbar-thumb:hover {
+        background: rgba(245, 196, 81, 0.75);
+    }
     @page { size: A4 landscape; margin: 12mm; }
     @media print {
         .no-print, header, aside, footer, button, input, select { display: none !important; }
@@ -46,42 +65,75 @@
                 </a>
             </div>
 
-            <div class="flex items-center gap-3">
-                <div class="hidden md:block text-right pr-3 border-r border-white/10">
-                    <div class="text-xs font-extrabold text-white">{{ $user->instansi ?? $user->name }}</div>
-                    <div class="text-[10px] font-mono text-amberScout-400">SATU DATA</div>
+            <!-- Compact Avatar Account & Action Menu -->
+            <div class="relative shrink-0" x-data="{ accountMenuOpen: false }" @keydown.escape.window="accountMenuOpen = false">
+                <button
+                    type="button"
+                    @click="accountMenuOpen = !accountMenuOpen"
+                    :aria-expanded="accountMenuOpen"
+                    aria-label="Menu Akun & Navigasi"
+                    title="{{ $user->instansi ?? $user->name }}"
+                    class="w-9 h-9 rounded-full bg-amberScout-400/15 hover:bg-amberScout-400/25 border border-amberScout-400/40 text-amberScout-300 hover:text-amberScout-200 transition-colors inline-flex items-center justify-center"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                </button>
+
+                <div
+                    x-show="accountMenuOpen"
+                    x-transition
+                    x-cloak
+                    @click.outside="accountMenuOpen = false"
+                    class="absolute right-0 mt-2 w-60 rounded-2xl bg-[#241A12] border border-white/15 shadow-2xl p-2 space-y-1 z-50"
+                >
+                    <div class="px-3 py-2 rounded-xl bg-[#17110C]/80 border border-white/10">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+                            <span class="text-xs font-extrabold text-white truncate">{{ $user->instansi ?? $user->name }}</span>
+                        </div>
+                        <div class="text-[10px] font-mono text-amberScout-400 truncate mt-0.5 pl-4">SATU DATA</div>
+                    </div>
+
+                    <a href="{{ route('home') }}" class="w-full px-3 py-2 rounded-xl hover:bg-white/10 text-xs font-semibold text-scout-200 hover:text-white transition-colors flex items-center gap-2">
+                        <svg class="w-4 h-4 text-scout-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        <span>Beranda</span>
+                    </a>
+
+                    <form action="{{ route('portal.logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="w-full px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 text-xs font-bold transition-colors flex items-center gap-2 text-left">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                            <span>Keluar</span>
+                        </button>
+                    </form>
                 </div>
-                <a href="{{ route('home') }}" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-scout-200 hover:text-white transition">Beranda</a>
-                <form action="{{ route('portal.logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-200 text-xs font-bold transition">Keluar</button>
-                </form>
             </div>
         </div>
     </header>
 
     <!-- Main Layout: Sidebar (Kwarcab + 40 Kwarran) + Profile Workspace -->
-    <div class="print-surface flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-5 flex flex-col lg:flex-row gap-5">
+    <div class="print-surface flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
 
         <!-- Left Sidebar: PROFIL KWARCAB + 40 KWARRAN -->
-        <aside :class="sidebarOpen ? 'block' : 'hidden lg:block'" class="no-print w-full lg:w-[250px] shrink-0">
-            <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-2.5 space-y-1.5 lg:sticky lg:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+        <aside :class="sidebarOpen ? 'block' : 'hidden lg:block'" class="no-print w-full lg:w-[245px] shrink-0">
+            <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-3 space-y-1.5 lg:sticky lg:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto satudata-scroll">
                 @foreach($sidebarInstansi as $item)
                     <button
                         type="button"
                         @click="selectInstansi({{ (int) $item->id_instansi }})"
                         :class="!gudepProfile && Number(selectedInstansiId) === {{ (int) $item->id_instansi }}
                             ? 'bg-amberScout-400 text-scout-950 border-amberScout-400 font-extrabold shadow-sm'
-                            : 'bg-[#241A12] hover:bg-white/10 text-scout-200 border-white/10 font-bold'"
-                        class="w-full px-3 py-2 rounded-xl border text-[11px] tracking-wide text-center transition-all"
+                            : 'bg-[#241A12] hover:bg-white/10 text-scout-200 border-white/10 font-semibold'"
+                        class="w-full px-3.5 py-2.5 rounded-xl border text-[11px] tracking-wide text-left transition-all"
                     >
                         {{ $item->cat_instansi === 'KWARCAB' ? 'PROFIL KWARCAB' : $item->name_instansi }}
                     </button>
                 @endforeach
 
-                <form action="{{ route('portal.logout') }}" method="POST" class="pt-1">
+                <form action="{{ route('portal.logout') }}" method="POST" class="pt-2">
                     @csrf
-                    <button type="submit" class="w-full px-3 py-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 text-[11px] font-extrabold tracking-wide text-center transition">
+                    <button type="submit" class="w-full px-3.5 py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 text-[11px] font-extrabold tracking-wide text-center transition">
                         KELUAR
                     </button>
                 </form>
@@ -89,7 +141,7 @@
         </aside>
 
         <!-- Right Main Workspace -->
-        <main class="flex-1 min-w-0 space-y-5">
+        <main class="flex-1 min-w-0 space-y-6">
 
             <!-- Error State -->
             <div x-show="errorMessage" x-cloak class="rounded-2xl bg-rose-500/15 border border-rose-500/30 p-4 text-xs font-bold text-rose-200 flex items-center justify-between gap-3">
@@ -105,40 +157,65 @@
             <!-- ==================== VIEW A: PROFIL KWARCAB / PROFIL KWARRAN ==================== -->
             <div x-show="!loading && !gudepProfile" class="space-y-5">
                 <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-6">
-                    <div class="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                            <h1 class="text-xl font-extrabold text-white tracking-tight" x-text="profile.is_kwarcab ? 'PROFIL KWARTIR CABANG' : ('PROFIL ' + (profile.instansi?.name_instansi || 'KWARRAN'))"></h1>
-                            <p class="text-xs italic text-amberScout-400 mt-0.5">KABUPATEN BOGOR</p>
-                        </div>
-                        <span class="px-3 py-1 rounded-xl bg-[#241A12] border border-white/10 text-xs font-mono text-emerald-300" x-text="profile.instansi?.status_aktif || 'AKTIF'"></span>
+                    <div class="border-b border-white/10 pb-4">
+                        <h1 class="text-xl font-extrabold text-white tracking-tight" x-text="profile.is_kwarcab ? 'PROFIL KWARTIR CABANG' : ('PROFIL ' + (profile.instansi?.name_instansi || 'KWARRAN'))"></h1>
+                        <p class="text-xs italic text-amberScout-400 mt-0.5">KABUPATEN BOGOR</p>
                     </div>
 
-                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-
-                        <!-- LEFT 4 COLS: Identitas Instansi + GUDEP + KELOMPOK GUDEP AKTIF -->
-                        <div class="xl:col-span-4 space-y-5">
-                            <!-- Identitas Card -->
-                            <div class="rounded-2xl bg-[#241A12] border border-white/10 p-4 space-y-3 text-xs">
-                                <div class="rounded-xl bg-[#17110C] border border-white/10 p-4 flex items-center justify-center">
-                                    <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Smart Scout" class="h-28 w-auto object-contain">
-                                </div>
-                                <dl class="divide-y divide-white/10">
-                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Nomor SK</dt><dd class="text-white font-bold text-right" x-text="profile.instansi?.no_sk || '-'"></dd></div>
-                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Masa Bakti</dt><dd class="text-white font-bold font-mono" x-text="`${profile.instansi?.masabakti_start || 2025} - ${profile.instansi?.masabakti_end || 2030}`"></dd></div>
-                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Status</dt><dd class="text-emerald-400 font-bold" x-text="profile.instansi?.status_aktif || 'AKTIF'"></dd></div>
-                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Wilayah</dt><dd class="text-amberScout-300 font-bold" x-text="profile.instansi?.wilayah || '-'"></dd></div>
-                                    <div class="py-2 space-y-0.5"><dt class="text-scout-400 font-semibold">Alamat</dt><dd class="text-scout-200 leading-relaxed" x-text="profile.instansi?.addr_instansi || '-'"></dd></div>
-                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Telp.</dt><dd class="text-white font-mono" x-text="profile.instansi?.telp_instansi || '-'"></dd></div>
-                                    <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Email</dt><dd class="text-scout-200 break-all text-right" x-text="profile.instansi?.mail_instansi || '-'"></dd></div>
-                                </dl>
+                    <!-- ROW 1: Identitas Instansi + Pimpinan & Pengurus (Equal Height) -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+                        <!-- Identitas Card -->
+                        <div class="xl:col-span-4 h-full rounded-2xl bg-[#241A12] border border-white/10 p-4 sm:p-5 flex flex-col justify-between gap-4 text-xs">
+                            <div class="rounded-xl bg-[#17110C] border border-white/10 p-4 flex items-center justify-center">
+                                <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Smart Scout" class="h-28 w-auto object-contain">
                             </div>
+                            <dl class="divide-y divide-white/10 flex-1 flex flex-col justify-center">
+                                <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Nomor SK</dt><dd class="text-white font-bold text-right" x-text="profile.instansi?.no_sk || '-'"></dd></div>
+                                <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Masa Bakti</dt><dd class="text-white font-bold font-mono" x-text="`${profile.instansi?.masabakti_start || 2025} - ${profile.instansi?.masabakti_end || 2030}`"></dd></div>
+                                <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Status</dt><dd class="text-emerald-400 font-bold" x-text="profile.instansi?.status_aktif || 'AKTIF'"></dd></div>
+                                <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Wilayah</dt><dd class="text-amberScout-300 font-bold" x-text="profile.instansi?.wilayah || '-'"></dd></div>
+                                <div class="py-2 space-y-0.5"><dt class="text-scout-400 font-semibold">Alamat</dt><dd class="text-scout-200 leading-relaxed" x-text="profile.instansi?.addr_instansi || '-'"></dd></div>
+                                <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Telp.</dt><dd class="text-white font-mono" x-text="profile.instansi?.telp_instansi || '-'"></dd></div>
+                                <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Email</dt><dd class="text-scout-200 break-all text-right" x-text="profile.instansi?.mail_instansi || '-'"></dd></div>
+                            </dl>
+                        </div>
 
-                            <!-- GUDEP Summary Card -->
-                            <div class="rounded-2xl bg-[#241A12] border border-emerald-500/30 overflow-hidden">
-                                <div class="bg-emerald-600/25 border-b border-emerald-500/30 py-2 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-emerald-300">
-                                    GUDEP
-                                </div>
-                                <div class="p-4 space-y-3">
+                        <!-- PIMPINAN & PENGURUS -->
+                        <div class="xl:col-span-8 h-full rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden flex flex-col">
+                            <div class="bg-[#2B1F16] border-b border-white/10 py-3 px-5 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400" x-text="profile.is_kwarcab ? 'PIMPINAN & PENGURUS KWARCAB' : 'PENGURUS & MABIRAN'"></div>
+                            <div class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-3.5 flex-1 content-start max-h-[420px] overflow-y-auto satudata-scroll">
+                                <template x-for="p in (profile.pengurus || [])" :key="p.id_kwartirsdm">
+                                    <div class="rounded-xl bg-[#17110C] border border-white/10 p-3 flex flex-col items-center text-center space-y-2">
+                                        <div class="w-16 h-20 rounded-xl overflow-hidden bg-[#241A12] border border-white/15 flex items-center justify-center">
+                                            <template x-if="resolveLeaderPhoto(p)">
+                                                <img :src="resolveLeaderPhoto(p)" :alt="p.nama" class="w-full h-full object-cover object-top">
+                                            </template>
+                                            <template x-if="!resolveLeaderPhoto(p)">
+                                                <svg class="w-10 h-10 text-scout-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                                            </template>
+                                        </div>
+                                        <div>
+                                            <div class="text-xs font-bold text-white leading-snug" x-text="p.nama"></div>
+                                            <div class="text-[10px] font-semibold text-amberScout-400 uppercase mt-0.5" x-text="p.jabatan || 'PENGURUS'"></div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template x-if="(profile.pengurus || []).length === 0">
+                                    <div class="col-span-full text-center text-xs text-scout-400 py-8">Belum ada data pengurus tercatat.</div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROW 2: GUDEP + ANGGOTA (Equal Height) -->
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+                        <!-- GUDEP Summary Card -->
+                        <div class="xl:col-span-4 h-full rounded-2xl bg-[#241A12] border border-emerald-500/30 overflow-hidden flex flex-col">
+                            <div class="bg-emerald-600/25 border-b border-emerald-500/30 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                                GUDEP
+                            </div>
+                            <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
+                                <div class="space-y-3">
                                     <div class="rounded-xl bg-[#17110C] border border-white/10 p-3">
                                         <div class="text-2xl font-extrabold text-white tabular-nums" x-text="formatNum(profile.gudep_stats?.total)"></div>
                                         <div class="text-[11px] text-scout-400 font-semibold">Jumlah Gugus Depan</div>
@@ -151,85 +228,62 @@
                                         <div class="text-2xl font-extrabold text-scout-300 tabular-nums" x-text="formatNum(profile.gudep_stats?.tidak_aktif)"></div>
                                         <div class="text-[11px] text-scout-400 font-semibold" x-text="`Gudep Tidak Aktif (${profile.gudep_stats?.tidak_aktif_pct ?? 0}%)`"></div>
                                     </div>
+                                </div>
 
-                                    <!-- KELOMPOK GUDEP AKTIF -->
-                                    <div class="pt-2 space-y-2.5">
-                                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-center text-amberScout-400">KELOMPOK GUDEP AKTIF</div>
-                                        <template x-for="kg in (profile.gudep_stats?.kelompok || [])" :key="kg.label">
-                                            <div class="grid grid-cols-12 items-center gap-2 text-[11px]">
-                                                <div class="col-span-4 text-scout-200 font-semibold" x-text="kg.label"></div>
-                                                <div class="col-span-5 h-4 rounded bg-[#17110C] overflow-hidden">
-                                                    <div class="h-full bg-emerald-500 text-[9px] font-bold text-scout-950 flex items-center justify-center" :style="`width: ${Math.max(12, kg.pct)}%`" x-text="`${kg.pct}%`"></div>
+                                <!-- KELOMPOK GUDEP AKTIF -->
+                                <div class="pt-3 border-t border-white/10 space-y-2.5">
+                                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-center text-amberScout-400">KELOMPOK GUDEP AKTIF</div>
+                                    <template x-for="kg in (profile.gudep_stats?.kelompok || [])" :key="kg.label">
+                                        <div class="rounded-xl bg-[#17110C] border border-white/10 px-3 py-2 space-y-1.5 text-[11px]">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-scout-200 font-semibold truncate" x-text="kg.label"></span>
+                                                <div class="flex items-center gap-2 shrink-0 tabular-nums">
+                                                    <span class="text-[10px] text-scout-400 font-mono" x-text="`${kg.aktif}/${kg.total}`"></span>
+                                                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-300" x-text="`${kg.pct}%`"></span>
                                                 </div>
-                                                <div class="col-span-3 text-right text-[10px] text-scout-300 font-mono" x-text="`${kg.aktif}/${kg.total}`"></div>
                                             </div>
-                                        </template>
-                                    </div>
+                                            <div class="h-1.5 rounded-full bg-[#241A12] overflow-hidden">
+                                                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" :style="`width: ${kg.pct > 0 ? Math.max(2, kg.pct) : 0}%`"></div>
+                                            </div>
+                                        </div>
+                                    </template>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- RIGHT 8 COLS: PIMPINAN + ANGGOTA + MAP & TABLE -->
-                        <div class="xl:col-span-8 space-y-5">
-
-                            <!-- PIMPINAN & PENGURUS -->
-                            <div class="rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden">
-                                <div class="bg-[#2B1F16] border-b border-white/10 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400" x-text="profile.is_kwarcab ? 'PIMPINAN & PENGURUS KWARCAB' : 'PENGURUS & MABIRAN'"></div>
-                                <div class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-96 overflow-y-auto">
-                                    <template x-for="p in (profile.pengurus || [])" :key="p.id_kwartirsdm">
-                                        <div class="rounded-xl bg-[#17110C] border border-white/10 p-3 flex flex-col items-center text-center space-y-2">
-                                            <div class="w-16 h-20 rounded-xl overflow-hidden bg-[#241A12] border border-white/15 flex items-center justify-center">
-                                                <template x-if="resolveLeaderPhoto(p)">
-                                                    <img :src="resolveLeaderPhoto(p)" :alt="p.nama" class="w-full h-full object-cover object-top">
-                                                </template>
-                                                <template x-if="!resolveLeaderPhoto(p)">
-                                                    <svg class="w-10 h-10 text-scout-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-                                                </template>
-                                            </div>
-                                            <div>
-                                                <div class="text-xs font-bold text-white leading-snug" x-text="p.nama"></div>
-                                                <div class="text-[10px] font-semibold text-amberScout-400 uppercase mt-0.5" x-text="p.jabatan || 'PENGURUS'"></div>
-                                            </div>
-                                        </div>
-                                    </template>
-                                    <template x-if="(profile.pengurus || []).length === 0">
-                                        <div class="col-span-full text-center text-xs text-scout-400 py-4">Belum ada data pengurus tercatat.</div>
-                                    </template>
-                                </div>
+                        <!-- ANGGOTA SUMMARY + MUDA/DEWASA BARS -->
+                        <div class="xl:col-span-8 h-full rounded-2xl bg-[#241A12] border border-sky-500/30 overflow-hidden flex flex-col">
+                            <div class="bg-sky-600/25 border-b border-sky-500/30 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                                ANGGOTA
                             </div>
-
-                            <!-- ANGGOTA SUMMARY + MUDA/DEWASA BARS -->
-                            <div class="rounded-2xl bg-[#241A12] border border-sky-500/30 overflow-hidden">
-                                <div class="bg-sky-600/25 border-b border-sky-500/30 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-sky-300">
-                                    ANGGOTA
-                                </div>
-                                <div class="p-4 space-y-4">
-                                    <div class="grid grid-cols-3 gap-3">
-                                        <div class="rounded-xl bg-[#17110C] border border-white/10 p-3">
-                                            <div class="text-2xl font-extrabold text-white tabular-nums" x-text="formatNum(profile.anggota_stats?.total)"></div>
-                                            <div class="text-[11px] text-scout-400 font-semibold">Jumlah Anggota</div>
-                                        </div>
-                                        <div class="rounded-xl bg-[#17110C] border border-white/10 p-3">
-                                            <div class="text-2xl font-extrabold text-emerald-400 tabular-nums" x-text="formatNum(profile.anggota_stats?.aktif)"></div>
-                                            <div class="text-[11px] text-scout-300 font-semibold">Anggota Aktif</div>
-                                        </div>
-                                        <div class="rounded-xl bg-[#17110C] border border-white/10 p-3">
-                                            <div class="text-2xl font-extrabold text-scout-300 tabular-nums" x-text="formatNum(profile.anggota_stats?.tidak_aktif)"></div>
-                                            <div class="text-[11px] text-scout-400 font-semibold">Anggota Tidak Aktif</div>
-                                        </div>
+                            <div class="p-4 sm:p-5 space-y-4 flex-1 flex flex-col justify-between">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div class="rounded-xl bg-[#17110C] border border-white/10 p-3.5">
+                                        <div class="text-2xl font-extrabold text-white tabular-nums" x-text="formatNum(profile.anggota_stats?.total)"></div>
+                                        <div class="text-[11px] text-scout-400 font-semibold">Jumlah Anggota</div>
                                     </div>
+                                    <div class="rounded-xl bg-[#17110C] border border-white/10 p-3.5">
+                                        <div class="text-2xl font-extrabold text-emerald-400 tabular-nums" x-text="formatNum(profile.anggota_stats?.aktif)"></div>
+                                        <div class="text-[11px] text-scout-300 font-semibold">Anggota Aktif</div>
+                                    </div>
+                                    <div class="rounded-xl bg-[#17110C] border border-white/10 p-3.5">
+                                        <div class="text-2xl font-extrabold text-scout-300 tabular-nums" x-text="formatNum(profile.anggota_stats?.tidak_aktif)"></div>
+                                        <div class="text-[11px] text-scout-400 font-semibold">Anggota Tidak Aktif</div>
+                                    </div>
+                                </div>
 
-                                    <!-- ANGGOTA MUDA & ANGGOTA DEWASA -->
+                                <!-- ANGGOTA MUDA & ANGGOTA DEWASA -->
+                                <div class="space-y-4">
                                     <template x-for="group in [{ title: 'ANGGOTA MUDA', data: profile.anggota_stats?.muda }, { title: 'ANGGOTA DEWASA', data: profile.anggota_stats?.dewasa }]" :key="group.title">
-                                        <div class="rounded-xl bg-[#17110C] border border-white/10 p-3.5 space-y-2">
-                                            <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider border-b border-white/10 pb-1.5">
+                                        <div class="rounded-xl bg-[#17110C] border border-white/10 p-4 space-y-2.5">
+                                            <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider border-b border-white/10 pb-2">
                                                 <span class="text-sky-400">Putra</span>
                                                 <span class="text-amberScout-400" x-text="group.title"></span>
                                                 <span class="text-rose-400">Putri</span>
                                             </div>
                                             <template x-for="row in (group.data?.rows || [])" :key="row.label">
-                                                <div class="grid grid-cols-12 items-center gap-2 text-[11px]">
-                                                    <div class="col-span-2 text-right font-mono text-scout-300" x-text="`${row.putra} (${row.putra_pct}%)`"></div>
+                                                <div class="grid grid-cols-12 items-center gap-2.5 text-[11px]">
+                                                    <div class="col-span-2 text-right font-mono text-scout-300 tabular-nums" x-text="`${row.putra} (${row.putra_pct}%)`"></div>
                                                     <div class="col-span-3 h-3 rounded bg-[#241A12] overflow-hidden flex justify-end">
                                                         <div class="h-full bg-sky-500" :style="`width: ${Math.min(100, row.putra_pct * 2)}%`"></div>
                                                     </div>
@@ -237,16 +291,18 @@
                                                     <div class="col-span-3 h-3 rounded bg-[#241A12] overflow-hidden">
                                                         <div class="h-full bg-rose-500" :style="`width: ${Math.min(100, row.putri_pct * 2)}%`"></div>
                                                     </div>
-                                                    <div class="col-span-2 font-mono text-scout-300" x-text="`${row.putri} (${row.putri_pct}%)`"></div>
+                                                    <div class="col-span-2 font-mono text-scout-300 tabular-nums" x-text="`${row.putri} (${row.putri_pct}%)`"></div>
                                                 </div>
                                             </template>
                                         </div>
                                     </template>
                                 </div>
                             </div>
+                        </div>
+                    </div>
 
-                            <!-- DATA KWARRAN / DATA GUDEP + MAP -->
-                            <div class="rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden">
+                    <!-- ROW 3: DATA KWARRAN / DATA GUDEP + MAP (Full Width) -->
+                    <div class="rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden">
                                 <div class="bg-[#2B1F16] border-b border-white/10 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400" x-text="profile.is_kwarcab ? 'DATA KWARRAN' : 'DATA GUDEP (KLIK UNTUK PROFIL GUDEP)'"></div>
                                 <div class="p-4 space-y-4">
                                     <div class="no-print relative z-0 rounded-xl overflow-hidden border border-white/10">
@@ -272,27 +328,29 @@
 
                                     <!-- Table for KWARCAB (40 Kwarran) -->
                                     <template x-if="profile.is_kwarcab">
-                                        <div class="overflow-x-auto border border-white/10 rounded-xl bg-[#17110C]">
-                                            <table class="print-data-table min-w-full divide-y divide-white/10 text-xs">
-                                                <thead class="bg-[#17110C] text-amberScout-400 uppercase font-extrabold">
+                                        <div class="overflow-x-auto satudata-scroll border border-white/10 rounded-xl bg-[#17110C]">
+                                            <table class="print-data-table min-w-full divide-y divide-white/10 text-xs whitespace-nowrap">
+                                                <thead class="bg-[#1B140E] text-amberScout-400 uppercase font-extrabold">
                                                     <tr>
-                                                        <th class="px-3 py-2.5 text-left">#</th>
-                                                        <th class="px-3 py-2.5 text-left">Wilayah</th>
-                                                        <th class="px-3 py-2.5 text-left">Kwartir</th>
-                                                        <th class="px-3 py-2.5 text-left">Alamat</th>
-                                                        <th class="px-3 py-2.5 text-left">Telpon</th>
-                                                        <th class="px-3 py-2.5 text-left">Status</th>
+                                                        <th class="px-3.5 py-3 text-left">#</th>
+                                                        <th class="px-3.5 py-3 text-left">Wilayah</th>
+                                                        <th class="px-3.5 py-3 text-left">Kwartir</th>
+                                                        <th class="px-3.5 py-3 text-left">Alamat</th>
+                                                        <th class="px-3.5 py-3 text-left">Telpon</th>
+                                                        <th class="px-3.5 py-3 text-left">Status</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="divide-y divide-white/10">
                                                     <template x-for="(row, idx) in paginatedRows()" :key="'kw-' + row.id_instansi">
                                                         <tr @click="selectInstansi(row.id_instansi)" class="cursor-pointer hover:bg-white/[0.04]">
-                                                            <td class="px-3 py-2 font-mono text-scout-400" x-text="((currentPage - 1) * pageSize) + idx + 1"></td>
-                                                            <td class="px-3 py-2 text-scout-300" x-text="row.wilayah || '-'"></td>
-                                                            <td class="px-3 py-2 font-bold text-amberScout-300 underline" x-text="row.name_instansi"></td>
-                                                            <td class="px-3 py-2 text-scout-300 max-w-xs" x-text="row.addr_instansi || '-'"></td>
-                                                            <td class="px-3 py-2 font-mono text-scout-300" x-text="row.telp_instansi || '-'"></td>
-                                                            <td class="px-3 py-2 text-emerald-400 font-bold" x-text="row.status_aktif"></td>
+                                                            <td class="px-3.5 py-2.5 font-mono text-scout-400" x-text="((currentPage - 1) * pageSize) + idx + 1"></td>
+                                                            <td class="px-3.5 py-2.5 text-scout-300" x-text="row.wilayah || '-'"></td>
+                                                            <td class="px-3.5 py-2.5 font-bold text-amberScout-300 underline underline-offset-2" x-text="row.name_instansi"></td>
+                                                            <td class="px-3.5 py-2.5 text-scout-300" x-text="row.addr_instansi || '-'"></td>
+                                                            <td class="px-3.5 py-2.5 font-mono text-scout-300" x-text="row.telp_instansi || '-'"></td>
+                                                            <td class="px-3.5 py-2.5">
+                                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold" :class="row.status_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'" x-text="row.status_aktif"></span>
+                                                            </td>
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -302,27 +360,29 @@
 
                                     <!-- Table for KWARRAN (Gudep List -> Click opens PROFIL GUDEP) -->
                                     <template x-if="!profile.is_kwarcab">
-                                        <div class="overflow-x-auto border border-white/10 rounded-xl bg-[#17110C]">
-                                            <table class="print-data-table min-w-full divide-y divide-white/10 text-xs">
-                                                <thead class="bg-[#17110C] text-amberScout-400 uppercase font-extrabold">
+                                        <div class="overflow-x-auto satudata-scroll border border-white/10 rounded-xl bg-[#17110C]">
+                                            <table class="print-data-table min-w-full divide-y divide-white/10 text-xs whitespace-nowrap">
+                                                <thead class="bg-[#1B140E] text-amberScout-400 uppercase font-extrabold">
                                                     <tr>
-                                                        <th class="px-3 py-2.5 text-left">#</th>
-                                                        <th class="px-3 py-2.5 text-left">Gudep</th>
-                                                        <th class="px-3 py-2.5 text-left">No. Pa / Pi</th>
-                                                        <th class="px-3 py-2.5 text-left">Pangkalan</th>
-                                                        <th class="px-3 py-2.5 text-left">Jenjang</th>
-                                                        <th class="px-3 py-2.5 text-left">Status</th>
+                                                        <th class="px-3.5 py-3 text-left">#</th>
+                                                        <th class="px-3.5 py-3 text-left">Gudep</th>
+                                                        <th class="px-3.5 py-3 text-left">No. Pa / Pi</th>
+                                                        <th class="px-3.5 py-3 text-left">Pangkalan</th>
+                                                        <th class="px-3.5 py-3 text-left">Jenjang</th>
+                                                        <th class="px-3.5 py-3 text-left">Status</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="divide-y divide-white/10">
                                                     <template x-for="(row, idx) in paginatedRows()" :key="'gd-' + row.id_gudep">
                                                         <tr @click="selectGudep(row.id_gudep)" class="cursor-pointer hover:bg-white/[0.04]">
-                                                            <td class="px-3 py-2 font-mono text-scout-400" x-text="((currentPage - 1) * pageSize) + idx + 1"></td>
-                                                            <td class="px-3 py-2 font-bold text-amberScout-300 underline" x-text="row.name_gudep"></td>
-                                                            <td class="px-3 py-2 font-mono text-scout-300" x-text="`${row.no_gudep_pa || 0} / ${row.no_gudep_pi || 0}`"></td>
-                                                            <td class="px-3 py-2 text-scout-200" x-text="row.st_pangkalan"></td>
-                                                            <td class="px-3 py-2 text-scout-300" x-text="row.jenjang || '-'"></td>
-                                                            <td class="px-3 py-2 font-bold" :class="row.st_aktif === 'AKTIF' ? 'text-emerald-400' : 'text-scout-400'" x-text="row.st_aktif"></td>
+                                                            <td class="px-3.5 py-2.5 font-mono text-scout-400" x-text="((currentPage - 1) * pageSize) + idx + 1"></td>
+                                                            <td class="px-3.5 py-2.5 font-bold text-amberScout-300 underline underline-offset-2" x-text="row.name_gudep"></td>
+                                                            <td class="px-3.5 py-2.5 font-mono text-scout-300" x-text="`${row.no_gudep_pa || 0} / ${row.no_gudep_pi || 0}`"></td>
+                                                            <td class="px-3.5 py-2.5 text-scout-200" x-text="row.st_pangkalan"></td>
+                                                            <td class="px-3.5 py-2.5 text-scout-300" x-text="row.jenjang || '-'"></td>
+                                                            <td class="px-3.5 py-2.5">
+                                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold" :class="row.st_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'" x-text="row.st_aktif"></span>
+                                                            </td>
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -341,8 +401,6 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -454,9 +512,6 @@
         </main>
     </div>
 
-    <footer class="no-print border-t border-white/10 bg-[#17110C] py-4 px-4 text-center text-xs text-scout-400">
-        Bidang Komunikasi, Media dan Teknologi Informasi &middot; Kwarcab Kabupaten Bogor &copy; 2025 - {{ date('Y') }}
-    </footer>
 </div>
 
 @push('scripts')
