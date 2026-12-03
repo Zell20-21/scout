@@ -71,14 +71,7 @@
                     class="text-left p-3 sm:p-3.5 lg:p-4 rounded-2xl border transition-all active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
                 >
                     <div class="flex items-center justify-between gap-1.5">
-                        <span class="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
-                            <span
-                                class="w-2.5 h-2.5 rounded-sm flex-shrink-0 ring-1 ring-white/40"
-                                style="background-color: {{ $region['swatch'] }};"
-                                aria-hidden="true"
-                            ></span>
-                            <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider truncate">{{ $region['code'] }}</span>
-                        </span>
+                        <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider truncate">{{ $region['code'] }}</span>
                     </div>
                     <div class="mt-2.5 space-y-1 text-[11px]">
                         <div class="flex items-center justify-between gap-2">
@@ -366,10 +359,7 @@
                             >
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="min-w-0">
-                                        <div class="flex items-center gap-2">
-                                            <span class="w-2.5 h-2.5 rounded-sm flex-shrink-0 ring-1 ring-white/30" :style="'background-color: ' + getWilayahInfo(item.wilayah).border" aria-hidden="true"></span>
-                                            <h4 class="text-sm font-extrabold text-white uppercase truncate" x-text="item.nama"></h4>
-                                        </div>
+                                        <h4 class="text-sm font-extrabold text-white uppercase truncate" x-text="item.nama"></h4>
                                         <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
                                             <span class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/15 font-bold text-amberScout-200" x-text="item.wilayah"></span>
                                             <span class="text-scout-400 font-mono tabular-nums" x-text="item.kode_kwarran"></span>
@@ -432,11 +422,8 @@
                                     >
                                         <td class="py-2.5 px-3 font-mono text-[11px] font-semibold text-scout-400 tabular-nums" x-text="index + 1"></td>
                                         <td class="py-2.5 px-3">
-                                            <div class="flex items-center gap-2">
-                                                <span class="w-2.5 h-2.5 rounded-sm flex-shrink-0 ring-1 ring-white/25" :style="'background-color: ' + getWilayahInfo(item.wilayah).border" aria-hidden="true"></span>
-                                                <span class="font-extrabold text-white uppercase group-hover:text-amberScout-300 transition-colors" x-text="item.nama"></span>
-                                            </div>
-                                            <div class="mt-0.5 pl-[18px] flex items-center gap-2 text-[10px] text-scout-400">
+                                            <div class="font-extrabold text-white uppercase group-hover:text-amberScout-300 transition-colors" x-text="item.nama"></div>
+                                            <div class="mt-0.5 flex items-center gap-2 text-[10px] text-scout-400">
                                                 <span class="font-semibold text-amberScout-200" x-text="item.wilayah"></span>
                                                 <span class="font-mono" x-text="item.kode_kwarran"></span>
                                             </div>

@@ -79,10 +79,7 @@
                                 <div class="flex items-start sm:items-baseline justify-between gap-3">
                                     <div class="min-w-0">
                                         <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                                            <span class="inline-flex items-center gap-2">
-                                                <span class="w-2.5 h-2.5 rounded-sm flex-shrink-0 ring-1 ring-white/25" style="background-color: {{ $region['swatch'] }};" aria-hidden="true"></span>
-                                                <span class="text-sm font-extrabold text-white">{{ $region['key'] }}</span>
-                                            </span>
+                                            <span class="text-sm font-extrabold text-white">{{ $region['key'] }}</span>
                                             <span class="text-[11px] sm:text-xs text-scout-400">
                                                 Terbanyak: {{ $region['top_kwarran'] }} ({{ number_format($region['top_gudep']) }})
                                             </span>

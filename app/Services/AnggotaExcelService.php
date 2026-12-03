@@ -206,6 +206,7 @@ class AnggotaExcelService
 
         $matrix = [];
         foreach ($sheetXml->sheetData->row as $rowNode) {
+            $rowNumber = (int) ($rowNode['r'] ?? (count($matrix) + 1));
             $rowValues = [];
             foreach ($rowNode->c as $cellNode) {
                 $ref = (string) ($cellNode['r'] ?? '');
@@ -219,7 +220,7 @@ class AnggotaExcelService
                     $denseRow[] = trim((string) ($rowValues[$i] ?? ''));
                 }
                 if (implode('', $denseRow) !== '') {
-                    $matrix[] = $denseRow;
+                    $matrix[] = ['row_number' => $rowNumber, 'cells' => $denseRow];
                 }
             }
         }
@@ -233,12 +234,12 @@ class AnggotaExcelService
     }
 
     /**
-     * @param  list<list<string>>  $matrix
+     * @param  list<array{row_number: int, cells: list<string>}>  $matrix
      */
     private function detectJenisFromSheet(array $matrix, string $workbookXmlString): ?string
     {
         if ($matrix !== []) {
-            $firstRowText = strtoupper(implode(' ', $matrix[0]));
+            $firstRowText = strtoupper(implode(' ', $matrix[0]['cells']));
             if (str_contains($firstRowText, 'ANGGOTA MUDA')) {
                 return 'MUDA';
             }
@@ -287,14 +288,14 @@ class AnggotaExcelService
         $delimiter = substr_count($firstNonEmpty, ';') > substr_count($firstNonEmpty, ',') ? ';' : ',';
         $matrix = [];
 
-        foreach ($lines as $line) {
+        foreach ($lines as $lineIdx => $line) {
             if (trim($line) === '') {
                 continue;
             }
             $parsed = str_getcsv($line, $delimiter);
             $cleaned = array_map(static fn (?string $cell): string => trim((string) $cell), $parsed);
             if (implode('', $cleaned) !== '') {
-                $matrix[] = $cleaned;
+                $matrix[] = ['row_number' => $lineIdx + 1, 'cells' => $cleaned];
             }
         }
 
@@ -302,7 +303,7 @@ class AnggotaExcelService
     }
 
     /**
-     * @param  list<list<string>>  $matrix
+     * @param  list<array{row_number: int, cells: list<string>}>  $matrix
      * @return list<array<string, string>>
      */
     private function mapMatrixToAssociativeRows(array $matrix): array
@@ -313,7 +314,7 @@ class AnggotaExcelService
 
         $headerIndex = 0;
         foreach ($matrix as $idx => $candidateRow) {
-            $lowered = array_map(static fn (string $cell): string => strtolower(trim($cell)), $candidateRow);
+            $lowered = array_map(static fn (string $cell): string => strtolower(trim($cell)), $candidateRow['cells']);
             if (
                 in_array('nama lengkap', $lowered, true)
                 || in_array('name_anggota', $lowered, true)
@@ -329,19 +330,24 @@ class AnggotaExcelService
             return [];
         }
 
-        $rawHeaders = $matrix[$headerIndex];
+        $rawHeaders = $matrix[$headerIndex]['cells'];
         $headers = array_map(static fn (string $header): string => strtolower(trim($header)), $rawHeaders);
 
         $rows = [];
-        foreach ($dataRows as $row) {
-            $assoc = [];
+        foreach ($dataRows as $entry) {
+            $assoc = ['_row_number' => (string) $entry['row_number']];
+            $hasValue = false;
             foreach ($headers as $idx => $header) {
                 if ($header === '') {
                     continue;
                 }
-                $assoc[$header] = trim((string) ($row[$idx] ?? ''));
+                $cellVal = trim((string) ($entry['cells'][$idx] ?? ''));
+                if ($cellVal !== '') {
+                    $hasValue = true;
+                }
+                $assoc[$header] = $cellVal;
             }
-            if ($assoc !== []) {
+            if ($hasValue) {
                 $rows[] = $assoc;
             }
         }
@@ -527,12 +533,13 @@ class AnggotaExcelService
             .'<border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border>'
             .'</borders>'
             .'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-            .'<cellXfs count="5">'
+            .'<cellXfs count="6">'
             .'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
             .'<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'
             .'<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'
             .'<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
             .'<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>'
+            .'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'
             .'</cellXfs>'
             .'</styleSheet>';
     }
@@ -557,7 +564,7 @@ class AnggotaExcelService
         foreach ($columns as $idx => $heading) {
             $colNum = $idx + 1;
             $width = max(16, strlen($heading) + 6);
-            $colsXml .= "<col min=\"{$colNum}\" max=\"{$colNum}\" width=\"{$width}\" customWidth=\"1\"/>";
+            $colsXml .= "<col min=\"{$colNum}\" max=\"{$colNum}\" width=\"{$width}\" customWidth=\"1\" style=\"5\"/>";
 
             $ref = $this->indexToColumnLetter($idx).'2';
             $escapedHeading = htmlspecialchars($heading, ENT_XML1 | ENT_QUOTES, 'UTF-8');
@@ -567,6 +574,20 @@ class AnggotaExcelService
         $escapedBanner = htmlspecialchars($bannerText, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $bannerRowXml = "<row r=\"1\" ht=\"26\" customHeight=\"1\"><c r=\"A1\" t=\"inlineStr\" s=\"{$bannerStyle}\"><is><t>{$escapedBanner}</t></is></c></row>";
         $mergeCellsXml = "<mergeCells count=\"1\"><mergeCell ref=\"A1:{$lastColLetter}1\"/></mergeCells>";
+
+        $colLetters = [];
+        foreach ($columns as $idx => $unused) {
+            $colLetters[] = $this->indexToColumnLetter($idx);
+        }
+
+        $emptyBorderedRowsXml = '';
+        for ($rowNum = 3; $rowNum <= 1000; $rowNum++) {
+            $rowCells = '';
+            foreach ($colLetters as $letter) {
+                $rowCells .= "<c r=\"{$letter}{$rowNum}\" s=\"5\"/>";
+            }
+            $emptyBorderedRowsXml .= "<row r=\"{$rowNum}\">{$rowCells}</row>";
+        }
 
         $validations = [];
 
@@ -645,10 +666,12 @@ class AnggotaExcelService
 
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             .'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            .'<sheetViews><sheetView workbookViewId="0" showGridLines="1"/></sheetViews>'
             ."<cols>{$colsXml}</cols>"
             .'<sheetData>'
             .$bannerRowXml
             ."<row r=\"2\" ht=\"22\" customHeight=\"1\">{$cellsXml}</row>"
+            .$emptyBorderedRowsXml
             .'</sheetData>'
             .$mergeCellsXml
             .$validationsXml

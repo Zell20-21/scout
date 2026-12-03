@@ -4,6 +4,7 @@
 
 @push('styles')
 <style>
+    html { scroll-behavior: auto !important; }
     .admin-pie-slice { transition: transform 0.2s ease, opacity 0.2s ease; transform-origin: center; }
     .admin-pie-slice:hover { opacity: 0.88; transform: scale(1.025); }
     .gudep-cluster-badge {
@@ -39,6 +40,25 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+    .wilayah-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(245, 196, 81, 0.4) rgba(23, 17, 12, 0.7);
+    }
+    .wilayah-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    .wilayah-scroll::-webkit-scrollbar-track {
+        background: rgba(23, 17, 12, 0.7);
+        border-radius: 9999px;
+    }
+    .wilayah-scroll::-webkit-scrollbar-thumb {
+        background: rgba(181, 147, 111, 0.45);
+        border-radius: 9999px;
+    }
+    .wilayah-scroll::-webkit-scrollbar-thumb:hover {
+        background: rgba(245, 196, 81, 0.75);
     }
     @page {
         size: A4 landscape;
@@ -295,7 +315,7 @@
         <main class="space-y-6">
 
             <!-- ==================== TAB 1: INFORMASI PRAMUKA ==================== -->
-            <section x-show="activeTab === 'informasi'" class="space-y-6">
+            <section x-show="activeTab === 'informasi'" x-cloak class="space-y-6">
                 <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
                         <div>
@@ -541,40 +561,190 @@
                         </div>
                     </div>
 
-                    <!-- Banner: DATA PER WILAYAH DAN KWARRAN -->
-                    <div class="rounded-xl bg-[#241A12] border border-amber-500/30 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400">
-                        DATA PER WILAYAH DAN KWARRAN
+                    <!-- Banner: DATA PER WILAYAH DAN KWARRAN + Toggle Filter -->
+                    <div class="rounded-xl bg-[#241A12] border border-amber-500/30 py-2.5 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amberScout-400">
+                            DATA PER WILAYAH DAN KWARRAN
+                        </span>
+                        <div class="no-print inline-flex items-center gap-1 p-1 rounded-xl bg-[#17110C] border border-white/10 self-start sm:self-auto" role="group" aria-label="Filter status gudep per wilayah">
+                            <button
+                                type="button"
+                                @click="wilayahStatusFilter = 'aktif'"
+                                :aria-pressed="wilayahStatusFilter === 'aktif'"
+                                :class="wilayahStatusFilter === 'aktif' ? 'bg-emerald-500 text-scout-950 font-extrabold shadow-sm' : 'text-scout-300 hover:text-white font-semibold'"
+                                class="px-3 py-1 rounded-lg text-[11px] transition-colors"
+                            >Aktif</button>
+                            <button
+                                type="button"
+                                @click="wilayahStatusFilter = 'tidak_aktif'"
+                                :aria-pressed="wilayahStatusFilter === 'tidak_aktif'"
+                                :class="wilayahStatusFilter === 'tidak_aktif' ? 'bg-rose-500 text-white font-extrabold shadow-sm' : 'text-scout-300 hover:text-white font-semibold'"
+                                class="px-3 py-1 rounded-lg text-[11px] transition-colors"
+                            >Tidak aktif</button>
+                        </div>
                     </div>
 
-                    <!-- Wilayah #1 - #4 Accordions (2 Independent Columns -> Zero Empty Gap) -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+                    <!-- Wilayah #1 - #4 Cards (2 Independent Columns Desktop -> Zero Empty Gap, 1 Column Mobile) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                         <template x-for="colIdx in [0, 1]" :key="colIdx">
-                            <div class="flex flex-col gap-3">
+                            <div class="flex flex-col gap-4">
                                 <template x-for="wil in (summary.wilayah_groups || []).filter((_, i) => i % 2 === colIdx)" :key="wil.id_panduwil">
-                                    <div class="rounded-xl border border-white/10 overflow-hidden bg-[#241A12]">
-                                        <button
-                                            type="button"
-                                            @click="toggleWilayah(wil.id_panduwil)"
-                                            class="w-full px-4 py-3 bg-[#2B1F16] hover:bg-[#35261B] text-amberScout-400 flex items-center justify-between text-xs font-extrabold uppercase tracking-wide transition"
-                                        >
-                                            <span x-text="wil.label"></span>
-                                            <span class="text-[11px] font-semibold text-scout-200" x-text="`${wil.kwarran_count} Kwarran · ${formatNum(wil.gudep_total)} Gudep`"></span>
-                                        </button>
-                                        <div x-show="isWilayahOpen(wil.id_panduwil)" class="p-3 space-y-1.5 max-h-64 overflow-y-auto bg-[#17110C]/70">
-                                            <template x-for="kw in wil.kwarrans" :key="kw.id_instansi">
-                                                <div class="flex items-center justify-between bg-[#241A12] px-3 py-2 rounded-lg border border-white/10 text-xs">
-                                                    <span class="font-bold text-white" x-text="kw.name_instansi"></span>
-                                                    <button
-                                                        type="button"
-                                                        @click="jumpToKwarranGudeps(kw.id_instansi, wil.id_panduwil)"
-                                                        class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold"
-                                                        x-text="`${formatNum(kw.total_gudep)} Gudep →`"
-                                                    ></button>
-                                                </div>
+                                    <div class="flex flex-col rounded-2xl border border-white/10 bg-[#241A12] overflow-hidden shadow-lg">
+                                <!-- Card Header (Clickable Accordion) + Combined Progress Bar -->
+                                <button
+                                    type="button"
+                                    @click="toggleWilayah(wil.id_panduwil)"
+                                    :aria-expanded="isWilayahOpen(wil.id_panduwil)"
+                                    class="w-full text-left px-4 py-3.5 bg-[#2B1F16] hover:bg-[#35261B] border-b border-white/10 space-y-2.5 transition-colors"
+                                >
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-2">
+                                            <svg
+                                                class="w-3.5 h-3.5 text-amberScout-400 transition-transform duration-300 ease-in-out shrink-0"
+                                                :class="isWilayahOpen(wil.id_panduwil) ? 'rotate-0' : '-rotate-90'"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                viewBox="0 0 24 24"
+                                                aria-hidden="true"
+                                            >
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amberScout-400" x-text="wil.label"></h3>
+                                        </span>
+                                        <span class="text-[11px] font-bold text-scout-200 tabular-nums" x-text="wilayahHeaderSummary(wil)"></span>
+                                    </div>
+                                    <div class="h-2 rounded-full bg-[#17110C] overflow-hidden flex" :title="`Aktif: ${formatNum(wil.gudep_aktif)} · Tidak Aktif: ${formatNum(wil.gudep_tidak_aktif)}`">
+                                        <div
+                                            class="h-full transition-all duration-300"
+                                            :class="progressBarColorClass(wil.gudep_aktif_pct)"
+                                            :style="`width: ${wil.gudep_total > 0 ? Math.max(2, wilayahHeaderBarPct(wil)) : 0}%`"
+                                        ></div>
+                                    </div>
+                                </button>
+
+                                <!-- Card Body: Smooth CSS Grid Accordion + Semantic Table -->
+                                <div
+                                    class="grid transition-[grid-template-rows,opacity] duration-300 ease-in-out"
+                                    :class="isWilayahOpen(wil.id_panduwil) ? 'grid-rows-[1fr] opacity-100 flex-1' : 'grid-rows-[0fr] opacity-0'"
+                                >
+                                    <div class="overflow-hidden min-h-0 flex flex-col">
+                                        <div class="flex-1 overflow-x-auto wilayah-scroll bg-[#17110C]/60">
+                                    <table class="w-full h-full text-xs border-collapse">
+                                        <thead class="sticky top-0 z-10 bg-[#1B140E] border-b border-white/10 text-[10px] font-extrabold uppercase tracking-wider text-amberScout-300">
+                                            <tr>
+                                                <th scope="col" class="px-3 py-2.5 text-left">
+                                                    <button type="button" @click="toggleWilayahSort('name')" class="inline-flex items-center gap-1 hover:text-white uppercase">
+                                                        <span>KWARRAN</span>
+                                                        <span class="text-[9px]" x-text="wilayahSortIndicator('name')"></span>
+                                                    </button>
+                                                </th>
+                                                <th scope="col" class="px-3 py-2.5 text-left">
+                                                    <button type="button" @click="toggleWilayahSort('gudep')" class="inline-flex items-center gap-1 hover:text-white uppercase whitespace-nowrap">
+                                                        <span x-text="wilayahStatusFilter === 'tidak_aktif' ? 'GUDEP TDK AKTIF' : 'GUDEP AKTIF'"></span>
+                                                        <span class="text-[9px]" x-text="wilayahSortIndicator('gudep')"></span>
+                                                    </button>
+                                                </th>
+                                                <th scope="col" class="hidden md:table-cell px-2.5 py-2.5 text-right">
+                                                    <button type="button" @click="toggleWilayahSort('anggota')" class="inline-flex items-center justify-end gap-1 hover:text-white uppercase">
+                                                        <span>ANGGOTA</span>
+                                                        <span class="text-[9px]" x-text="wilayahSortIndicator('anggota')"></span>
+                                                    </button>
+                                                </th>
+                                                <th scope="col" class="hidden md:table-cell px-2.5 py-2.5 text-right">
+                                                    <button type="button" @click="toggleWilayahSort('angmuda')" class="inline-flex items-center justify-end gap-1 hover:text-white uppercase">
+                                                        <span>ANGMUDA</span>
+                                                        <span class="text-[9px]" x-text="wilayahSortIndicator('angmuda')"></span>
+                                                    </button>
+                                                </th>
+                                                <th scope="col" class="hidden md:table-cell px-2.5 py-2.5 text-right">
+                                                    <button type="button" @click="toggleWilayahSort('angwasa')" class="inline-flex items-center justify-end gap-1 hover:text-white uppercase">
+                                                        <span>ANGWASA</span>
+                                                        <span class="text-[9px]" x-text="wilayahSortIndicator('angwasa')"></span>
+                                                    </button>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-white/[0.07]">
+                                            <template x-for="kw in sortedKwarrans(wil)" :key="kw.id_instansi">
+                                                <tr class="hover:bg-white/[0.04] transition-colors">
+                                                    <th scope="row" class="px-3 py-2 text-left font-bold text-white align-top">
+                                                        <div class="flex items-center justify-between gap-1.5">
+                                                            <button
+                                                                type="button"
+                                                                @click="jumpToKwarranGudeps(kw.id_instansi, wil.id_panduwil)"
+                                                                class="text-left font-bold text-white hover:text-amberScout-400 underline-offset-2 hover:underline transition-colors"
+                                                                x-text="kw.name_instansi"
+                                                            ></button>
+                                                            <button
+                                                                type="button"
+                                                                @click="toggleMobileKwarranRow(kw.id_instansi)"
+                                                                :aria-expanded="isMobileKwarranExpanded(kw.id_instansi)"
+                                                                aria-label="Tampilkan rincian anggota"
+                                                                class="md:hidden px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 text-[10px] text-scout-300 shrink-0"
+                                                                x-text="isMobileKwarranExpanded(kw.id_instansi) ? '▲' : '▼'"
+                                                            ></button>
+                                                        </div>
+                                                        <div x-show="isMobileKwarranExpanded(kw.id_instansi)" x-cloak class="md:hidden mt-2 pt-2 border-t border-white/10 grid grid-cols-3 gap-2 text-[11px] font-normal">
+                                                            <div>
+                                                                <span class="text-scout-400 block text-[10px]">Anggota</span>
+                                                                <span class="tabular-nums" :class="Number(kw.total_anggota) > 0 ? 'text-white font-semibold' : 'text-scout-500/60'" x-text="formatNum(kw.total_anggota)"></span>
+                                                            </div>
+                                                            <div>
+                                                                <span class="text-scout-400 block text-[10px]">Angmuda</span>
+                                                                <span class="tabular-nums" :class="Number(kw.angmuda) > 0 ? 'text-white font-semibold' : 'text-scout-500/60'" x-text="formatNum(kw.angmuda)"></span>
+                                                            </div>
+                                                            <div>
+                                                                <span class="text-scout-400 block text-[10px]">Angwasa</span>
+                                                                <span class="tabular-nums" :class="Number(kw.angwasa) > 0 ? 'text-white font-semibold' : 'text-scout-500/60'" x-text="formatNum(kw.angwasa)"></span>
+                                                            </div>
+                                                        </div>
+                                                    </th>
+                                                    <td class="px-3 py-2 align-top">
+                                                        <div class="min-w-[118px] space-y-1">
+                                                            <div class="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                                                                <span :class="kwGudepDisplayCount(kw) > 0 ? 'text-white font-semibold' : 'text-scout-500/60'" x-text="`${formatNum(kwGudepDisplayCount(kw))}/${formatNum(kw.total_gudep)}`"></span>
+                                                                <span class="font-mono text-[10px] font-bold text-scout-200" x-text="`${kwGudepDisplayPct(kw)}%`"></span>
+                                                            </div>
+                                                            <div class="h-1.5 rounded-full bg-[#241A12] overflow-hidden">
+                                                                <div
+                                                                    class="h-full rounded-full transition-all duration-300"
+                                                                    :class="progressBarColorClass(kwGudepBarColorPct(kw))"
+                                                                    :style="`width: ${kwGudepDisplayPct(kw) > 0 ? Math.max(3, kwGudepDisplayPct(kw)) : 0}%`"
+                                                                ></div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="hidden md:table-cell px-2.5 py-2 text-right tabular-nums align-top" :class="Number(kw.total_anggota) > 0 ? 'text-white font-semibold' : 'text-scout-500/60'" x-text="formatNum(kw.total_anggota)"></td>
+                                                    <td class="hidden md:table-cell px-2.5 py-2 text-right tabular-nums align-top" :class="Number(kw.angmuda) > 0 ? 'text-white font-semibold' : 'text-scout-500/60'" x-text="formatNum(kw.angmuda)"></td>
+                                                    <td class="hidden md:table-cell px-2.5 py-2 text-right tabular-nums align-top" :class="Number(kw.angwasa) > 0 ? 'text-white font-semibold' : 'text-scout-500/60'" x-text="formatNum(kw.angwasa)"></td>
+                                                </tr>
                                             </template>
+                                            <template x-if="sortedKwarrans(wil).length === 0">
+                                                <tr>
+                                                    <td colspan="5" class="px-3 py-4 text-center text-xs text-scout-400">Tidak ada Kwarran untuk filter ini.</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                        <tfoot class="bg-[#241A12] border-t border-white/15 font-extrabold text-white">
+                                            <tr>
+                                                <th scope="row" class="px-3 py-2.5 text-left text-[11px] uppercase tracking-wider text-amberScout-400">TOTAL</th>
+                                                <td class="px-3 py-2.5">
+                                                    <div class="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                                                        <span x-text="`${formatNum(wilayahTotals(wil).gudepCount)}/${formatNum(wilayahTotals(wil).gudepTotal)}`"></span>
+                                                        <span class="font-mono text-[10px] text-amberScout-300" x-text="`${wilayahTotals(wil).gudepPct}%`"></span>
+                                                    </div>
+                                                </td>
+                                                <td class="hidden md:table-cell px-2.5 py-2.5 text-right tabular-nums" :class="wilayahTotals(wil).anggota > 0 ? 'text-white' : 'text-scout-500/60'" x-text="formatNum(wilayahTotals(wil).anggota)"></td>
+                                                <td class="hidden md:table-cell px-2.5 py-2.5 text-right tabular-nums" :class="wilayahTotals(wil).angmuda > 0 ? 'text-white' : 'text-scout-500/60'" x-text="formatNum(wilayahTotals(wil).angmuda)"></td>
+                                                <td class="hidden md:table-cell px-2.5 py-2.5 text-right tabular-nums" :class="wilayahTotals(wil).angwasa > 0 ? 'text-white' : 'text-scout-500/60'" x-text="formatNum(wilayahTotals(wil).angwasa)"></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
                                         </div>
                                     </div>
-                                </template>
+                                </div>
+                            </div>
+                        </template>
                             </div>
                         </template>
                     </div>
@@ -742,9 +912,21 @@
             <section x-show="activeTab === 'database_gudep'" x-cloak class="space-y-5">
                 <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
-                        <div>
-                            <h2 class="text-lg font-extrabold text-white">DATA GUDEP</h2>
-                            <p class="text-xs italic text-amberScout-400">KWARTIR CABANG KABUPATEN BOGOR</p>
+                        <div class="flex flex-col items-start gap-2.5">
+                            <button
+                                type="button"
+                                x-show="cameFromInformasi"
+                                x-cloak
+                                @click="backToInformasi()"
+                                class="no-print px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-amber-500/40 text-amberScout-300 hover:text-amberScout-200 text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors"
+                            >
+                                <span>&larr;</span>
+                                <span>Kembali</span>
+                            </button>
+                            <div>
+                                <h2 class="text-lg font-extrabold text-white">DATA GUDEP</h2>
+                                <p class="text-xs italic text-amberScout-400">KWARTIR CABANG KABUPATEN BOGOR</p>
+                            </div>
                         </div>
                         <div class="text-xs font-semibold">
                             <span x-show="!gudepMapDrillKwarran" class="px-3 py-1 rounded-xl bg-amber-500/15 text-amberScout-300 border border-amber-500/30">
@@ -1390,7 +1572,14 @@
                 </p>
             </div>
 
-            <div x-show="anggotaImportState.error" class="rounded-xl bg-rose-950/80 border border-rose-500/40 px-3 py-2 text-xs text-rose-200" x-text="anggotaImportState.error"></div>
+            <div x-show="anggotaImportState.error" class="rounded-xl bg-rose-950/80 border border-rose-500/40 px-3 py-2.5 text-xs text-rose-200 space-y-1.5">
+                <div class="font-bold" x-text="anggotaImportState.error"></div>
+                <ul x-show="anggotaImportState.errors && anggotaImportState.errors.length" class="max-h-36 overflow-y-auto wilayah-scroll list-disc pl-4 space-y-1 text-[11px] text-rose-100">
+                    <template x-for="(err, idx) in anggotaImportState.errors" :key="idx">
+                        <li x-text="err"></li>
+                    </template>
+                </ul>
+            </div>
 
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" @click="modals.anggotaImport = false" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-scout-300">Batal</button>
@@ -1405,17 +1594,125 @@
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="no-print border-t border-white/10 bg-[#17110C] py-4 px-4 text-center text-xs text-scout-400">
-        Diskominfo &copy; {{ date('Y') }} &middot; Smart Scout Kwartir Cabang Gerakan Pramuka Kabupaten Bogor
-    </footer>
+    <!-- ==================== DRAWER RINCIAN GUDEP KWARRAN (KANAN) ==================== -->
+    <div
+        x-show="kwarranDrawer.open"
+        x-cloak
+        @keydown.escape.window="kwarranDrawer.open = false"
+        class="no-print fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-sm"
+        @click.self="kwarranDrawer.open = false"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="kwarranDrawer.kwarran ? `Daftar Gudep ${kwarranDrawer.kwarran.name_instansi}` : 'Daftar Gudep Kwarran'"
+    >
+        <div
+            x-show="kwarranDrawer.open"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="translate-x-full"
+            x-transition:enter-end="translate-x-0"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="translate-x-0"
+            x-transition:leave-end="translate-x-full"
+            class="w-full max-w-xl h-full bg-[#1E1610] border-l border-white/15 shadow-2xl flex flex-col text-scout-100"
+        >
+            <div class="px-5 py-4 bg-[#2B1F16] border-b border-white/10 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-amberScout-400" x-text="kwarranDrawer.wilayahLabel"></div>
+                    <h3 class="text-base font-extrabold text-white truncate mt-0.5" x-text="kwarranDrawer.kwarran?.name_instansi || ''"></h3>
+                    <p class="text-[11px] text-scout-300 mt-0.5 tabular-nums" x-text="kwarranDrawer.kwarran ? `${formatNum(kwarranDrawer.kwarran.gudep_aktif)} Aktif · ${formatNum(kwarranDrawer.kwarran.gudep_tidak_aktif)} Tidak Aktif · Total ${formatNum(kwarranDrawer.kwarran.total_gudep)} Gudep` : ''"></p>
+                </div>
+                <button
+                    type="button"
+                    @click="kwarranDrawer.open = false"
+                    aria-label="Tutup panel rincian Kwarran"
+                    class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-scout-300 hover:text-white flex items-center justify-center text-lg font-bold shrink-0"
+                >&times;</button>
+            </div>
+
+            <div class="px-5 py-3 border-b border-white/10 bg-[#17110C]/70 flex flex-col sm:flex-row gap-2">
+                <input
+                    type="text"
+                    x-model="kwarranDrawer.search"
+                    placeholder="Cari nama gudep, pangkalan, desa..."
+                    class="flex-1 px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/15 text-xs text-white placeholder-scout-400"
+                >
+                <select x-model="kwarranDrawer.status" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/15 text-xs font-bold text-white">
+                    <option value="all">Semua Status</option>
+                    <option value="AKTIF">Aktif</option>
+                    <option value="TIDAK AKTIF">Tidak Aktif</option>
+                </select>
+            </div>
+
+            <div class="flex-1 overflow-y-auto wilayah-scroll p-4 space-y-2">
+                <template x-if="kwarranDrawer.loading">
+                    <div class="py-12 text-center text-xs text-scout-300">Memuat daftar Gugus Depan...</div>
+                </template>
+                <template x-if="!kwarranDrawer.loading && kwarranDrawer.error">
+                    <div class="rounded-xl bg-rose-950/70 border border-rose-500/40 p-3.5 text-xs text-rose-200" x-text="kwarranDrawer.error"></div>
+                </template>
+                <template x-if="!kwarranDrawer.loading && !kwarranDrawer.error && filteredDrawerGudeps().length === 0">
+                    <div class="py-12 text-center text-xs text-scout-400">Tidak ada Gugus Depan yang sesuai filter.</div>
+                </template>
+                <template x-for="(gd, idx) in filteredDrawerGudeps()" :key="gd.id_gudep">
+                    <div class="rounded-xl bg-[#241A12] border border-white/10 px-3.5 py-2.5 flex items-start justify-between gap-3">
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-mono text-scout-400" x-text="`#${idx + 1}`"></span>
+                                <span class="text-xs font-bold text-white truncate" x-text="gd.name_gudep"></span>
+                            </div>
+                            <div class="text-[11px] text-scout-300 truncate" x-text="[gd.st_pangkalan, gd.jenjang, gd.str_desa].filter(Boolean).join(' · ') || '-'"></div>
+                            <div class="text-[10px] font-mono text-scout-400" x-text="`PA: ${gd.no_gudep_pa || '0'} · PI: ${gd.no_gudep_pi || '0'}`"></div>
+                        </div>
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-bold whitespace-nowrap shrink-0"
+                            :class="gd.st_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'"
+                            x-text="gd.st_aktif"
+                        ></span>
+                    </div>
+                </template>
+            </div>
+
+            <div class="px-5 py-3.5 bg-[#17110C] border-t border-white/10 flex items-center justify-between gap-3">
+                <span class="text-[11px] text-scout-400 tabular-nums" x-text="`Menampilkan ${formatNum(filteredDrawerGudeps().length)} Gudep`"></span>
+                <button
+                    type="button"
+                    @click="if (kwarranDrawer.kwarran) { const kw = kwarranDrawer.kwarran; kwarranDrawer.open = false; jumpToKwarranGudeps(kw.id_instansi, kw.id_panduwil); }"
+                    class="px-3.5 py-2 rounded-xl bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 text-xs font-extrabold transition-colors"
+                >
+                    Kelola di Database Gudep &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 @push('scripts')
 <script>
 function adminPortalApp(config) {
+    const TAB_STORAGE_KEY = 'scout_admin_active_tab';
+    const VALID_TABS = [
+        'informasi',
+        'database_kwartir',
+        'pengurus_kwartir',
+        'database_gudep',
+        'pengurus_gudep',
+        'anggota_muda',
+        'anggota_dewasa',
+    ];
+    let initialTab = 'informasi';
+    try {
+        const storedTab = window.sessionStorage.getItem(TAB_STORAGE_KEY) || '';
+        if (VALID_TABS.includes(storedTab)) {
+            initialTab = storedTab;
+        }
+        if (window.location.hash) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+    } catch (e) {}
+
     return {
-        activeTab: 'informasi',
+        activeTab: initialTab,
         tabs: [
             { id: 'informasi', label: 'INFORMASI' },
             { id: 'database_kwartir', label: 'DATABASE KWARTIR' },
@@ -1427,7 +1724,12 @@ function adminPortalApp(config) {
         ],
         summary: config.initialSummary,
         overviewWilayahId: '0',
-        openWilayahIds: [],
+        cameFromInformasi: false,
+        openWilayahIds: [1, 2, 3, 4],
+        wilayahStatusFilter: 'aktif',
+        wilayahSort: { col: 'name', dir: 'asc' },
+        expandedMobileKwarranIds: [],
+        kwarranDrawer: { open: false, kwarran: null, wilayahLabel: '', gudeps: [], loading: false, error: '', search: '', status: 'all' },
         toast: { show: false, message: '', type: 'success' },
 
         isWilayahOpen(id) {
@@ -1441,6 +1743,159 @@ function adminPortalApp(config) {
             } else {
                 this.openWilayahIds = [...this.openWilayahIds, numId];
             }
+        },
+
+        wilayahHeaderSummary(wil) {
+            const total = Number(wil.gudep_total || 0);
+            const aktif = Number(wil.gudep_aktif || 0);
+            const tidakAktif = Number(wil.gudep_tidak_aktif || 0);
+            if (this.wilayahStatusFilter === 'tidak_aktif') {
+                const pct = total > 0 ? Number(((tidakAktif / total) * 100).toFixed(1)) : 0;
+                return `${wil.kwarran_count} KWARRAN · ${this.formatNum(total)} GUDEP · ${pct}% tidak aktif`;
+            }
+            const pct = total > 0 ? Number(((aktif / total) * 100).toFixed(1)) : 0;
+            return `${wil.kwarran_count} KWARRAN · ${this.formatNum(total)} GUDEP · ${pct}% aktif`;
+        },
+
+        wilayahHeaderBarPct(wil) {
+            const total = Number(wil.gudep_total || 0);
+            if (total <= 0) return 0;
+            if (this.wilayahStatusFilter === 'tidak_aktif') {
+                return Number(((Number(wil.gudep_tidak_aktif || 0) / total) * 100).toFixed(1));
+            }
+            return Number(((Number(wil.gudep_aktif || 0) / total) * 100).toFixed(1));
+        },
+
+        progressBarColorClass(pctAktif) {
+            const val = Number(pctAktif || 0);
+            if (val > 75) return 'bg-emerald-500';
+            if (val >= 40) return 'bg-amberScout-400';
+            return 'bg-rose-500/80';
+        },
+
+        kwGudepDisplayCount(kw) {
+            return this.wilayahStatusFilter === 'tidak_aktif'
+                ? Number(kw.gudep_tidak_aktif || 0)
+                : Number(kw.gudep_aktif || 0);
+        },
+
+        kwGudepDisplayPct(kw) {
+            const total = Number(kw.total_gudep || 0);
+            if (total <= 0) return 0;
+            return Number(((this.kwGudepDisplayCount(kw) / total) * 100).toFixed(1));
+        },
+
+        kwGudepBarColorPct(kw) {
+            const total = Number(kw.total_gudep || 0);
+            if (total <= 0) return 0;
+            return Number(((Number(kw.gudep_aktif || 0) / total) * 100).toFixed(1));
+        },
+
+        toggleWilayahSort(col) {
+            if (this.wilayahSort.col === col) {
+                this.wilayahSort.dir = this.wilayahSort.dir === 'asc' ? 'desc' : 'asc';
+            } else {
+                this.wilayahSort = { col, dir: col === 'name' ? 'asc' : 'desc' };
+            }
+        },
+
+        wilayahSortIndicator(col) {
+            if (this.wilayahSort.col !== col) return '↕';
+            return this.wilayahSort.dir === 'asc' ? '▲' : '▼';
+        },
+
+        sortedKwarrans(wil) {
+            const list = [...(wil.kwarrans || [])];
+            const { col, dir } = this.wilayahSort;
+            const factor = dir === 'asc' ? 1 : -1;
+
+            list.sort((a, b) => {
+                if (col === 'name') {
+                    return String(a.name_instansi || '').localeCompare(String(b.name_instansi || '')) * factor;
+                }
+                const val = (item) => {
+                    if (col === 'gudep') return this.kwGudepDisplayCount(item);
+                    if (col === 'anggota') return Number(item.total_anggota || 0);
+                    if (col === 'angmuda') return Number(item.angmuda || 0);
+                    if (col === 'angwasa') return Number(item.angwasa || 0);
+                    return 0;
+                };
+                return (val(a) - val(b)) * factor;
+            });
+
+            return list;
+        },
+
+        wilayahTotals(wil) {
+            const rows = this.sortedKwarrans(wil);
+            const gudepTotal = rows.reduce((acc, kw) => acc + Number(kw.total_gudep || 0), 0);
+            const gudepCount = rows.reduce((acc, kw) => acc + this.kwGudepDisplayCount(kw), 0);
+            const anggota = rows.reduce((acc, kw) => acc + Number(kw.total_anggota || 0), 0);
+            const angmuda = rows.reduce((acc, kw) => acc + Number(kw.angmuda || 0), 0);
+            const angwasa = rows.reduce((acc, kw) => acc + Number(kw.angwasa || 0), 0);
+            const gudepPct = gudepTotal > 0 ? Number(((gudepCount / gudepTotal) * 100).toFixed(1)) : 0;
+
+            return { gudepCount, gudepTotal, gudepPct, anggota, angmuda, angwasa };
+        },
+
+        isMobileKwarranExpanded(id) {
+            return this.expandedMobileKwarranIds.includes(Number(id));
+        },
+
+        toggleMobileKwarranRow(id) {
+            const numId = Number(id);
+            if (this.expandedMobileKwarranIds.includes(numId)) {
+                this.expandedMobileKwarranIds = this.expandedMobileKwarranIds.filter(x => x !== numId);
+            } else {
+                this.expandedMobileKwarranIds = [...this.expandedMobileKwarranIds, numId];
+            }
+        },
+
+        async openKwarranDrawer(kw, wil) {
+            this.kwarranDrawer = {
+                open: true,
+                kwarran: kw,
+                wilayahLabel: wil.label || `WILAYAH #${kw.id_panduwil}`,
+                gudeps: [],
+                loading: true,
+                error: '',
+                search: '',
+                status: this.wilayahStatusFilter === 'aktif' ? 'AKTIF' : (this.wilayahStatusFilter === 'tidak_aktif' ? 'TIDAK AKTIF' : 'all'),
+            };
+            try {
+                const params = new URLSearchParams({
+                    instansi_id: kw.id_instansi,
+                    all: '1',
+                });
+                const res = await fetch(`${config.routes.gudeps}?${params}`);
+                const json = await res.json();
+                if (!res.ok || json.status !== 'success') {
+                    this.kwarranDrawer.error = json.message || 'Gagal memuat daftar Gugus Depan.';
+                } else {
+                    this.kwarranDrawer.gudeps = json.data || [];
+                }
+            } catch (e) {
+                this.kwarranDrawer.error = 'Terjadi kesalahan jaringan saat memuat data Gudep.';
+            } finally {
+                this.kwarranDrawer.loading = false;
+            }
+        },
+
+        filteredDrawerGudeps() {
+            const list = this.kwarranDrawer.gudeps || [];
+            const term = String(this.kwarranDrawer.search || '').trim().toLowerCase();
+            const status = this.kwarranDrawer.status;
+
+            return list.filter((gd) => {
+                if (status !== 'all' && String(gd.st_aktif || '').toUpperCase() !== status) {
+                    return false;
+                }
+                if (term !== '') {
+                    const haystack = [gd.name_gudep, gd.st_pangkalan, gd.str_desa, gd.jenjang].filter(Boolean).join(' ').toLowerCase();
+                    if (!haystack.includes(term)) return false;
+                }
+                return true;
+            });
         },
 
         kwartirs: [],
@@ -1483,10 +1938,13 @@ function adminPortalApp(config) {
 
         modals: { kwartir: false, pengurusKwartir: false, gudep: false, anggota: false, anggotaImport: false },
         forms: { kwartir: {}, pengurusKwartir: {}, gudep: {}, anggota: {} },
-        anggotaImportState: { file: null, loading: false, error: '' },
+        anggotaImportState: { file: null, loading: false, error: '', errors: [] },
 
         init() {
             fetch(config.routes.geojson).then(r => r.json()).then(d => { this.geoJsonData = d; }).catch(() => {});
+            if (this.activeTab !== 'informasi') {
+                this.$nextTick(() => this.switchTab(this.activeTab));
+            }
         },
 
         formatNum(n) {
@@ -1507,7 +1965,16 @@ function adminPortalApp(config) {
         },
 
         switchTab(tabId) {
+            if (!VALID_TABS.includes(tabId)) {
+                tabId = 'informasi';
+            }
+            if (tabId !== 'database_gudep') {
+                this.cameFromInformasi = false;
+            }
             this.activeTab = tabId;
+            try {
+                window.sessionStorage.setItem(TAB_STORAGE_KEY, tabId);
+            } catch (e) {}
             if (tabId === 'database_kwartir') {
                 this.$nextTick(() => {
                     this.initKwartirMap();
@@ -1529,12 +1996,18 @@ function adminPortalApp(config) {
         },
 
         jumpToKwarranGudeps(instansiId, wilayahId) {
+            this.cameFromInformasi = true;
             this.gudepFilter.wilayah_id = String(wilayahId);
             this.gudepFilter.instansi_id = String(instansiId);
             this.switchTab('database_gudep');
             this.$nextTick(() => {
                 setTimeout(() => this.drillDownToKwarran(instansiId), 200);
             });
+        },
+
+        backToInformasi() {
+            this.cameFromInformasi = false;
+            this.switchTab('informasi');
         },
 
         async loadOverview() {
@@ -2074,7 +2547,7 @@ function adminPortalApp(config) {
             window.location.href = `${config.routes.anggotaTemplate}?jenis=${encodeURIComponent(jenis)}`;
         },
         openAnggotaImportModal() {
-            this.anggotaImportState = { file: null, loading: false, error: '' };
+            this.anggotaImportState = { file: null, loading: false, error: '', errors: [] };
             if (this.$refs.anggotaImportInput) {
                 this.$refs.anggotaImportInput.value = '';
             }
@@ -2084,10 +2557,12 @@ function adminPortalApp(config) {
             const files = event.target?.files;
             this.anggotaImportState.file = files && files.length ? files[0] : null;
             this.anggotaImportState.error = '';
+            this.anggotaImportState.errors = [];
         },
         async submitAnggotaImport() {
             if (!this.anggotaImportState.file) {
                 this.anggotaImportState.error = 'Pilih file Excel (.xlsx atau .csv) terlebih dahulu.';
+                this.anggotaImportState.errors = [];
                 return;
             }
             const jenis = this.activeTab === 'anggota_dewasa' ? 'DEWASA' : 'MUDA';
@@ -2097,6 +2572,7 @@ function adminPortalApp(config) {
 
             this.anggotaImportState.loading = true;
             this.anggotaImportState.error = '';
+            this.anggotaImportState.errors = [];
             try {
                 const res = await fetch(config.routes.anggotaImport, {
                     method: 'POST',
@@ -2109,6 +2585,7 @@ function adminPortalApp(config) {
                 const json = await res.json();
                 if (!res.ok) {
                     this.anggotaImportState.error = json.message || 'Gagal mengimpor data Excel.';
+                    this.anggotaImportState.errors = Array.isArray(json.errors) ? json.errors : [];
                     return;
                 }
                 this.modals.anggotaImport = false;

@@ -1129,7 +1129,7 @@
                                     this.selectedKwarran = kwarran;
                                     map.fitBounds(e.target.getBounds(), { padding: [42, 42], maxZoom: 13 });
                                     const marker = scoutMapRuntime.markerByCode[kwarran.kode_kwarran];
-                                    if (marker) {
+                                    if (marker && window.innerWidth >= 768) {
                                         marker.openPopup();
                                     }
                                 }
@@ -1201,14 +1201,19 @@
                         </div>
                     `;
 
-                    marker.bindPopup(popupContent, {
-                        maxWidth: window.innerWidth < 640 ? 225 : 280,
-                        autoPanPaddingTopLeft: [16, 58],
-                        autoPanPaddingBottomRight: [16, 24],
-                    });
+                    if (window.innerWidth >= 768) {
+                        marker.bindPopup(popupContent, {
+                            maxWidth: 280,
+                            autoPanPaddingTopLeft: [16, 58],
+                            autoPanPaddingBottomRight: [16, 24],
+                        });
+                    }
                     marker.on('click', () => {
                         this.activeMapKwarran = item;
                         this.selectedKwarran = item;
+                        if (window.innerWidth < 768) {
+                            marker.closePopup();
+                        }
                     });
 
                     marker.addTo(group);
@@ -1331,7 +1336,7 @@
                 }
 
                 const targetMarker = scoutMapRuntime.markerByCode[item.kode_kwarran];
-                if (targetMarker) {
+                if (targetMarker && window.innerWidth >= 768) {
                     targetMarker.openPopup();
                 }
 

@@ -98,7 +98,9 @@ class AdminPortalTest extends TestCase
         }
         $this->assertStringContainsString('INPUTAN DATA ANGGOTA MUDA', $sheetXml);
         $this->assertStringNotContainsString('>Status<', $sheetXml);
-        $this->assertStringNotContainsString('<row r="3"', $sheetXml);
+        $this->assertStringContainsString('<row r="3"><c r="A3" s="5"/>', $sheetXml);
+        $this->assertStringContainsString('<row r="1000"><c r="A1000" s="5"/>', $sheetXml);
+        $this->assertStringContainsString('showGridLines="1"', $sheetXml);
         $this->assertStringContainsString('<dataValidations', $sheetXml);
         $this->assertStringContainsString('sqref="H3:H1000"', $sheetXml);
         $this->assertStringContainsString('YYYY-MM-DD', $sheetXml);
@@ -197,6 +199,22 @@ class AdminPortalTest extends TestCase
             'jenis_kel' => 'PEREMPUAN',
             'id_pandulevel' => 6,
         ]);
+
+        $incompleteCsv = implode("\n", [
+            'Nomor Anggota,Nama Lengkap,Jenis Kelamin,Tempat Lahir,Tanggal Lahir,Kwartir,Gudep / Unit Tugas,Status,Gol/Kategori',
+            '0901.01.003,Andi Wijaya,LAKI-LAKI,BOGOR,2011-05-12,KWARRAN CIBINONG,,AKTIF,PENGGALANG',
+            '0901.01.004,,PEREMPUAN,BOGOR,2011-06-15,KWARRAN CIBINONG,GUDEP SMAN 1 CIBINONG,AKTIF,',
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson('/portal/api/admin/anggota/import', [
+                'jenis' => 'MUDA',
+                'file' => UploadedFile::fake()->createWithContent('incomplete.csv', $incompleteCsv),
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('status', 'error')
+            ->assertJsonPath('errors.0', 'Baris 2: kolom belum diisi (Gudep / Unit Tugas).')
+            ->assertJsonPath('errors.1', 'Baris 3: kolom belum diisi (Nama Lengkap, Gol/Kategori).');
     }
 
     private function seedMinimalLegacyTables(): void

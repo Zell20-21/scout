@@ -1295,8 +1295,39 @@ class AdminController extends Controller
         $records = [];
         $errors = [];
 
+        $expectedColumns = $excelService->columnsFor($jenis);
+
         foreach ($rows as $index => $row) {
-            $rowNumber = $index + 2;
+            $rowNumber = isset($row['_row_number']) && is_numeric($row['_row_number'])
+                ? (int) $row['_row_number']
+                : ($index + 2);
+
+            $missingColumns = [];
+            $isTemplateHeader = array_key_exists('kecamatan', $row);
+            if ($isTemplateHeader) {
+                foreach ($expectedColumns as $columnName) {
+                    $key = strtolower($columnName);
+                    if (trim((string) ($row[$key] ?? '')) === '') {
+                        $missingColumns[] = $columnName;
+                    }
+                }
+            } else {
+                foreach ($row as $key => $value) {
+                    if ($key === '_row_number') {
+                        continue;
+                    }
+                    if (trim((string) $value) === '') {
+                        $missingColumns[] = ucwords($key);
+                    }
+                }
+            }
+
+            if ($missingColumns !== []) {
+                $errors[] = "Baris {$rowNumber}: kolom belum diisi (".implode(', ', $missingColumns).').';
+
+                continue;
+            }
+
             $nama = trim((string) ($row['nama lengkap'] ?? $row['name_anggota'] ?? $row['nama'] ?? ''));
 
             if ($nama === '') {
@@ -1408,11 +1439,21 @@ class AdminController extends Controller
             ];
         }
 
+        if ($errors !== []) {
+            $errorRowsCount = count($errors);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => "Gagal impor: terdapat {$errorRowsCount} baris yang masih memiliki kolom kosong. Lengkapi semua kolom terlebih dahulu.",
+                'errors' => array_slice($errors, 0, 25),
+            ], 422);
+        }
+
         if ($records === []) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Tidak ada baris valid yang dapat diimpor.',
-                'errors' => array_slice($errors, 0, 5),
+                'errors' => array_slice($errors, 0, 25),
             ], 422);
         }
 
@@ -1502,6 +1543,16 @@ class AdminController extends Controller
 
         $wilayahGroups = [];
         if ($hasInstansi && $hasGudep) {
+            $anggotaByInstansi = $hasAnggota
+                ? DB::connection($connection)
+                    ->table('app_md_anggota')
+                    ->where('flag_del', 0)
+                    ->groupBy('id_instansi')
+                    ->selectRaw("id_instansi, COUNT(*) as total_anggota, SUM(CASE WHEN UPPER(COALESCE(jenis_anggota, '')) = 'MUDA' THEN 1 ELSE 0 END) as angmuda, SUM(CASE WHEN UPPER(COALESCE(jenis_anggota, '')) = 'DEWASA' THEN 1 ELSE 0 END) as angwasa")
+                    ->get()
+                    ->keyBy('id_instansi')
+                : collect();
+
             $wilayahList = DB::connection($connection)
                 ->table('app_md_instansi as i')
                 ->leftJoin('app_md_gudep as g', function ($join): void {
@@ -1510,19 +1561,46 @@ class AdminController extends Controller
                 ->where('i.flag_del', 0)
                 ->where('i.cat_instansi', 'KWARRAN')
                 ->groupBy('i.id_instansi', 'i.name_instansi', 'i.id_panduwil', 'i.status_aktif')
-                ->selectRaw('i.id_instansi, i.name_instansi, i.id_panduwil, i.status_aktif, COUNT(g.id_gudep) as total_gudep')
+                ->selectRaw("i.id_instansi, i.name_instansi, i.id_panduwil, i.status_aktif, COUNT(g.id_gudep) as total_gudep, SUM(CASE WHEN UPPER(COALESCE(g.st_aktif, '')) = 'AKTIF' THEN 1 ELSE 0 END) as gudep_aktif")
                 ->orderBy('i.id_panduwil')
                 ->orderBy('i.name_instansi')
                 ->get()
+                ->map(function (object $row) use ($anggotaByInstansi): array {
+                    $totalGudep = (int) $row->total_gudep;
+                    $gudepAktif = (int) $row->gudep_aktif;
+                    $anggotaStat = $anggotaByInstansi->get($row->id_instansi);
+
+                    return [
+                        'id_instansi' => (int) $row->id_instansi,
+                        'name_instansi' => (string) $row->name_instansi,
+                        'id_panduwil' => (int) $row->id_panduwil,
+                        'status_aktif' => (string) $row->status_aktif,
+                        'total_gudep' => $totalGudep,
+                        'gudep_aktif' => $gudepAktif,
+                        'gudep_tidak_aktif' => max(0, $totalGudep - $gudepAktif),
+                        'total_anggota' => $anggotaStat ? (int) $anggotaStat->total_anggota : 0,
+                        'angmuda' => $anggotaStat ? (int) $anggotaStat->angmuda : 0,
+                        'angwasa' => $anggotaStat ? (int) $anggotaStat->angwasa : 0,
+                    ];
+                })
                 ->groupBy('id_panduwil');
 
             foreach ([1, 2, 3, 4] as $wId) {
                 $items = $wilayahList->get($wId, collect());
+                $wGudepTotal = (int) $items->sum('total_gudep');
+                $wGudepAktif = (int) $items->sum('gudep_aktif');
+
                 $wilayahGroups[] = [
                     'id_panduwil' => $wId,
                     'label' => 'WILAYAH #'.$wId,
                     'kwarran_count' => $items->count(),
-                    'gudep_total' => (int) $items->sum('total_gudep'),
+                    'gudep_total' => $wGudepTotal,
+                    'gudep_aktif' => $wGudepAktif,
+                    'gudep_tidak_aktif' => max(0, $wGudepTotal - $wGudepAktif),
+                    'gudep_aktif_pct' => $pct($wGudepAktif, $wGudepTotal),
+                    'total_anggota' => (int) $items->sum('total_anggota'),
+                    'angmuda' => (int) $items->sum('angmuda'),
+                    'angwasa' => (int) $items->sum('angwasa'),
                     'kwarrans' => $items->values()->all(),
                 ];
             }

@@ -181,7 +181,7 @@
                     Masuk ke Portal e-Pandu
                 </h1>
                 <p class="text-sm text-stone-600 leading-relaxed">
-                    Pilih tingkatan hak akses dan masukkan Username, NIA, atau email resmi yang telah terdaftar.
+                    Pilih tingkatan hak akses, pilih akun yang terdaftar, lalu masukkan kata sandi serta kode keamanan.
                 </p>
             </div>
 
@@ -199,7 +199,7 @@
             <form
                 action="{{ route('portal.login') }}"
                 method="POST"
-                @submit="submitting = true"
+                @submit="submitting = true; persistRememberedLogin()"
                 class="space-y-4"
             >
                 @csrf
@@ -366,7 +366,7 @@
                 <!-- Remember + Inline Recovery Disclosure -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
                     <label class="inline-flex items-center gap-2.5 min-h-[44px] text-stone-700 cursor-pointer font-medium">
-                        <input type="checkbox" name="remember" class="w-4 h-4 rounded border-scout-300 text-scout-900 accent-scout-900 focus:ring-scout-700">
+                        <input type="checkbox" name="remember" value="1" x-model="form.remember" @change="if (!form.remember) clearRememberedLogin()" class="w-4 h-4 rounded border-scout-300 text-scout-900 accent-scout-900 focus:ring-scout-700">
                         <span>Ingat sesi masuk saya</span>
                     </label>
                     <button
@@ -414,13 +414,38 @@
 
 <script>
     function portalLoginApp(accountsByRole) {
+        const REMEMBER_STORAGE_KEY = 'scout_remember_login';
         const grouped = accountsByRole || {};
-        const initialRole = @json($initialRole);
+        const hasOldInput = @json(old('_token') !== null);
+        let initialRole = @json($initialRole);
         const oldIdentifier = @json(old('identifier', ''));
+        let initialRemember = Boolean(@json((bool) old('remember', false)));
+
+        let savedLogin = null;
+        if (!hasOldInput) {
+            try {
+                const raw = window.localStorage.getItem(REMEMBER_STORAGE_KEY);
+                if (raw) {
+                    savedLogin = JSON.parse(raw);
+                }
+            } catch (e) {
+                savedLogin = null;
+            }
+        }
+
+        if (savedLogin && savedLogin.remember && savedLogin.role && (savedLogin.role === 'gudep' || Array.isArray(grouped[savedLogin.role]))) {
+            initialRole = savedLogin.role;
+            initialRemember = true;
+        }
+
         const roleAccounts = Array.isArray(grouped[initialRole]) ? grouped[initialRole] : [];
-        const defaultIdentifier = oldIdentifier !== ''
+        let defaultIdentifier = oldIdentifier !== ''
             ? oldIdentifier
             : (roleAccounts.length > 0 ? roleAccounts[0].identifier : '');
+
+        if (!hasOldInput && savedLogin && savedLogin.remember && savedLogin.identifier) {
+            defaultIdentifier = savedLogin.identifier;
+        }
 
         return {
             accountsByRole: grouped,
@@ -437,6 +462,27 @@
                 identifier: defaultIdentifier,
                 password: '',
                 captcha: '',
+                remember: initialRemember,
+            },
+
+            persistRememberedLogin() {
+                try {
+                    if (this.form.remember) {
+                        window.localStorage.setItem(REMEMBER_STORAGE_KEY, JSON.stringify({
+                            role: this.form.role,
+                            identifier: this.form.identifier,
+                            remember: true,
+                        }));
+                    } else {
+                        window.localStorage.removeItem(REMEMBER_STORAGE_KEY);
+                    }
+                } catch (e) {}
+            },
+
+            clearRememberedLogin() {
+                try {
+                    window.localStorage.removeItem(REMEMBER_STORAGE_KEY);
+                } catch (e) {}
             },
 
             get isManualOnlyRole() {
