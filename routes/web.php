@@ -51,6 +51,8 @@ Route::middleware('auth')->prefix('portal/api/admin')->name('admin.api.')->group
     Route::delete('/gudeps/{id}', [AdminController::class, 'deleteGudep'])->name('gudeps.destroy');
 
     Route::get('/pengurus-gudep', [AdminController::class, 'getPengurusGudep'])->name('pengurus-gudep.index');
+    Route::post('/pengurus-gudep', [AdminController::class, 'storePengurusGudep'])->name('pengurus-gudep.store');
+    Route::match(['put', 'post'], '/pengurus-gudep/{id}', [AdminController::class, 'updatePengurusGudep'])->name('pengurus-gudep.update');
     Route::delete('/pengurus-gudep/{id}', [AdminController::class, 'deletePengurusGudep'])->name('pengurus-gudep.destroy');
 
     Route::get('/anggota', [AdminController::class, 'getAnggota'])->name('anggota.index');

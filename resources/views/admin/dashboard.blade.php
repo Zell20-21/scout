@@ -1082,6 +1082,7 @@
                         <div class="flex items-center gap-2">
                             <button type="button" @click="exportCsv('pengurus_gudep')" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-white/10 text-xs font-bold text-scout-200">Excel / CSV</button>
                             <button type="button" @click="printCurrentTab()" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-white/10 text-xs font-bold text-scout-200">Cetak</button>
+                            <button type="button" @click="openPengurusGudepModal()" class="px-3.5 py-1.5 rounded-xl bg-amberScout-400 hover:bg-amberScout-200 text-xs font-extrabold text-scout-950">+ Tambah</button>
                         </div>
                     </div>
 
@@ -1108,7 +1109,10 @@
                                         <td class="px-3 py-2.5 font-mono text-scout-300" x-text="row.no_nia || '-'"></td>
                                         <td class="px-3 py-2.5 font-bold text-white" x-text="row.nama"></td>
                                         <td class="px-3 py-2.5 text-center">
-                                            <button type="button" @click="deleteRecord('pengurus-gudep', row.id_gudepsdm, row.nama)" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 text-[11px] font-bold">Delete</button>
+                                            <div class="inline-flex gap-1.5">
+                                                <button type="button" @click="openPengurusGudepModal(row)" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-200 text-[11px] font-bold">Update</button>
+                                                <button type="button" @click="deleteRecord('pengurus-gudep', row.id_gudepsdm, row.nama)" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-200 text-[11px] font-bold">Delete</button>
+                                            </div>
                                         </td>
                                     </tr>
                                 </template>
@@ -1373,6 +1377,78 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL CRUD PENGURUS GUDEP ==================== -->
+    <div x-show="modals.pengurusGudep" x-cloak class="no-print fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#241A12] border border-white/15 text-scout-100 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto wilayah-scroll" @click.outside="modals.pengurusGudep = false">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h3 class="text-base font-extrabold text-white" x-text="forms.pengurusGudep.id_gudepsdm ? 'Update Data Pengurus Gudep' : 'Tambah Data Pengurus Gudep'"></h3>
+                <button type="button" @click="modals.pengurusGudep = false" class="text-scout-400 hover:text-white text-lg font-bold px-2">&times;</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label class="font-bold text-scout-300 block mb-1">Nama Gudep *</label>
+                    <select x-model="forms.pengurusGudep.id_gudep" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                        @foreach(($gudepOptions ?? []) as $gd)
+                            <option value="{{ $gd->id_gudep }}">{{ $gd->name_gudep }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-scout-300 block mb-1">Jabatan *</label>
+                    <select x-model="forms.pengurusGudep.id_pandujab" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                        @foreach($jabatanOptions as $jab)
+                            <option value="{{ $jab->id_pandujab }}">{{ $jab->name_pandujab }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="font-bold text-scout-300 block mb-1">Nomor Anggota</label>
+                    <input type="text" x-model="forms.pengurusGudep.no_nia" placeholder="-" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                </div>
+                <div>
+                    <label class="font-bold text-scout-300 block mb-1">Nama Pengurus *</label>
+                    <input type="text" x-model="forms.pengurusGudep.name_gudepsdm" placeholder="Nama Pengurus" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                </div>
+                <div>
+                    <label class="font-bold text-scout-300 block mb-1">Urutan</label>
+                    <input type="number" x-model="forms.pengurusGudep.order_gudepsdm" min="0" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                </div>
+                <div>
+                    <label class="font-bold text-scout-300 block mb-1">Keterangan</label>
+                    <input type="text" x-model="forms.pengurusGudep.comt_gudepsdm" placeholder="-" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                </div>
+            </div>
+
+            <!-- UPLOAD FOTO -->
+            <div class="space-y-2 pt-1">
+                <div class="rounded-lg bg-[#17110C] border border-white/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amberScout-400">
+                    UPLOAD FOTO
+                </div>
+                <div class="rounded-xl bg-[#17110C]/80 border border-white/10 p-3.5 space-y-2 text-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label class="font-bold text-scout-300 sm:w-32 shrink-0">Foto Pengurus</label>
+                        <input
+                            type="file"
+                            x-ref="pengurusGudepFotoInput"
+                            accept=".bmp,.png,.jpg,.jpeg,image/bmp,image/png,image/jpeg"
+                            @change="handlePengurusGudepFotoChange($event)"
+                            class="w-full text-xs text-scout-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amberScout-400 file:text-scout-950 hover:file:bg-amberScout-200 cursor-pointer"
+                        >
+                    </div>
+                    <p class="text-[11px] italic text-scout-400">
+                        Format File: bmp, png, jpg, jpeg, BMP, PNG, JPG, JPEG
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+                <button type="button" @click="modals.pengurusGudep = false" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-scout-300">Kembali</button>
+                <button type="button" @click="savePengurusGudep()" class="px-5 py-2 rounded-xl bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 text-xs font-extrabold">Simpan</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL CRUD ANGGOTA (IDENTITAS + KEANGGOTAAN MUDA / DEWASA) ==================== -->
     <div x-show="modals.anggota" x-cloak class="no-print fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-[#241A12] border border-white/15 text-scout-100 rounded-2xl max-w-3xl w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto" @click.outside="modals.anggota = false">
@@ -1567,8 +1643,8 @@
                     class="w-full text-xs text-scout-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amberScout-400 file:text-scout-950 hover:file:bg-amberScout-200 cursor-pointer"
                 >
                 <p class="text-[11px] text-scout-400">
-                    <span x-show="activeTab === 'anggota_dewasa'">Kolom Dewasa: Kecamatan, Desa / Kelurahan, Kwartir, Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>), Alamat, Email, Telpon, Jenjang, Unit Tugas, Masa Bakti, Pendidikan Kepramukaan, Keterangan.</span>
-                    <span x-show="activeTab !== 'anggota_dewasa'">Kolom Muda: Kecamatan, Desa / Kelurahan, Kwartir, Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>), Alamat, Email, Telpon, Jenjang, Gudep, Tahun Masuk, Tingkat SKU, Jumlah SKK, Keterangan.</span>
+                    <span x-show="activeTab === 'anggota_dewasa'">Kolom Dewasa: Kecamatan, Desa / Kelurahan, Kwartir, Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>), Alamat, Email, Telpon, Status, Jenjang, Unit Tugas, Masa Bakti, Pendidikan Kepramukaan, Keterangan.</span>
+                    <span x-show="activeTab !== 'anggota_dewasa'">Kolom Muda: Kecamatan, Desa / Kelurahan, Kwartir, Nomor Anggota, Nama Lengkap, Jenis Kelamin, Tempat Lahir, Tanggal Lahir (<span class="font-mono text-amberScout-300">YYYY-MM-DD</span>), Alamat, Email, Telpon, Status, Jenjang, Gudep, Tahun Masuk, Tingkat SKU, Jumlah SKK, Keterangan.</span>
                 </p>
             </div>
 
@@ -1936,8 +2012,9 @@ function adminPortalApp(config) {
         anggotaMeta: { current_page: 1, last_page: 1, total: 0, from: 0, to: 0 },
         kelOptions: [],
 
-        modals: { kwartir: false, pengurusKwartir: false, gudep: false, anggota: false, anggotaImport: false },
-        forms: { kwartir: {}, pengurusKwartir: {}, gudep: {}, anggota: {} },
+        modals: { kwartir: false, pengurusKwartir: false, gudep: false, pengurusGudep: false, anggota: false, anggotaImport: false },
+        forms: { kwartir: {}, pengurusKwartir: {}, gudep: {}, pengurusGudep: {}, anggota: {} },
+        pengurusGudepFoto: null,
         anggotaImportState: { file: null, loading: false, error: '', errors: [] },
 
         init() {
@@ -2426,13 +2503,13 @@ function adminPortalApp(config) {
         openPengurusKwartirModal(row = null) {
             this.forms.pengurusKwartir = row ? {
                 id_kwartirsdm: row.id_kwartirsdm,
-                id_instansi: row.id_instansi,
-                id_pandujab: row.id_pandujab,
-                no_nia: row.no_nia,
-                name_kwartirsdm: row.nama,
-                order_kwartirsdm: row.urutan,
+                id_instansi: String(row.id_instansi || '2'),
+                id_pandujab: String(row.id_pandujab || '18'),
+                no_nia: row.no_nia || '0',
+                name_kwartirsdm: row.nama || '',
+                order_kwartirsdm: row.urutan ?? 1,
             } : {
-                id_kwartirsdm: null, id_instansi: 2, id_pandujab: 18, no_nia: '0', name_kwartirsdm: '', order_kwartirsdm: 1,
+                id_kwartirsdm: null, id_instansi: '2', id_pandujab: '18', no_nia: '0', name_kwartirsdm: '', order_kwartirsdm: 1,
             };
             this.modals.pengurusKwartir = true;
         },
@@ -2463,28 +2540,105 @@ function adminPortalApp(config) {
             });
         },
 
+        openPengurusGudepModal(row = null) {
+            const firstGudepId = (config.gudepOptions && config.gudepOptions.length > 0) ? String(config.gudepOptions[0].id_gudep) : '1';
+            this.forms.pengurusGudep = row ? {
+                id_gudepsdm: row.id_gudepsdm,
+                id_gudep: String(row.id_gudep || firstGudepId),
+                id_pandujab: String(row.id_pandujab || '1'),
+                no_nia: row.no_nia || '-',
+                name_gudepsdm: row.nama || '',
+                order_gudepsdm: row.urutan ?? 1,
+                comt_gudepsdm: row.keterangan || '-',
+            } : {
+                id_gudepsdm: null,
+                id_gudep: firstGudepId,
+                id_pandujab: '1',
+                no_nia: '-',
+                name_gudepsdm: '',
+                order_gudepsdm: 1,
+                comt_gudepsdm: '-',
+            };
+            this.pengurusGudepFoto = null;
+            if (this.$refs.pengurusGudepFotoInput) {
+                this.$refs.pengurusGudepFotoInput.value = '';
+            }
+            this.modals.pengurusGudep = true;
+        },
+        handlePengurusGudepFotoChange(event) {
+            const files = event.target?.files;
+            this.pengurusGudepFoto = files && files.length ? files[0] : null;
+        },
+        async savePengurusGudep() {
+            const isEdit = Boolean(this.forms.pengurusGudep.id_gudepsdm);
+            const url = isEdit
+                ? `${config.routes.pengurusGudep}/${this.forms.pengurusGudep.id_gudepsdm}`
+                : config.routes.pengurusGudep;
+
+            const formData = new FormData();
+            if (isEdit) {
+                formData.append('_method', 'PUT');
+            }
+            formData.append('id_gudep', this.forms.pengurusGudep.id_gudep ?? '');
+            formData.append('id_pandujab', this.forms.pengurusGudep.id_pandujab ?? '');
+            formData.append('no_nia', this.forms.pengurusGudep.no_nia ?? '-');
+            formData.append('name_gudepsdm', this.forms.pengurusGudep.name_gudepsdm ?? '');
+            formData.append('order_gudepsdm', this.forms.pengurusGudep.order_gudepsdm ?? 0);
+            formData.append('comt_gudepsdm', this.forms.pengurusGudep.comt_gudepsdm ?? '-');
+            if (this.pengurusGudepFoto) {
+                formData.append('foto', this.pengurusGudepFoto);
+            }
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': config.csrfToken,
+                    },
+                    body: formData,
+                });
+                const json = await res.json();
+                if (!res.ok) {
+                    this.showToast(json.message || 'Gagal menyimpan Pengurus Gudep.', 'error');
+                    return;
+                }
+                this.modals.pengurusGudep = false;
+                this.showToast(json.message || 'Berhasil.');
+                this.loadPengurusGudep(isEdit ? this.pengurusGudepMeta.current_page : 1);
+            } catch (e) {
+                this.showToast('Terjadi kesalahan jaringan.', 'error');
+            }
+        },
+
         filteredLevelOptions() {
             const jenis = this.forms.anggota.jenis_anggota || 'MUDA';
             return (config.levelOptions || []).filter(lv => String(lv.comt_pandulevel || '').toUpperCase() === jenis);
         },
 
-        async loadAnggotaKels(idKec) {
-            if (!idKec || Number(idKec) <= 0) {
-                this.kelOptions = [];
-                this.forms.anggota.id_kel = 0;
-                return;
-            }
-            const res = await fetch(`${config.routes.kels}?id_kec=${encodeURIComponent(idKec)}`);
+        async loadAnggotaKels(idKec, targetKelId = null) {
+            const kecParam = Number(idKec) > 0 ? `?id_kec=${encodeURIComponent(idKec)}` : '';
+            const res = await fetch(`${config.routes.kels}${kecParam}`);
             const json = await res.json();
             this.kelOptions = json.data || [];
+            this.$nextTick(() => {
+                if (targetKelId !== null) {
+                    this.forms.anggota.id_kel = String(targetKelId || 0);
+                } else if (!this.kelOptions.some(k => String(k.id_kel) === String(this.forms.anggota.id_kel))) {
+                    this.forms.anggota.id_kel = '0';
+                }
+            });
         },
 
-        openAnggotaModal(row = null) {
+        async openAnggotaModal(row = null) {
             const jenis = this.activeTab === 'anggota_dewasa' ? 'DEWASA' : 'MUDA';
+            const savedKecId = row ? (row.id_kec || 0) : 0;
+            const savedKelId = row ? (row.id_kel || 0) : 0;
+
             this.forms.anggota = row ? {
                 id_anggota: row.id_anggota,
-                id_kec: row.id_kec || 0,
-                id_kel: row.id_kel || 0,
+                id_kec: String(savedKecId),
+                id_kel: String(savedKelId),
                 no_nia: row.no_nia || '-',
                 name_anggota: row.name_anggota || '',
                 tempat_lahir: row.tempat_lahir || '',
@@ -2495,10 +2649,10 @@ function adminPortalApp(config) {
                 addr_anggota: row.addr_anggota || '-',
                 email_anggota: row.email_anggota || '-',
                 telp_anggota: row.telp_anggota || '-',
-                id_instansi: row.id_instansi || 2,
-                id_pandulevel: row.id_pandulevel || (jenis === 'DEWASA' ? 6 : 2),
-                id_gudep: row.id_gudep || 0,
-                id_pandusku: row.id_pandusku || 0,
+                id_instansi: String(row.id_instansi || 2),
+                id_pandulevel: String(row.id_pandulevel || (jenis === 'DEWASA' ? 6 : 2)),
+                id_gudep: String(row.id_gudep || 0),
+                id_pandusku: String(row.id_pandusku || 0),
                 tahun_masuk: row.tahun_masuk || 0,
                 jum_skk: row.jum_skk || 0,
                 unit_tugas: row.unit_tugas || '',
@@ -2507,8 +2661,8 @@ function adminPortalApp(config) {
                 comt_anggota: row.comt_anggota || '-',
             } : {
                 id_anggota: null,
-                id_kec: 0,
-                id_kel: 0,
+                id_kec: '0',
+                id_kel: '0',
                 no_nia: '',
                 name_anggota: '',
                 tempat_lahir: '',
@@ -2519,10 +2673,10 @@ function adminPortalApp(config) {
                 addr_anggota: '',
                 email_anggota: '',
                 telp_anggota: '',
-                id_instansi: 2,
-                id_pandulevel: jenis === 'DEWASA' ? 6 : 2,
-                id_gudep: 0,
-                id_pandusku: 0,
+                id_instansi: '2',
+                id_pandulevel: String(jenis === 'DEWASA' ? 6 : 2),
+                id_gudep: '0',
+                id_pandusku: '0',
                 tahun_masuk: new Date().getFullYear(),
                 jum_skk: 0,
                 unit_tugas: '',
@@ -2530,8 +2684,8 @@ function adminPortalApp(config) {
                 sertifikasi: '',
                 comt_anggota: '',
             };
-            this.loadAnggotaKels(this.forms.anggota.id_kec);
             this.modals.anggota = true;
+            await this.loadAnggotaKels(savedKecId, savedKelId);
         },
         async saveAnggota() {
             const isEdit = Boolean(this.forms.anggota.id_anggota);

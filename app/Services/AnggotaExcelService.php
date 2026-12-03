@@ -28,6 +28,7 @@ class AnggotaExcelService
             'Alamat',
             'Email',
             'Telpon',
+            'Status',
             'Jenjang',
         ];
 
@@ -625,40 +626,43 @@ class AnggotaExcelService
         $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Email" prompt="Contoh: nama@email.com (kosongkan jika tidak ada)" sqref="J3:J1000"/>';
         $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Telpon" prompt="Contoh: 081234567890" sqref="K3:K1000"/>';
 
-        // L: Jenjang (dropdown DB + placeholder)
+        // L: Status (dropdown AKTIF / TIDAK AKTIF + placeholder)
+        $validations[] = '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" promptTitle="Status" prompt="Pilih AKTIF atau TIDAK AKTIF" sqref="L3:L1000"><formula1>"AKTIF,TIDAK AKTIF"</formula1></dataValidation>';
+
+        // M: Jenjang (dropdown DB + placeholder)
         if ($counts['levels'] > 0) {
             $endRow = $counts['levels'] + 1;
-            $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Jenjang\" prompt=\"Pilih Jenjang dari daftar dropdown\" sqref=\"L3:L1000\"><formula1>Referensi!\$C\$2:\$C\${$endRow}</formula1></dataValidation>";
+            $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Jenjang\" prompt=\"Pilih Jenjang dari daftar dropdown\" sqref=\"M3:M1000\"><formula1>Referensi!\$C\$2:\$C\${$endRow}</formula1></dataValidation>";
         } else {
-            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Jenjang" prompt="Pilih Jenjang sesuai kategori anggota" sqref="L3:L1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Jenjang" prompt="Pilih Jenjang sesuai kategori anggota" sqref="M3:M1000"/>';
         }
 
         if ($isDewasa) {
-            // M..P Khusus Dewasa
-            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Unit Tugas" prompt="Contoh: Kwarcab Kab. Bogor / Kwarran Cibinong" sqref="M3:M1000"/>';
-            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Format Masa Bakti" prompt="Contoh: 2023-2028" sqref="N3:N1000"/>';
-            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Pendidikan Kepramukaan" prompt="Contoh: KMD / KML / KPD / KPL" sqref="O3:O1000"/>';
-            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Keterangan" prompt="Opsional. Catatan tambahan anggota" sqref="P3:P1000"/>';
+            // N..Q Khusus Dewasa
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Unit Tugas" prompt="Contoh: Kwarcab Kab. Bogor / Kwarran Cibinong" sqref="N3:N1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Format Masa Bakti" prompt="Contoh: 2023-2028" sqref="O3:O1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Pendidikan Kepramukaan" prompt="Contoh: KMD / KML / KPD / KPL" sqref="P3:P1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Keterangan" prompt="Opsional. Catatan tambahan anggota" sqref="Q3:Q1000"/>';
         } else {
-            // M..Q Khusus Muda
+            // N..R Khusus Muda
             if ($counts['gudeps'] > 0) {
                 $endRow = $counts['gudeps'] + 1;
-                $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Gudep\" prompt=\"Pilih Gudep dari daftar dropdown\" sqref=\"M3:M1000\"><formula1>Referensi!\$B\$2:\$B\${$endRow}</formula1></dataValidation>";
+                $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Gudep\" prompt=\"Pilih Gudep dari daftar dropdown\" sqref=\"N3:N1000\"><formula1>Referensi!\$B\$2:\$B\${$endRow}</formula1></dataValidation>";
             } else {
-                $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Gudep" prompt="Contoh: GUDEP SMAN 1 CIBINONG" sqref="M3:M1000"/>';
+                $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Gudep" prompt="Contoh: GUDEP SMAN 1 CIBINONG" sqref="N3:N1000"/>';
             }
 
-            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Tahun Masuk" prompt="Isi 4 digit tahun. Contoh: 2024" sqref="N3:N1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Tahun Masuk" prompt="Isi 4 digit tahun. Contoh: 2024" sqref="O3:O1000"/>';
 
             if ($counts['skus'] > 0) {
                 $endRow = $counts['skus'] + 1;
-                $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Tingkat SKU\" prompt=\"Pilih Tingkat SKU dari daftar dropdown\" sqref=\"O3:O1000\"><formula1>Referensi!\$E\$2:\$E\${$endRow}</formula1></dataValidation>";
+                $validations[] = "<dataValidation type=\"list\" allowBlank=\"1\" showInputMessage=\"1\" showErrorMessage=\"1\" promptTitle=\"Tingkat SKU\" prompt=\"Pilih Tingkat SKU dari daftar dropdown\" sqref=\"P3:P1000\"><formula1>Referensi!\$E\$2:\$E\${$endRow}</formula1></dataValidation>";
             } else {
-                $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Tingkat SKU" prompt="Contoh: RAMU / RAKIT / TERAP" sqref="O3:O1000"/>';
+                $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Tingkat SKU" prompt="Contoh: RAMU / RAKIT / TERAP" sqref="P3:P1000"/>';
             }
 
-            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Jumlah SKK" prompt="Isi angka. Contoh: 5" sqref="P3:P1000"/>';
-            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Keterangan" prompt="Opsional. Catatan tambahan anggota" sqref="Q3:Q1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Jumlah SKK" prompt="Isi angka. Contoh: 5" sqref="Q3:Q1000"/>';
+            $validations[] = '<dataValidation allowBlank="1" showInputMessage="1" promptTitle="Keterangan" prompt="Opsional. Catatan tambahan anggota" sqref="R3:R1000"/>';
         }
 
         $validationCount = count($validations);

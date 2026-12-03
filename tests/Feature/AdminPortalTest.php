@@ -97,7 +97,8 @@ class AdminPortalTest extends TestCase
             $this->assertStringContainsString(htmlspecialchars($heading, ENT_XML1 | ENT_QUOTES, 'UTF-8'), $sheetXml);
         }
         $this->assertStringContainsString('INPUTAN DATA ANGGOTA MUDA', $sheetXml);
-        $this->assertStringNotContainsString('>Status<', $sheetXml);
+        $this->assertStringContainsString('>Status<', $sheetXml);
+        $this->assertStringContainsString('AKTIF,TIDAK AKTIF', $sheetXml);
         $this->assertStringContainsString('<row r="3"><c r="A3" s="5"/>', $sheetXml);
         $this->assertStringContainsString('<row r="1000"><c r="A1000" s="5"/>', $sheetXml);
         $this->assertStringContainsString('showGridLines="1"', $sheetXml);
