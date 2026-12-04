@@ -218,7 +218,7 @@
                             <span class="text-xs font-semibold text-scout-400 sm:ml-1">Kabupaten Bogor</span>
                         </div>
                         <p class="text-xs text-scout-300 leading-relaxed">
-                            Portal informasi geospasial dan Satu Data Kwartir Cabang Gerakan Pramuka Kabupaten Bogor bersama Diskominfo Kabupaten Bogor.
+                            Portal Satu Data Kwartir Cabang Gerakan Pramuka Kabupaten Bogor bersama Diskominfo Kabupaten Bogor.
                         </p>
                     </div>
                 </div>
@@ -234,7 +234,7 @@
                         class="h-11 sm:h-12 w-auto object-contain flex-shrink-0 self-start sm:self-center"
                     >
                     <div class="space-y-0.5 leading-snug">
-                        <div class="text-scout-200 font-semibold">Bidang Komunikasi, Media dan Teknologi Informasi</div>
+                        <div class="text-scout-200 font-semibold">Bidang Komunikasi dan Teknologi Informasi</div>
                         <div class="text-scout-300">Kwarcab Kabupaten Bogor</div>
                         <div class="text-scout-400">Copyright &copy; 2025 - {{ date('Y') }}</div>
                     </div>
@@ -247,7 +247,7 @@
                     <span>Gedung Graha Pandu, Komplek Pemkab Bogor, Cibinong</span>
                     <span class="hidden sm:inline text-white/20" aria-hidden="true">|</span>
                     <a href="mailto:sekretariat@pramukakabbogor.or.id" class="text-scout-200 hover:text-white transition-colors break-all sm:break-normal">
-                        sekretariat@pramukakabbogor.or.id
+                        kwarcabkabupatenbogor@gmail.com
                     </a>
                 </div>
             </div>

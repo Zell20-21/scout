@@ -85,7 +85,7 @@
 
             <!-- Concise Factual Summary -->
             <p class="text-sm sm:text-base text-scout-100/90 leading-relaxed max-w-[54ch]">
-                Portal resmi pemetaan {{ $stats['total_kwarran'] }} Kwartir Ranting dan pangkalan Gugus Depan Kabupaten Bogor. Telusuri peta interaktif, unduh data CSV, atau akses Portal e-Pandu.
+                Portal resmi satu data Pramuka Kwartir Cabang Kabupaten Bogor, Kwartir ranting, dan Pangkalan gugus depan Kabupaten Bogor. Telusuri peta interaktif dan akses Portal e-Pandu.
             </p>
 
             <!-- Unified High-Contrast Action Pair (Full-Width Thumb Targets on Phones, Inline on Tablet/Desktop) -->

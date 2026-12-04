@@ -32,7 +32,7 @@ class ScoutWebTest extends TestCase
         $response->assertSee('Pimpinan Gerakan Pramuka Kabupaten Bogor', false);
         $response->assertSee('DATA 40 KECAMATAN', false);
         $response->assertSee('Satu Data Pramuka Kabupaten Bogor', false);
-        $response->assertSee('Portal e-Pandu Kwarcab Kabupaten Bogor', false);
+        $response->assertSee('Portal e-Pusda Kwarcab Kabupaten Bogor', false);
         $response->assertSee('Lokasi & Kontak Kwarcab', false);
         $response->assertSee('WILAYAH I', false);
         $response->assertSee('WILAYAH IV', false);
@@ -68,7 +68,7 @@ class ScoutWebTest extends TestCase
 
         $loginPage = $this->get('/portal/login?role=kwarran');
         $loginPage->assertStatus(200);
-        $loginPage->assertSee('Masuk ke Portal e-Pandu', false);
+        $loginPage->assertSee('Masuk ke Portal e-Pusda', false);
         $loginPage->assertSee('Kode Keamanan (4 Digit)', false);
         $loginPage->assertSee('data-route-veil="home"', false);
         $loginPage->assertSee('kwarran', false);
@@ -171,7 +171,7 @@ class ScoutWebTest extends TestCase
         // Check dashboard access
         $dashboardResponse = $this->get('/portal/dashboard');
         $dashboardResponse->assertStatus(200);
-        $dashboardResponse->assertSee('Portal e-Pandu', false);
+        $dashboardResponse->assertSee('Portal e-Pusda', false);
     }
 
     /**

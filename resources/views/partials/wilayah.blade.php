@@ -12,16 +12,6 @@
                     Pilih wilayah kerja, ketuk batas kecamatan pada peta interaktif, atau telusuri daftar Kwartir Ranting untuk melihat rincian pangkalan Gugus Depan.
                 </p>
             </div>
-
-            <a
-                href="{{ route('export.csv') }}"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#241A12] hover:bg-amberScout-400 text-scout-100 hover:text-scout-950 border border-white/15 text-xs font-bold shadow-sm transition-colors whitespace-nowrap self-start md:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400"
-            >
-                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                </svg>
-                <span>Unduh Rekap CSV</span>
-            </a>
         </div>
 
         <!-- Interactive 5-Tile Regional Intelligence Strip (Zero Tablet Orphans: 2-Col Phone, 4-Col Tablet, 5-Col Desktop) -->
@@ -318,7 +308,7 @@
                                     @click="setSort('gudep')"
                                     :class="sortBy === 'gudep' ? 'bg-amberScout-400 text-scout-950 shadow-sm' : 'text-scout-300 hover:text-white'"
                                     class="min-h-[34px] px-3 py-1 rounded-md transition-colors"
-                                >Gudep</button>
+                                >∑ Gudep</button>
                             </div>
                             <span class="min-h-[34px] inline-flex items-center px-2.5 py-1 bg-amberScout-400/15 text-amberScout-200 border border-amberScout-400/30 rounded-lg text-[11px] font-mono font-bold whitespace-nowrap tabular-nums">
                                 <span x-text="filteredKwarrans.length"></span>/{{ $stats['total_kwarran'] }}
@@ -469,10 +459,10 @@
                         href="{{ route('export.csv') }}"
                         class="font-bold text-amberScout-400 hover:text-amberScout-200 inline-flex items-center gap-1 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400 rounded"
                     >
-                        <span>Unduh CSV</span>
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                        </svg>
+                        <!--<span>Unduh CSV</span>-->
+                        <!--<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">-->
+                        <!--    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>-->
+                        <!--</svg>-->
                     </a>
                 </div>
             </div>

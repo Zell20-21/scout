@@ -62,7 +62,7 @@
                         </span>
                     </div>
                     <p class="mt-3 text-sm text-scout-300 leading-relaxed max-w-[52ch]">
-                        Terdistribusi merata pada empat wilayah kerja koordinasi Kwarcab Kabupaten Bogor dan dapat diunduh sebagai berkas CSV terbuka.
+                        Terdistribusi merata pada empat wilayah kerja koordinasi Kwarcab Kabupaten Bogor.
                     </p>
                 </div>
 
@@ -81,7 +81,7 @@
                                         <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                                             <span class="text-sm font-extrabold text-white">{{ $region['key'] }}</span>
                                             <span class="text-[11px] sm:text-xs text-scout-400">
-                                                Terbanyak: {{ $region['top_kwarran'] }} ({{ number_format($region['top_gudep']) }})
+                                                Terbanyak: {{ $region['top_kwarran'] }} ( {{ number_format($region['top_gudep']) }} Gudep Aktif )
                                             </span>
                                         </div>
                                     </div>

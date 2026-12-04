@@ -44,7 +44,7 @@
                         Portal e-Pandu Kwarcab Kabupaten Bogor
                     </h2>
                     <p class="text-sm sm:text-base text-scout-300 leading-relaxed max-w-[60ch]">
-                        Sistem layanan internal bagi pengurus terdaftar menggunakan Nomor Induk Anggota (NIA) atau alamat email resmi kwartir.
+                        Sistem Layanan Elektronik Pramuka dan Portal Satu Data Terintegrasi Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
                     </p>
                 </div>
 
@@ -81,7 +81,7 @@
                 </div>
 
                 <p class="text-xs text-scout-300 leading-relaxed">
-                    Pengunjung umum tetap dapat menelusuri peta {{ $stats['total_kwarran'] }} Kwartir Ranting dan mengunduh rekap CSV secara terbuka tanpa perlu masuk ke portal.
+                    Pengunjung umum tetap dapat menelusuri peta {{ $stats['total_kwarran'] }} Kwartir Ranting secara terbuka tanpa perlu masuk ke portal.
                 </p>
             </div>
 
@@ -109,7 +109,7 @@
 
                     <div class="space-y-3 text-sm text-scout-200 leading-relaxed">
                         <p>
-                            Formulir autentikasi e-Pandu kini tersedia pada halaman khusus dengan pilihan hak akses, verifikasi kode keamanan, dan dukungan akun uji coba lokal.
+                            Formulir autentikasi e-Pandu kini tersedia pada halaman khusus dengan pilihan hak akses dan verifikasi kode keamanan.
                         </p>
                         <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 px-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs">
                             <span class="text-scout-300">Peran terpilih</span>
@@ -146,12 +146,12 @@
                         </a>
                     @endauth
 
-                    <p class="pt-4 border-t border-white/10 text-xs text-scout-300 leading-relaxed">
-                        Belum memiliki akun atau perlu pemulihan kata sandi? Hubungi Sekretariat Kwarcab pada bagian
-                        <a href="#kontak" @click.prevent="selectNavSection('kontak')" class="font-bold text-amberScout-200 hover:text-white underline underline-offset-4">
-                            Lokasi &amp; Kontak
-                        </a>.
-                    </p>
+                    <!--<p class="pt-4 border-t border-white/10 text-xs text-scout-300 leading-relaxed">-->
+                    <!--    Belum memiliki akun atau perlu pemulihan kata sandi? Hubungi Sekretariat Kwarcab pada bagian-->
+                    <!--    <a href="#kontak" @click.prevent="selectNavSection('kontak')" class="font-bold text-amberScout-200 hover:text-white underline underline-offset-4">-->
+                    <!--        Lokasi &amp; Kontak-->
+                    <!--    </a>.-->
+                    <!--</p>-->
                 </div>
             </div>
 

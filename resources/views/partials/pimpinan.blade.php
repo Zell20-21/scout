@@ -99,13 +99,13 @@
         [
             'key' => 'mabicab',
             'title' => 'Majelis Pembimbing Cabang',
-            'subtitle' => 'Unsur pimpinan Pemerintah Kabupaten Bogor selaku pembimbing Gerakan Pramuka',
+            'subtitle' => '',
             'items' => array_values(array_filter($preparedLeaders, static fn (array $item): bool => $item['group'] === 'mabicab')),
         ],
         [
             'key' => 'kwarcab',
             'title' => 'Kwartir Cabang & Lembaga Pemeriksa Keuangan',
-            'subtitle' => 'Pimpinan pelaksana organisasi dan pengawasan keuangan Kwartir Cabang',
+            'subtitle' => '',
             'items' => array_values(array_filter($preparedLeaders, static fn (array $item): bool => $item['group'] !== 'mabicab')),
         ],
     ])->filter(static fn (array $group): bool => count($group['items']) > 0)->values()->all();

@@ -223,8 +223,8 @@
                     <!-- ROW 2: GUDEP + ANGGOTA (Equal Height) -->
                     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
                         <!-- GUDEP Summary Card -->
-                        <div class="xl:col-span-4 h-full rounded-2xl bg-[#241A12] border border-emerald-500/30 overflow-hidden flex flex-col">
-                            <div class="bg-emerald-600/25 border-b border-emerald-500/30 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-emerald-300">
+                        <div class="xl:col-span-4 h-full rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden flex flex-col">
+                            <div class="bg-[#2B1F16] border-b border-white/10 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400">
                                 GUDEP
                             </div>
                             <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
@@ -265,8 +265,8 @@
                         </div>
 
                         <!-- ANGGOTA SUMMARY + MUDA/DEWASA BARS -->
-                        <div class="xl:col-span-8 h-full rounded-2xl bg-[#241A12] border border-sky-500/30 overflow-hidden flex flex-col">
-                            <div class="bg-sky-600/25 border-b border-sky-500/30 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                        <div class="xl:col-span-8 h-full rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden flex flex-col">
+                            <div class="bg-[#2B1F16] border-b border-white/10 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400">
                                 ANGGOTA
                             </div>
                             <div class="p-4 sm:p-5 space-y-4 flex-1 flex flex-col justify-between">
@@ -434,6 +434,11 @@
                         <!-- Left 4 Cols: Gudep Info + Mini Map -->
                         <div class="xl:col-span-4 space-y-4">
                             <div class="rounded-2xl bg-[#241A12] border border-white/10 p-4 space-y-3 text-xs">
+                                <template x-if="gudepProfile?.gudep?.foto && gudepProfile.gudep.foto !== '-'">
+                                    <div class="rounded-xl bg-[#17110C] border border-white/10 overflow-hidden p-1.5">
+                                        <img :src="`/storage/${gudepProfile.gudep.foto}`" :alt="gudepProfile.gudep?.name_gudep || 'Foto Gudep'" class="w-full h-40 object-cover rounded-lg">
+                                    </div>
+                                </template>
                                 <dl class="divide-y divide-white/10">
                                     <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Pangkalan</dt><dd class="text-white font-bold text-right" x-text="gudepProfile?.gudep?.st_pangkalan || '-'"></dd></div>
                                     <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">No. Gudep Putra</dt><dd class="text-white font-mono" x-text="gudepProfile?.gudep?.no_gudep_pa || '0'"></dd></div>
@@ -455,13 +460,18 @@
 
                         <!-- Right 8 Cols: Pengurus Gudep + Anggota Muda/Dewasa + Data Anggota -->
                         <div class="xl:col-span-8 space-y-5">
-                            <div class="rounded-2xl bg-[#241A12] border border-emerald-500/30 overflow-hidden">
-                                <div class="bg-emerald-600/25 border-b border-emerald-500/30 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-emerald-300">PENGURUS GUDEP</div>
+                            <div class="rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden">
+                                <div class="bg-[#2B1F16] border-b border-white/10 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400">PENGURUS GUDEP</div>
                                 <div class="p-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
                                     <template x-for="pg in (gudepProfile?.pengurus || [])" :key="pg.id_gudepsdm">
                                         <div class="rounded-xl bg-[#17110C] border border-white/10 p-3 flex flex-col items-center text-center space-y-1.5">
-                                            <div class="w-12 h-12 rounded-full bg-[#241A12] border border-white/15 flex items-center justify-center">
-                                                <svg class="w-7 h-7 text-scout-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                                            <div class="w-12 h-12 rounded-full overflow-hidden bg-[#241A12] border border-white/15 flex items-center justify-center">
+                                                <template x-if="pg.foto && pg.foto !== '-'">
+                                                    <img :src="`/storage/${pg.foto}`" :alt="pg.nama" class="w-full h-full object-cover object-top">
+                                                </template>
+                                                <template x-if="!pg.foto || pg.foto === '-'">
+                                                    <svg class="w-7 h-7 text-scout-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                                                </template>
                                             </div>
                                             <div class="text-xs font-bold text-white" x-text="pg.nama"></div>
                                             <div class="text-[10px] font-semibold text-amberScout-400 uppercase" x-text="pg.jabatan || 'PENGURUS'"></div>
@@ -474,13 +484,13 @@
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="rounded-2xl bg-[#241A12] border border-sky-500/30 p-4 space-y-2 text-xs">
+                                <div class="rounded-2xl bg-[#241A12] border border-white/10 p-4 space-y-2 text-xs">
                                     <div class="font-extrabold text-sky-300 uppercase text-center border-b border-white/10 pb-2">ANGGOTA MUDA (<span x-text="gudepProfile?.muda_total ?? 0"></span>)</div>
                                     <template x-for="m in (gudepProfile?.muda_levels || [])" :key="m.label">
                                         <div class="flex justify-between"><span class="text-scout-300" x-text="m.label"></span><span class="font-bold text-white font-mono" x-text="m.count"></span></div>
                                     </template>
                                 </div>
-                                <div class="rounded-2xl bg-[#241A12] border border-amber-500/30 p-4 space-y-2 text-xs">
+                                <div class="rounded-2xl bg-[#241A12] border border-white/10 p-4 space-y-2 text-xs">
                                     <div class="font-extrabold text-amberScout-300 uppercase text-center border-b border-white/10 pb-2">ANGGOTA DEWASA (<span x-text="gudepProfile?.dewasa_total ?? 0"></span>)</div>
                                     <template x-for="d in (gudepProfile?.dewasa_levels || [])" :key="d.label">
                                         <div class="flex justify-between"><span class="text-scout-300" x-text="d.label"></span><span class="font-bold text-white font-mono" x-text="d.count"></span></div>

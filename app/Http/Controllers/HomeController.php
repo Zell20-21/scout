@@ -28,11 +28,57 @@ class HomeController extends Controller
      */
     public function index()
     {
-        // 1. Data Pimpinan Kwarcab
-        $leaders = Leader::orderBy('urutan')->get();
+        // 1. Data Pimpinan Kwarcab (prioritaskan dari app_md_kwartirsdm id_instansi = 2 agar sinkron dengan CRUD Admin)
+        $leaders = collect();
+        if (Schema::hasTable('app_md_kwartirsdm') && Schema::hasTable('app_md_pandujab')) {
+            $hasFoto = Schema::hasColumn('app_md_kwartirsdm', 'foto');
+            $cols = [
+                's.id_kwartirsdm as id',
+                's.name_kwartirsdm as nama',
+                'p.name_pandujab as jabatan',
+                's.order_kwartirsdm as urutan',
+            ];
+            if ($hasFoto) {
+                $cols[] = 's.foto';
+            }
 
-        // 2. Data 40 Kwarran
-        $kwarrans = Kwarran::orderBy('nama')->get();
+            $leaders = DB::table('app_md_kwartirsdm as s')
+                ->leftJoin('app_md_pandujab as p', 's.id_pandujab', '=', 'p.id_pandujab')
+                ->where('s.flag_del', 0)
+                ->where('s.id_instansi', 2)
+                ->orderBy('s.order_kwartirsdm')
+                ->get($cols)
+                ->map(static function (object $row): object {
+                    $foto = trim((string) ($row->foto ?? ''));
+                    if ($foto !== '' && $foto !== '-' && ! str_starts_with($foto, 'images/') && ! str_starts_with($foto, 'storage/') && ! str_starts_with($foto, 'http')) {
+                        $foto = 'storage/'.ltrim($foto, '/');
+                    } elseif ($foto === '-') {
+                        $foto = '';
+                    }
+
+                    return (object) [
+                        'id' => $row->id,
+                        'nama' => (string) $row->nama,
+                        'jabatan' => ucwords(strtolower((string) ($row->jabatan ?? 'Pengurus'))),
+                        'tag' => ucwords(strtolower((string) ($row->jabatan ?? 'Pengurus'))),
+                        'periode' => '2025 - 2030',
+                        'bio' => '',
+                        'urutan' => (int) ($row->urutan ?? 1),
+                        'foto' => $foto !== '' ? $foto : null,
+                    ];
+                });
+        }
+
+        if ($leaders->isEmpty()) {
+            $leaders = Leader::orderBy('urutan')->get();
+        }
+
+        // 2. Data 40 Kwarran (fallback ke app_md_instansi bila tabel kwarrans kosong)
+        $kwarrans = Schema::hasTable('kwarrans') ? Kwarran::orderBy('nama')->get() : collect();
+
+        if ($kwarrans->isEmpty() && Schema::hasTable('app_md_instansi')) {
+            $kwarrans = $this->buildKwarransFromInstansi();
+        }
 
         // 3. Agregasi Statistik Real-time dari koleksi $kwarrans (hindari query berulang)
         $totalKwarran = $kwarrans->count();
@@ -203,6 +249,80 @@ class HomeController extends Controller
         $captchaCode = (string) session('scout_captcha');
 
         return view('home', compact('leaders', 'kwarrans', 'stats', 'wilayahSummary', 'captchaCode'));
+    }
+
+    /**
+     * Bangun koleksi Kwarran dari tabel legacy app_md_instansi + app_md_gudep + app_md_anggota
+     * saat tabel kwarrans masih kosong.
+     *
+     * @return \Illuminate\Support\Collection<int, \App\Models\Kwarran>
+     */
+    private function buildKwarransFromInstansi(): \Illuminate\Support\Collection
+    {
+        $instansiRows = DB::table('app_md_instansi as i')
+            ->leftJoin('app_md_panduwil as w', 'i.id_panduwil', '=', 'w.id_panduwil')
+            ->where('i.flag_del', 0)
+            ->where('i.cat_instansi', 'KWARRAN')
+            ->orderBy('i.name_instansi')
+            ->get([
+                'i.id_instansi',
+                'i.name_instansi',
+                'i.code_instansi',
+                'i.addr_instansi',
+                'i.telp_instansi',
+                'i.status_aktif',
+                'i.gps_lat',
+                'i.gps_long',
+                'w.name_panduwil as wilayah',
+            ]);
+
+        $gudepAgg = Schema::hasTable('app_md_gudep')
+            ? DB::table('app_md_gudep')
+                ->where('flag_del', 0)
+                ->groupBy('id_instansi')
+                ->selectRaw("id_instansi, COUNT(*) as total, SUM(CASE WHEN UPPER(st_aktif) = 'AKTIF' THEN 1 ELSE 0 END) as aktif, SUM(CASE WHEN UPPER(st_aktif) != 'AKTIF' THEN 1 ELSE 0 END) as tidak_aktif")
+                ->get()
+                ->keyBy('id_instansi')
+            : collect();
+
+        $anggotaAgg = Schema::hasTable('app_md_anggota')
+            ? DB::table('app_md_anggota')
+                ->where('flag_del', 0)
+                ->groupBy('id_instansi')
+                ->selectRaw('id_instansi, COUNT(*) as total, SUM(CASE WHEN id_pandulevel = 1 THEN 1 ELSE 0 END) as siaga, SUM(CASE WHEN id_pandulevel = 2 THEN 1 ELSE 0 END) as penggalang, SUM(CASE WHEN id_pandulevel = 3 THEN 1 ELSE 0 END) as penegak, SUM(CASE WHEN id_pandulevel = 4 THEN 1 ELSE 0 END) as pandega')
+                ->get()
+                ->keyBy('id_instansi')
+            : collect();
+
+        return $instansiRows->map(static function (object $row) use ($gudepAgg, $anggotaAgg): Kwarran {
+            $g = $gudepAgg->get($row->id_instansi);
+            $a = $anggotaAgg->get($row->id_instansi);
+            $cleanName = trim((string) preg_replace('/^KWARRAN\s+/i', '', (string) $row->name_instansi));
+
+            $model = new Kwarran();
+            $model->forceFill([
+                'id' => (int) $row->id_instansi,
+                'nama' => $cleanName !== '' ? $cleanName : (string) $row->name_instansi,
+                'kode_kwarran' => $row->code_instansi ?: (string) $row->id_instansi,
+                'wilayah' => $row->wilayah ?: 'Wilayah I',
+                'ketua' => '-',
+                'jumlah_gudep' => (int) ($g->total ?? 0),
+                'gudep_aktif' => (int) ($g->aktif ?? 0),
+                'gudep_tidak_aktif' => (int) ($g->tidak_aktif ?? 0),
+                'siaga' => (int) ($a->siaga ?? 0),
+                'penggalang' => (int) ($a->penggalang ?? 0),
+                'penegak' => (int) ($a->penegak ?? 0),
+                'pandega' => (int) ($a->pandega ?? 0),
+                'total_anggota' => (int) ($a->total ?? 0),
+                'latitude' => is_numeric($row->gps_lat) ? (float) $row->gps_lat : -6.48,
+                'longitude' => is_numeric($row->gps_long) ? (float) $row->gps_long : 106.84,
+                'alamat_kantor' => $row->addr_instansi ?: '-',
+                'telepon' => $row->telp_instansi ?: '-',
+                'status' => ucfirst(strtolower((string) ($row->status_aktif ?: 'AKTIF'))),
+            ]);
+
+            return $model;
+        });
     }
 
     /**

@@ -917,8 +917,8 @@
                                 </div>
 
                                 <!-- ANGGOTA -->
-                                <div class="rounded-2xl bg-[#241A12] border border-sky-500/30 overflow-hidden">
-                                    <div class="bg-sky-500/20 border-b border-sky-500/30 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-sky-300">
+                                <div class="rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden">
+                                    <div class="bg-[#2B1F16] border-b border-white/10 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400">
                                         ANGGOTA
                                     </div>
                                     <div class="p-4 sm:p-5 space-y-5">

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 15 170 170" fill="none">
+  <defs>
+    <linearGradient id="copperGrad" x1="25%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#E5B26B"/>
+      <stop offset="50%" stop-color="#B87638"/>
+      <stop offset="100%" stop-color="#7B4318"/>
+    </linearGradient>
+    <linearGradient id="goldHighlight" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#F7D58B"/>
+      <stop offset="100%" stop-color="#C8883C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Compass Ring -->
+  <circle cx="100" cy="100" r="70" stroke="url(#copperGrad)" stroke-width="5"/>
+  <circle cx="100" cy="100" r="61" stroke="url(#copperGrad)" stroke-width="2" stroke-dasharray="18 8 10 6" opacity="0.85"/>
+
+  <!-- Digital Circuit Nodes around Ring -->
+  <g stroke="url(#copperGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M52 46 L44 38 L32 38"/>
+    <circle cx="30" cy="38" r="2.5" fill="url(#goldHighlight)" stroke="none"/>
+    <path d="M148 46 L156 38 L168 38"/>
+    <circle cx="170" cy="38" r="2.5" fill="url(#goldHighlight)" stroke="none"/>
+    <path d="M46 148 L38 156 L28 156"/>
+    <circle cx="26" cy="156" r="2.5" fill="url(#goldHighlight)" stroke="none"/>
+    <path d="M154 148 L162 156 L172 156"/>
+    <circle cx="174" cy="156" r="2.5" fill="url(#goldHighlight)" stroke="none"/>
+    <path d="M74 30 L74 20 L84 20"/>
+    <circle cx="86" cy="20" r="2.2" fill="url(#goldHighlight)" stroke="none"/>
+    <path d="M126 30 L126 20 L116 20"/>
+    <circle cx="114" cy="20" r="2.2" fill="url(#goldHighlight)" stroke="none"/>
+    <path d="M74 170 L74 180 L84 180"/>
+    <circle cx="86" cy="180" r="2.2" fill="url(#goldHighlight)" stroke="none"/>
+    <path d="M126 170 L126 180 L116 180"/>
+    <circle cx="114" cy="180" r="2.2" fill="url(#goldHighlight)" stroke="none"/>
+  </g>
+
+  <!-- Compass Cardinal Pointers (Left, Right, Bottom) -->
+  <polygon points="18,100 40,92 40,108" fill="url(#copperGrad)"/>
+  <polygon points="182,100 160,92 160,108" fill="url(#copperGrad)"/>
+  <polygon points="100,184 92,160 108,160" fill="url(#copperGrad)"/>
+
+  <!-- Central Flame / Fleur-de-lis Silhouette -->
+  <path d="M100 22 C110 42 126 56 122 82 C133 78 144 88 142 102 C140 116 126 124 114 122 L114 134 L86 134 L86 122 C74 124 60 116 58 102 C56 88 67 78 78 82 C74 56 90 42 100 22 Z" fill="url(#copperGrad)"/>
+
+  <!-- Base Ribbon & Lower Petals -->
+  <rect x="82" y="136" width="36" height="8" rx="3" fill="url(#copperGrad)"/>
+  <path d="M88 146 L76 162 L88 158 L100 172 L112 158 L124 162 L112 146 Z" fill="url(#copperGrad)"/>
+
+  <!-- Upward Arrow Inside Flame -->
+  <path d="M100 50 L114 70 L105 70 L105 98 L95 98 L95 70 L86 70 Z" fill="url(#goldHighlight)" stroke="#2B1A0D" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Center Medallion -->
+  <circle cx="100" cy="112" r="16" fill="#2B1A0D" stroke="url(#goldHighlight)" stroke-width="3"/>
+  <path d="M100 100 C103 105 106 108 105 113 C108 112 110 115 108 118 C106 120 103 120 101 119 L101 124 L99 124 L99 119 C97 120 94 120 92 118 C90 115 92 112 95 113 C94 108 97 105 100 100 Z" fill="url(#goldHighlight)"/>
+</svg>
