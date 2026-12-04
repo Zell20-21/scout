@@ -1509,9 +1509,9 @@
                     <input
                         type="text"
                         x-model="forms.pengurusKwartir.name_kwartirsdm"
-                        @focus="pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusKwartir.name_kwartirsdm)"
-                        @input.debounce.300ms="forms.pengurusKwartir.id_anggota = ''; pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusKwartir.name_kwartirsdm)"
-                        placeholder="Ketik nama atau NIA anggota terdaftar..."
+                        @focus="pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusKwartir.name_kwartirsdm, 'kwartir', forms.pengurusKwartir.id_kwartirsdm)"
+                        @input.debounce.300ms="forms.pengurusKwartir.id_anggota = ''; pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusKwartir.name_kwartirsdm, 'kwartir', forms.pengurusKwartir.id_kwartirsdm)"
+                        placeholder="Ketik nama atau NIA Anggota Dewasa..."
                         autocomplete="off"
                         class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white placeholder-scout-400"
                     >
@@ -1740,9 +1740,9 @@
                     <input
                         type="text"
                         x-model="forms.pengurusGudep.name_gudepsdm"
-                        @focus="pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusGudep.name_gudepsdm)"
-                        @input.debounce.300ms="forms.pengurusGudep.id_anggota = ''; pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusGudep.name_gudepsdm)"
-                        placeholder="Ketik nama atau NIA anggota terdaftar..."
+                        @focus="pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusGudep.name_gudepsdm, 'gudep', forms.pengurusGudep.id_gudepsdm)"
+                        @input.debounce.300ms="forms.pengurusGudep.id_anggota = ''; pengurusAnggotaDropdownOpen = true; loadPengurusAnggotaOptions(forms.pengurusGudep.name_gudepsdm, 'gudep', forms.pengurusGudep.id_gudepsdm)"
+                        placeholder="Ketik nama atau NIA Anggota Muda / Dewasa..."
                         autocomplete="off"
                         class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white placeholder-scout-400"
                     >
@@ -2935,11 +2935,13 @@ function adminPortalApp(config) {
             });
         },
 
-        async loadPengurusAnggotaOptions(search = '') {
+        async loadPengurusAnggotaOptions(search = '', target = 'kwartir', exceptId = null) {
             try {
                 const params = new URLSearchParams({
-                    jenis: 'ALL',
-                    per_page: '30',
+                    jenis: target === 'kwartir' ? 'DEWASA' : 'ALL',
+                    exclude_pengurus: target,
+                    except_pengurus_id: exceptId ? String(exceptId) : '',
+                    all: '1',
                     search: String(search || '').trim(),
                 });
                 const res = await fetch(`${config.routes.anggota}?${params}`);
@@ -2980,7 +2982,7 @@ function adminPortalApp(config) {
             };
             this.pengurusKwartirFoto = null;
             this.pengurusAnggotaDropdownOpen = false;
-            this.loadPengurusAnggotaOptions(row?.nama || '');
+            this.loadPengurusAnggotaOptions(row?.nama || '', 'kwartir', row?.id_kwartirsdm || null);
             this.$nextTick(() => {
                 if (this.$refs.pengurusKwartirFotoInput) {
                     this.$refs.pengurusKwartirFotoInput.value = '';
@@ -3101,7 +3103,7 @@ function adminPortalApp(config) {
             };
             this.pengurusGudepFoto = null;
             this.pengurusAnggotaDropdownOpen = false;
-            this.loadPengurusAnggotaOptions(row?.nama || '');
+            this.loadPengurusAnggotaOptions(row?.nama || '', 'gudep', row?.id_gudepsdm || null);
             if (this.$refs.pengurusGudepFotoInput) {
                 this.$refs.pengurusGudepFotoInput.value = '';
             }

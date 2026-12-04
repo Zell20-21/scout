@@ -407,7 +407,7 @@ class AdminController extends Controller
         ]);
 
         $connection = $this->resolveConnection();
-        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota']);
+        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota'], true, 'app_md_kwartirsdm', 'id_kwartirsdm');
         $columns = Schema::connection($connection)->getColumnListing('app_md_kwartirsdm');
         $nextId = ((int) DB::connection($connection)->table('app_md_kwartirsdm')->max('id_kwartirsdm')) + 1;
         $nia = trim((string) ($anggota->no_nia ?? ''));
@@ -450,7 +450,7 @@ class AdminController extends Controller
         ]);
 
         $connection = $this->resolveConnection();
-        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota']);
+        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota'], true, 'app_md_kwartirsdm', 'id_kwartirsdm', $id);
         $columns = Schema::connection($connection)->getColumnListing('app_md_kwartirsdm');
         $nia = trim((string) ($anggota->no_nia ?? ''));
 
@@ -924,7 +924,7 @@ class AdminController extends Controller
         ]);
 
         $connection = $this->resolveConnection();
-        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota']);
+        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota'], false, 'app_md_gudepsdm', 'id_gudepsdm');
         $columns = Schema::connection($connection)->getColumnListing('app_md_gudepsdm');
         $nextId = ((int) DB::connection($connection)->table('app_md_gudepsdm')->max('id_gudepsdm')) + 1;
         $nia = trim((string) ($anggota->no_nia ?? ''));
@@ -978,7 +978,7 @@ class AdminController extends Controller
         ]);
 
         $connection = $this->resolveConnection();
-        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota']);
+        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota'], false, 'app_md_gudepsdm', 'id_gudepsdm', $id);
         $columns = Schema::connection($connection)->getColumnListing('app_md_gudepsdm');
         $nia = trim((string) ($anggota->no_nia ?? ''));
 
@@ -1048,6 +1048,26 @@ class AdminController extends Controller
         $jenis = strtoupper((string) $request->input('jenis', 'MUDA'));
         if (in_array($jenis, ['MUDA', 'DEWASA'], true)) {
             $query->where('a.jenis_anggota', $jenis);
+        }
+
+        $excludePengurus = strtolower((string) $request->input('exclude_pengurus', ''));
+        $exceptPengurusId = $request->integer('except_pengurus_id', 0);
+        if ($excludePengurus === 'kwartir' && Schema::connection($connection)->hasColumn('app_md_kwartirsdm', 'id_anggota')) {
+            $query->whereNotIn('a.id_anggota', function ($sub) use ($exceptPengurusId): void {
+                $sub->from('app_md_kwartirsdm')
+                    ->select('id_anggota')
+                    ->where('flag_del', 0)
+                    ->whereNotNull('id_anggota')
+                    ->when($exceptPengurusId > 0, fn ($q) => $q->where('id_kwartirsdm', '!=', $exceptPengurusId));
+            });
+        } elseif ($excludePengurus === 'gudep' && Schema::connection($connection)->hasColumn('app_md_gudepsdm', 'id_anggota')) {
+            $query->whereNotIn('a.id_anggota', function ($sub) use ($exceptPengurusId): void {
+                $sub->from('app_md_gudepsdm')
+                    ->select('id_anggota')
+                    ->where('flag_del', 0)
+                    ->whereNotNull('id_anggota')
+                    ->when($exceptPengurusId > 0, fn ($q) => $q->where('id_gudepsdm', '!=', $exceptPengurusId));
+            });
         }
 
         if ($request->filled('instansi_id') && $request->integer('instansi_id') > 0) {
@@ -1870,18 +1890,45 @@ class AdminController extends Controller
         }
     }
 
-    private function resolveAnggotaOrFail(string $connection, int $anggotaId): object
-    {
+    private function resolveAnggotaOrFail(
+        string $connection,
+        int $anggotaId,
+        bool $requireDewasa = false,
+        ?string $pengurusTable = null,
+        ?string $pengurusPk = null,
+        int $exceptPengurusId = 0
+    ): object {
         $anggota = DB::connection($connection)
             ->table('app_md_anggota')
             ->where('id_anggota', $anggotaId)
             ->where('flag_del', 0)
-            ->first(['id_anggota', 'no_nia', 'name_anggota']);
+            ->first(['id_anggota', 'no_nia', 'name_anggota', 'jenis_anggota']);
 
         if (! $anggota) {
             throw ValidationException::withMessages([
                 'id_anggota' => ['Pengurus wajib dipilih dari data anggota yang terdaftar.'],
             ]);
+        }
+
+        if ($requireDewasa && strtoupper((string) ($anggota->jenis_anggota ?? '')) !== 'DEWASA') {
+            throw ValidationException::withMessages([
+                'id_anggota' => ['Pengurus Kwartir wajib dipilih dari Anggota Dewasa.'],
+            ]);
+        }
+
+        if ($pengurusTable && $pengurusPk && Schema::connection($connection)->hasColumn($pengurusTable, 'id_anggota')) {
+            $alreadyExists = DB::connection($connection)
+                ->table($pengurusTable)
+                ->where('flag_del', 0)
+                ->where('id_anggota', $anggotaId)
+                ->when($exceptPengurusId > 0, fn ($q) => $q->where($pengurusPk, '!=', $exceptPengurusId))
+                ->exists();
+
+            if ($alreadyExists) {
+                throw ValidationException::withMessages([
+                    'id_anggota' => ['Anggota tersebut sudah terdaftar pada daftar pengurus ini.'],
+                ]);
+            }
         }
 
         return $anggota;
