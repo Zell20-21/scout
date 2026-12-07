@@ -43,6 +43,8 @@
         routes: {
             instansiBase: {{ \Illuminate\Support\Js::from(url('/portal/api/satudata/instansi')) }},
             gudepBase: {{ \Illuminate\Support\Js::from(url('/portal/api/satudata/gudep')) }},
+            mediaBase: {{ \Illuminate\Support\Js::from(rtrim(asset(''), '/')) }},
+            dynamicMediaBase: {{ \Illuminate\Support\Js::from(url('/index.php/media')) }},
             geojson: {{ \Illuminate\Support\Js::from(asset('data/bogor-kecamatan.geojson')) }}
         }
     })"
@@ -176,7 +178,7 @@
                         <div class="xl:col-span-4 h-full rounded-2xl bg-[#241A12] border border-white/10 p-4 sm:p-5 flex flex-col justify-between gap-4 text-xs">
                             <div class="rounded-xl bg-[#17110C] border border-white/10 p-4 flex items-center justify-center">
                                 <template x-if="profile.instansi?.foto && profile.instansi.foto !== '-'">
-                                    <img :src="`/storage/${profile.instansi.foto}`" :alt="profile.instansi?.name_instansi || 'Foto Kwartir'" class="w-full h-36 object-cover rounded-xl">
+                                    <img :src="resolveMediaUrl(profile.instansi.foto)" :alt="profile.instansi?.name_instansi || 'Foto Kwartir'" class="w-full h-36 object-cover rounded-xl">
                                 </template>
                                 <template x-if="!profile.instansi?.foto || profile.instansi.foto === '-'">
                                     <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Smart Scout" class="h-28 w-auto object-contain">
@@ -446,7 +448,7 @@
                             <div class="rounded-2xl bg-[#241A12] border border-white/10 p-4 space-y-3 text-xs">
                                 <template x-if="gudepProfile?.gudep?.foto && gudepProfile.gudep.foto !== '-'">
                                     <div class="rounded-xl bg-[#17110C] border border-white/10 overflow-hidden p-1.5">
-                                        <img :src="`/storage/${gudepProfile.gudep.foto}`" :alt="gudepProfile.gudep?.name_gudep || 'Foto Gudep'" class="w-full h-40 object-cover rounded-lg">
+                                        <img :src="resolveMediaUrl(gudepProfile.gudep.foto)" :alt="gudepProfile.gudep?.name_gudep || 'Foto Gudep'" class="w-full h-40 object-cover rounded-lg">
                                     </div>
                                 </template>
                                 <dl class="divide-y divide-white/10">
@@ -484,7 +486,7 @@
                                         <div class="rounded-xl bg-[#17110C] border border-white/10 p-3 flex flex-col items-center text-center space-y-1.5">
                                             <div class="w-12 h-12 rounded-full overflow-hidden bg-[#241A12] border border-white/15 flex items-center justify-center">
                                                 <template x-if="pg.foto && pg.foto !== '-'">
-                                                    <img :src="`/storage/${pg.foto}`" :alt="pg.nama" class="w-full h-full object-cover object-top">
+                                                    <img :src="resolveMediaUrl(pg.foto)" :alt="pg.nama" class="w-full h-full object-cover object-top">
                                                 </template>
                                                 <template x-if="!pg.foto || pg.foto === '-'">
                                                     <svg class="w-7 h-7 text-scout-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
@@ -594,8 +596,16 @@ function satuDataApp(config) {
             return Number(n || 0).toLocaleString('en-US');
         },
 
+        resolveMediaUrl(path) {
+            const clean = String(path || '').replace(/^\/+/, '');
+            if (!clean || clean === '-') return '';
+            if (/^https?:\/\//i.test(clean)) return clean;
+            if (clean.startsWith('upl/')) return `${config.routes.mediaBase}/${clean}`;
+            return `${config.routes.dynamicMediaBase}/${clean}`;
+        },
+
         resolveLeaderPhoto(p) {
-            if (p?.foto && p.foto !== '-') return `/storage/${p.foto}`;
+            if (p?.foto && p.foto !== '-') return this.resolveMediaUrl(p.foto);
             const jab = String(p.jabatan || '').toLowerCase();
             if (jab.includes('wakil') && jab.includes('mabicab')) return '{{ asset('images/leaders/waka_mabicab.png') }}';
             if (jab.includes('sekretaris') && jab.includes('mabicab')) return '{{ asset('images/leaders/sek_mabicab.png') }}';

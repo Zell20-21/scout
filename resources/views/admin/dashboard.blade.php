@@ -176,6 +176,8 @@
             kwartirs: {{ \Illuminate\Support\Js::from(route('admin.api.kwartirs.index')) }},
             kwartirProfileBase: {{ \Illuminate\Support\Js::from(url('/portal/kwartir')) }},
             instansiProfileBase: {{ \Illuminate\Support\Js::from(url('/portal/api/satudata/instansi')) }},
+            mediaBase: {{ \Illuminate\Support\Js::from(rtrim(asset(''), '/')) }},
+            dynamicMediaBase: {{ \Illuminate\Support\Js::from(url('/index.php/media')) }},
             pengurusKwartir: {{ \Illuminate\Support\Js::from(route('admin.api.pengurus-kwartir.index')) }},
             gudeps: {{ \Illuminate\Support\Js::from(route('admin.api.gudeps.index')) }},
             pengurusGudep: {{ \Illuminate\Support\Js::from(route('admin.api.pengurus-gudep.index')) }},
@@ -845,7 +847,7 @@
                             <div class="xl:col-span-4 rounded-2xl bg-[#241A12] border border-white/10 p-4 space-y-4 text-xs">
                                 <div class="rounded-xl bg-[#17110C] border border-white/10 overflow-hidden flex items-center justify-center p-2">
                                     <template x-if="kwartirProfile?.instansi?.foto && kwartirProfile.instansi.foto !== '-'">
-                                        <img :src="`/storage/${kwartirProfile.instansi.foto}`" :alt="kwartirProfile.instansi?.name_instansi || 'Foto Kwartir'" class="w-full h-44 object-cover rounded-lg">
+                                        <img :src="resolveMediaUrl(kwartirProfile.instansi.foto)" :alt="kwartirProfile.instansi?.name_instansi || 'Foto Kwartir'" class="w-full h-44 object-cover rounded-lg">
                                     </template>
                                     <template x-if="!kwartirProfile?.instansi?.foto || kwartirProfile.instansi.foto === '-'">
                                         <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Smart Scout" class="h-32 w-auto object-contain py-2">
@@ -1309,7 +1311,7 @@
                             Showing <strong class="text-white" x-text="anggotaMeta.from"></strong> to <strong class="text-white" x-text="anggotaMeta.to"></strong> of <strong class="text-white" x-text="formatNum(anggotaMeta.total)"></strong> entries
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" @click="downloadAnggotaTemplate()" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-emerald-500/35 text-xs font-bold text-emerald-300">Import EXCEL</button>
+                            <button type="button" @click="downloadAnggotaTemplate()" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-emerald-500/35 text-xs font-bold text-emerald-300">Excel</button>
                             <button type="button" @click="openAnggotaImportModal()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-xs font-bold text-sky-200">Upload Excel</button>
                             <button type="button" @click="exportCsv('anggota')" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-white/10 text-xs font-bold text-scout-200">Excel / CSV</button>
                             <button type="button" @click="printCurrentTab()" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-white/10 text-xs font-bold text-scout-200">Cetak</button>
@@ -1466,7 +1468,7 @@
                     </div>
                     <template x-if="forms.kwartir.foto && forms.kwartir.foto !== '-' && !kwartirFoto">
                         <div class="flex items-center gap-2 pt-1">
-                            <img :src="`/storage/${forms.kwartir.foto}`" alt="Foto Kwartir" class="w-12 h-12 rounded-lg object-cover border border-white/15">
+                            <img :src="resolveMediaUrl(forms.kwartir.foto)" alt="Foto Kwartir" class="w-12 h-12 rounded-lg object-cover border border-white/15">
                             <span class="text-[11px] text-scout-300 truncate" x-text="forms.kwartir.foto"></span>
                         </div>
                     </template>
@@ -1563,7 +1565,7 @@
                     </div>
                     <template x-if="forms.pengurusKwartir.foto && forms.pengurusKwartir.foto !== '-' && !pengurusKwartirFoto">
                         <div class="flex items-center gap-2 pt-1">
-                            <img :src="`/storage/${forms.pengurusKwartir.foto}`" alt="Foto Pengurus Kwartir" class="w-12 h-12 rounded-lg object-cover border border-white/15">
+                            <img :src="resolveMediaUrl(forms.pengurusKwartir.foto)" alt="Foto Pengurus Kwartir" class="w-12 h-12 rounded-lg object-cover border border-white/15">
                             <span class="text-[11px] text-scout-300 truncate" x-text="forms.pengurusKwartir.foto"></span>
                         </div>
                     </template>
@@ -1689,7 +1691,7 @@
                     </div>
                     <template x-if="forms.gudep.foto && forms.gudep.foto !== '-' && !gudepFoto">
                         <div class="flex items-center gap-2 pt-1">
-                            <img :src="`/storage/${forms.gudep.foto}`" alt="Foto Gudep" class="w-12 h-12 rounded-lg object-cover border border-white/15">
+                            <img :src="resolveMediaUrl(forms.gudep.foto)" alt="Foto Gudep" class="w-12 h-12 rounded-lg object-cover border border-white/15">
                             <span class="text-[11px] text-scout-300 truncate" x-text="forms.gudep.foto"></span>
                         </div>
                     </template>
@@ -1794,7 +1796,7 @@
                     </div>
                     <template x-if="forms.pengurusGudep.foto && forms.pengurusGudep.foto !== '-' && !pengurusGudepFoto">
                         <div class="flex items-center gap-2 pt-1">
-                            <img :src="`/storage/${forms.pengurusGudep.foto}`" alt="Foto Pengurus Gudep" class="w-12 h-12 rounded-lg object-cover border border-white/15">
+                            <img :src="resolveMediaUrl(forms.pengurusGudep.foto)" alt="Foto Pengurus Gudep" class="w-12 h-12 rounded-lg object-cover border border-white/15">
                             <span class="text-[11px] text-scout-300 truncate" x-text="forms.pengurusGudep.foto"></span>
                         </div>
                     </template>
@@ -2868,9 +2870,16 @@ function adminPortalApp(config) {
                 this.showToast('Terjadi kesalahan jaringan saat memuat profil kwartir.', 'error');
             }
         },
+        resolveMediaUrl(path) {
+            const clean = String(path || '').replace(/^\/+/, '');
+            if (!clean || clean === '-') return '';
+            if (/^https?:\/\//i.test(clean)) return clean;
+            if (clean.startsWith('upl/')) return `${config.routes.mediaBase}/${clean}`;
+            return `${config.routes.dynamicMediaBase}/${clean}`;
+        },
         resolveKwartirLeaderPhoto(p) {
             if (p?.foto && p.foto !== '-') {
-                return `/storage/${p.foto}`;
+                return this.resolveMediaUrl(p.foto);
             }
             const jab = String(p?.jabatan || '').toLowerCase();
             if (jab.includes('wakil') && jab.includes('mabicab')) return '{{ asset('images/leaders/waka_mabicab.png') }}';

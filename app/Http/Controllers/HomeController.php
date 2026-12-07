@@ -29,10 +29,12 @@ class HomeController extends Controller
      */
     public function index()
     {
+        $connection = $this->resolveConnection();
+
         // 1. Data Pimpinan Kwarcab (prioritaskan dari app_md_kwartirsdm id_instansi = 2 agar sinkron dengan CRUD Admin)
         $leaders = collect();
-        if (Schema::hasTable('app_md_kwartirsdm') && Schema::hasTable('app_md_pandujab')) {
-            $hasFoto = Schema::hasColumn('app_md_kwartirsdm', 'foto');
+        if (Schema::connection($connection)->hasTable('app_md_kwartirsdm') && Schema::connection($connection)->hasTable('app_md_pandujab')) {
+            $hasFoto = Schema::connection($connection)->hasColumn('app_md_kwartirsdm', 'foto');
             $cols = [
                 's.id_kwartirsdm as id',
                 's.name_kwartirsdm as nama',
@@ -43,7 +45,7 @@ class HomeController extends Controller
                 $cols[] = 's.foto';
             }
 
-            $leaders = DB::table('app_md_kwartirsdm as s')
+            $leaders = DB::connection($connection)->table('app_md_kwartirsdm as s')
                 ->leftJoin('app_md_pandujab as p', 's.id_pandujab', '=', 'p.id_pandujab')
                 ->where('s.flag_del', 0)
                 ->where('s.id_instansi', 2)
@@ -51,8 +53,8 @@ class HomeController extends Controller
                 ->get($cols)
                 ->map(static function (object $row): object {
                     $foto = trim((string) ($row->foto ?? ''));
-                    if ($foto !== '' && $foto !== '-' && ! str_starts_with($foto, 'images/') && ! str_starts_with($foto, 'storage/') && ! str_starts_with($foto, 'http')) {
-                        $foto = 'storage/'.ltrim($foto, '/');
+                    if ($foto !== '' && $foto !== '-' && ! str_starts_with($foto, 'images/') && ! str_starts_with($foto, 'upl/') && ! str_starts_with($foto, 'media/') && ! str_starts_with($foto, 'storage/') && ! str_starts_with($foto, 'http')) {
+                        $foto = 'index.php/media/'.ltrim($foto, '/');
                     } elseif ($foto === '-') {
                         $foto = '';
                     }
@@ -77,8 +79,8 @@ class HomeController extends Controller
         // 2. Data 40 Kwarran (fallback ke app_md_instansi bila tabel kwarrans kosong)
         $kwarrans = Schema::hasTable('kwarrans') ? Kwarran::orderBy('nama')->get() : collect();
 
-        if ($kwarrans->isEmpty() && Schema::hasTable('app_md_instansi')) {
-            $kwarrans = $this->buildKwarransFromInstansi();
+        if ($kwarrans->isEmpty() && Schema::connection($connection)->hasTable('app_md_instansi')) {
+            $kwarrans = $this->buildKwarransFromInstansi($connection);
         }
 
         // 3. Agregasi Statistik Real-time dari koleksi $kwarrans (hindari query berulang)
@@ -91,8 +93,8 @@ class HomeController extends Controller
         $grandTotal = (int) $kwarrans->sum('total_anggota');
         $totalAnggotaDb = $grandTotal;
 
-        if (Schema::hasTable('app_md_anggota')) {
-            $anggotaCounts = DB::table('app_md_anggota')
+        if (Schema::connection($connection)->hasTable('app_md_anggota')) {
+            $anggotaCounts = DB::connection($connection)->table('app_md_anggota')
                 ->where('flag_del', 0)
                 ->selectRaw('id_pandulevel, COUNT(*) as total')
                 ->groupBy('id_pandulevel')
@@ -111,8 +113,8 @@ class HomeController extends Controller
         $totalGudepAktif = $totalGudep;
         $totalGudepTidakAktif = 0;
 
-        if (Schema::hasTable('app_md_gudep')) {
-            $gudepAgg = DB::table('app_md_gudep')
+        if (Schema::connection($connection)->hasTable('app_md_gudep')) {
+            $gudepAgg = DB::connection($connection)->table('app_md_gudep')
                 ->where('flag_del', 0)
                 ->selectRaw("SUM(CASE WHEN UPPER(st_aktif) = 'AKTIF' THEN 1 ELSE 0 END) as aktif, SUM(CASE WHEN UPPER(st_aktif) != 'AKTIF' THEN 1 ELSE 0 END) as tidak_aktif")
                 ->first();
@@ -131,15 +133,15 @@ class HomeController extends Controller
             ? round(100 - $persenGudepAktif, 1)
             : 0.0;
 
-        if (Schema::hasTable('app_md_instansi')) {
-            $instansiMap = DB::table('app_md_instansi')
+        if (Schema::connection($connection)->hasTable('app_md_instansi')) {
+            $instansiMap = DB::connection($connection)->table('app_md_instansi')
                 ->where('flag_del', 0)
                 ->where('cat_instansi', 'KWARRAN')
                 ->get()
                 ->keyBy(fn (object $item): string => strtoupper(trim((string) preg_replace('/^KWARRAN\s+/i', '', (string) $item->name_instansi))));
 
-            $gudepStatsMap = Schema::hasTable('app_md_gudep')
-                ? DB::table('app_md_gudep')
+            $gudepStatsMap = Schema::connection($connection)->hasTable('app_md_gudep')
+                ? DB::connection($connection)->table('app_md_gudep')
                     ->where('flag_del', 0)
                     ->groupBy('id_instansi')
                     ->selectRaw("id_instansi, COUNT(*) as total, SUM(CASE WHEN UPPER(st_aktif) = 'AKTIF' THEN 1 ELSE 0 END) as aktif, SUM(CASE WHEN UPPER(st_aktif) != 'AKTIF' THEN 1 ELSE 0 END) as tidak_aktif")
@@ -147,14 +149,14 @@ class HomeController extends Controller
                     ->keyBy('id_instansi')
                 : collect();
 
-            $hasSdmFoto = Schema::hasColumn('app_md_kwartirsdm', 'foto');
+            $hasSdmFoto = Schema::connection($connection)->hasColumn('app_md_kwartirsdm', 'foto');
             $sdmCols = ['s.id_kwartirsdm', 's.id_instansi', 's.name_kwartirsdm', 'p.name_pandujab'];
             if ($hasSdmFoto) {
                 $sdmCols[] = 's.foto';
             }
 
-            $sdmRows = (Schema::hasTable('app_md_kwartirsdm') && Schema::hasTable('app_md_pandujab'))
-                ? DB::table('app_md_kwartirsdm as s')
+            $sdmRows = (Schema::connection($connection)->hasTable('app_md_kwartirsdm') && Schema::connection($connection)->hasTable('app_md_pandujab'))
+                ? DB::connection($connection)->table('app_md_kwartirsdm as s')
                     ->join('app_md_pandujab as p', 's.id_pandujab', '=', 'p.id_pandujab')
                     ->where('s.flag_del', 0)
                     ->where(function ($q): void {
@@ -286,9 +288,10 @@ class HomeController extends Controller
      *
      * @return Collection<int, Kwarran>
      */
-    private function buildKwarransFromInstansi(): Collection
+    private function buildKwarransFromInstansi(?string $connection = null): Collection
     {
-        $instansiRows = DB::table('app_md_instansi as i')
+        $conn = $connection ?? $this->resolveConnection();
+        $instansiRows = DB::connection($conn)->table('app_md_instansi as i')
             ->leftJoin('app_md_panduwil as w', 'i.id_panduwil', '=', 'w.id_panduwil')
             ->where('i.flag_del', 0)
             ->where('i.cat_instansi', 'KWARRAN')
@@ -305,8 +308,8 @@ class HomeController extends Controller
                 'w.name_panduwil as wilayah',
             ]);
 
-        $gudepAgg = Schema::hasTable('app_md_gudep')
-            ? DB::table('app_md_gudep')
+        $gudepAgg = Schema::connection($conn)->hasTable('app_md_gudep')
+            ? DB::connection($conn)->table('app_md_gudep')
                 ->where('flag_del', 0)
                 ->groupBy('id_instansi')
                 ->selectRaw("id_instansi, COUNT(*) as total, SUM(CASE WHEN UPPER(st_aktif) = 'AKTIF' THEN 1 ELSE 0 END) as aktif, SUM(CASE WHEN UPPER(st_aktif) != 'AKTIF' THEN 1 ELSE 0 END) as tidak_aktif")
@@ -314,8 +317,8 @@ class HomeController extends Controller
                 ->keyBy('id_instansi')
             : collect();
 
-        $anggotaAgg = Schema::hasTable('app_md_anggota')
-            ? DB::table('app_md_anggota')
+        $anggotaAgg = Schema::connection($conn)->hasTable('app_md_anggota')
+            ? DB::connection($conn)->table('app_md_anggota')
                 ->where('flag_del', 0)
                 ->groupBy('id_instansi')
                 ->selectRaw('id_instansi, COUNT(*) as total, SUM(CASE WHEN id_pandulevel = 1 THEN 1 ELSE 0 END) as siaga, SUM(CASE WHEN id_pandulevel = 2 THEN 1 ELSE 0 END) as penggalang, SUM(CASE WHEN id_pandulevel = 3 THEN 1 ELSE 0 END) as penegak, SUM(CASE WHEN id_pandulevel = 4 THEN 1 ELSE 0 END) as pandega')
@@ -447,7 +450,10 @@ class HomeController extends Controller
                 'Longitude',
             ]);
 
-            $kwarrans = Kwarran::orderBy('nama')->get();
+            $kwarrans = Schema::hasTable('kwarrans') ? Kwarran::orderBy('nama')->get() : collect();
+            if ($kwarrans->isEmpty() && Schema::connection($this->resolveConnection())->hasTable('app_md_instansi')) {
+                $kwarrans = $this->buildKwarransFromInstansi();
+            }
             $index = 1;
 
             foreach ($kwarrans as $item) {
@@ -499,11 +505,15 @@ class HomeController extends Controller
     {
         $foto = trim((string) ($sdm->foto ?? ''));
         if ($foto !== '' && $foto !== '-') {
-            if (str_starts_with($foto, 'http') || str_starts_with($foto, 'images/') || str_starts_with($foto, 'storage/')) {
+            if (str_starts_with($foto, 'http') || str_starts_with($foto, 'images/') || str_starts_with($foto, 'storage/') || str_starts_with($foto, 'index.php/media/')) {
                 return $foto;
             }
 
             $rel = ltrim($foto, '/');
+            if (is_file(public_path($rel))) {
+                return $rel;
+            }
+
             $storageTarget = storage_path('app/public/'.$rel);
             $uplSource = base_path($rel);
             if (! is_file($storageTarget) && is_file($uplSource)) {
@@ -514,7 +524,7 @@ class HomeController extends Controller
                 @copy($uplSource, $storageTarget);
             }
 
-            return 'storage/'.$rel;
+            return str_starts_with($rel, 'upl/') ? $rel : 'index.php/media/'.$rel;
         }
 
         $sdmId = (int) ($sdm->id_kwartirsdm ?? 0);
@@ -522,7 +532,7 @@ class HomeController extends Controller
             return null;
         }
 
-        foreach ([storage_path('app/public/upl/kwartirsdm_foto'), base_path('upl/kwartirsdm_foto')] as $dir) {
+        foreach ([public_path('upl/kwartirsdm_foto'), storage_path('app/public/upl/kwartirsdm_foto'), base_path('upl/kwartirsdm_foto')] as $dir) {
             if (! is_dir($dir)) {
                 continue;
             }
@@ -530,19 +540,28 @@ class HomeController extends Controller
             if (is_array($matches) && count($matches) > 0) {
                 $file = $matches[0];
                 $filename = basename($file);
-                $storageTarget = storage_path('app/public/upl/kwartirsdm_foto/'.$filename);
-                if (! is_file($storageTarget) && is_file($file)) {
-                    $targetDir = dirname($storageTarget);
-                    if (! is_dir($targetDir)) {
-                        @mkdir($targetDir, 0755, true);
-                    }
-                    @copy($file, $storageTarget);
-                }
 
-                return 'storage/upl/kwartirsdm_foto/'.$filename;
+                return 'upl/kwartirsdm_foto/'.$filename;
             }
         }
 
         return null;
+    }
+
+    private function resolveConnection(): string
+    {
+        foreach ([config('database.default'), 'legacy'] as $conn) {
+            if (is_string($conn) && $conn !== '') {
+                try {
+                    if (Schema::connection($conn)->hasTable('app_md_instansi')) {
+                        return $conn;
+                    }
+                } catch (\Throwable) {
+                    continue;
+                }
+            }
+        }
+
+        return (string) config('database.default');
     }
 }

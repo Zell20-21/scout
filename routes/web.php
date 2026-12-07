@@ -73,6 +73,33 @@ Route::middleware('auth')->prefix('portal/api/satudata')->name('satudata.api.')-
     Route::get('/gudep/{id}', [SatuDataController::class, 'getGudepProfile'])->name('gudep');
 });
 
+// Fallback Storage & Media File Serving (aman untuk shared hosting tanpa symlink public/storage)
+$servePublicMedia = function (string $path) {
+    $cleanPath = ltrim(str_replace(['..', '\\'], ['', '/'], $path), '/');
+    if ($cleanPath === '') {
+        abort(404);
+    }
+
+    $candidates = [
+        storage_path('app/public/'.$cleanPath),
+        public_path($cleanPath),
+    ];
+    if (str_starts_with($cleanPath, 'upl/')) {
+        $candidates[] = base_path($cleanPath);
+    }
+
+    foreach ($candidates as $filePath) {
+        if (is_file($filePath)) {
+            return response()->file($filePath);
+        }
+    }
+
+    abort(404);
+};
+
+Route::get('/media/{path}', $servePublicMedia)->where('path', '.*')->name('media.serve');
+Route::get('/storage/{path}', $servePublicMedia)->where('path', '.*')->name('storage.fallback');
+
 // Fallback: semua URL tidak dikenal diarahkan ke landing page default
 Route::fallback(function () {
     return redirect()->route('home');

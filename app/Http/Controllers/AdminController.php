@@ -1542,17 +1542,21 @@ class AdminController extends Controller
                 : ($index + 2);
 
             $missingColumns = [];
+            $optionalColumns = ['keterangan', 'comt_anggota'];
             $isTemplateHeader = array_key_exists('kecamatan', $row);
             if ($isTemplateHeader) {
                 foreach ($expectedColumns as $columnName) {
                     $key = strtolower($columnName);
+                    if (in_array($key, $optionalColumns, true)) {
+                        continue;
+                    }
                     if (trim((string) ($row[$key] ?? '')) === '') {
                         $missingColumns[] = $columnName;
                     }
                 }
             } else {
                 foreach ($row as $key => $value) {
-                    if ($key === '_row_number') {
+                    if ($key === '_row_number' || in_array(strtolower((string) $key), $optionalColumns, true)) {
                         continue;
                     }
                     if (trim((string) $value) === '') {

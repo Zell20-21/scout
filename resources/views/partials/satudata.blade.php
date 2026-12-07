@@ -47,10 +47,10 @@
         </div>
 
         <!-- Asymmetric Two-Pane Data Architecture (Zero Identical 0% Card Soup) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-stretch">
 
             <!-- Left Pane (6 cols): Verified Gugus Depan Distribution across 4 Wilayah -->
-            <div data-lazy-reveal class="lg:col-span-6 space-y-7 sm:space-y-8">
+            <div data-lazy-reveal class="lg:col-span-6 h-full bg-[#241A12] rounded-2xl border border-white/10 p-5 sm:p-6 shadow-lg flex flex-col justify-between gap-6">
                 <div class="pb-6 sm:pb-7 border-b border-white/10">
                     <p class="text-xs font-bold text-amberScout-400">Satuan Gugus Depan Terverifikasi</p>
                     <div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -100,7 +100,7 @@
             </div>
 
             <!-- Right Pane (6 cols): Compact Golongan Ledger + Honest GAP-1 Transparency -->
-            <div data-lazy-reveal data-reveal-delay="80ms" class="lg:col-span-6 bg-[#241A12] rounded-2xl border border-white/10 overflow-hidden shadow-lg">
+            <div data-lazy-reveal data-reveal-delay="80ms" class="lg:col-span-6 h-full bg-[#241A12] rounded-2xl border border-white/10 overflow-hidden shadow-lg flex flex-col">
                 <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-white/10">
                     <div class="min-w-0">
                         <h3 class="text-base font-extrabold text-white tracking-tight">Rekap Anggota per Golongan</h3>
@@ -109,7 +109,7 @@
                 </div>
 
                 <!-- Clean Architectural 4-Row Index (No Hollow 0% Progress Tracks) -->
-                <div class="divide-y divide-white/10">
+                <div class="flex-1 grid grid-rows-4 divide-y divide-white/10">
                     @foreach($golonganRows as $row)
                         <div class="px-4 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.04] transition-colors">
                             <div class="min-w-0">
