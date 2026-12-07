@@ -1057,14 +1057,93 @@
             renderKabupatenBoundary() {
                 const map = scoutMapRuntime.map;
                 if (!map || !window.BOGOR_KECAMATAN_GEOJSON) return;
-                scoutMapRuntime.kabupatenLayer = L.geoJSON(window.BOGOR_KECAMATAN_GEOJSON, {
-                    style: {
-                        color: '#17110C',
-                        weight: 2.8,
-                        opacity: 0.78,
-                        fill: false,
-                        dashArray: '5, 5',
-                    },
+
+                const edgeMap = new Map();
+                const ptKey = (pt) => `${Number(pt[0]).toFixed(5)},${Number(pt[1]).toFixed(5)}`;
+                const addRing = (ring) => {
+                    for (let i = 0; i < ring.length - 1; i++) {
+                        const a = ring[i];
+                        const b = ring[i + 1];
+                        const ka = ptKey(a);
+                        const kb = ptKey(b);
+                        if (ka === kb) continue;
+                        const edgeKey = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
+                        const existing = edgeMap.get(edgeKey);
+                        if (existing) {
+                            existing.count += 1;
+                        } else {
+                            edgeMap.set(edgeKey, {
+                                count: 1,
+                                ka,
+                                kb,
+                                latlngA: [Number(a[1]), Number(a[0])],
+                                latlngB: [Number(b[1]), Number(b[0])],
+                            });
+                        }
+                    }
+                };
+
+                (window.BOGOR_KECAMATAN_GEOJSON.features || []).forEach((feature) => {
+                    const geom = feature?.geometry;
+                    if (!geom) return;
+                    const polys = geom.type === 'Polygon' ? [geom.coordinates] : (geom.type === 'MultiPolygon' ? geom.coordinates : []);
+                    polys.forEach((poly) => (poly || []).forEach((ring) => addRing(ring)));
+                });
+
+                // Ambil hanya segmen terluar (count === 1), lalu rangkai menjadi polyline kontinu
+                const adj = new Map();
+                const outerEdges = [];
+                edgeMap.forEach((e) => {
+                    if (e.count === 1) {
+                        const idx = outerEdges.length;
+                        outerEdges.push(e);
+                        if (!adj.has(e.ka)) adj.set(e.ka, []);
+                        if (!adj.has(e.kb)) adj.set(e.kb, []);
+                        adj.get(e.ka).push(idx);
+                        adj.get(e.kb).push(idx);
+                    }
+                });
+
+                const used = new Uint8Array(outerEdges.length);
+                const chains = [];
+                for (let i = 0; i < outerEdges.length; i++) {
+                    if (used[i]) continue;
+                    used[i] = 1;
+                    const first = outerEdges[i];
+                    const chain = [first.latlngA, first.latlngB];
+                    let currKey = first.kb;
+
+                    while (true) {
+                        const neighbors = adj.get(currKey) || [];
+                        let nextIdx = -1;
+                        for (let j = 0; j < neighbors.length; j++) {
+                            if (!used[neighbors[j]]) {
+                                nextIdx = neighbors[j];
+                                break;
+                            }
+                        }
+                        if (nextIdx === -1) break;
+                        used[nextIdx] = 1;
+                        const edge = outerEdges[nextIdx];
+                        if (edge.ka === currKey) {
+                            chain.push(edge.latlngB);
+                            currKey = edge.kb;
+                        } else {
+                            chain.push(edge.latlngA);
+                            currKey = edge.ka;
+                        }
+                    }
+                    chains.push(chain);
+                }
+
+                if (scoutMapRuntime.kabupatenLayer) {
+                    map.removeLayer(scoutMapRuntime.kabupatenLayer);
+                }
+                scoutMapRuntime.kabupatenLayer = L.polyline(chains, {
+                    color: '#17110C',
+                    weight: 2.8,
+                    opacity: 0.78,
+                    dashArray: '5, 5',
                     interactive: false,
                 }).addTo(map);
             },

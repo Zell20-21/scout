@@ -712,6 +712,25 @@ function satuDataApp(config) {
             return `Showing ${start} to ${end} of ${total} entries`;
         },
 
+        normalizeBogorCoords(latRaw, lngRaw) {
+            let lat = parseFloat(latRaw);
+            let lng = parseFloat(lngRaw);
+            if (isNaN(lat) || isNaN(lng)) return null;
+
+            if (lat >= 95 && lat <= 115 && lng >= -11 && lng <= 11) {
+                [lat, lng] = [lng, lat];
+            }
+            if (lat >= 5.5 && lat <= 8.0) {
+                lat = -lat;
+            }
+
+            if (lat < -7.5 || lat > -5.8 || lng < 106.0 || lng > 107.6) {
+                return null;
+            }
+
+            return [lat, lng];
+        },
+
         renderMainMap() {
             const el = document.getElementById('satudata-main-map');
             if (!el || typeof L === 'undefined' || this.loading || this.gudepProfile) return;
@@ -729,10 +748,10 @@ function satuDataApp(config) {
             const rows = isKwarcab ? (this.profile?.kwarran_list || []) : (this.profile?.gudep_list || []);
             const bounds = [];
 
-            rows.slice(0, 300).forEach(r => {
-                const lat = parseFloat(r.gps_lat);
-                const lng = parseFloat(r.gps_long);
-                if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+            rows.slice(0, 1000).forEach(r => {
+                const coords = this.normalizeBogorCoords(r.gps_lat, r.gps_long);
+                if (coords) {
+                    const [lat, lng] = coords;
                     bounds.push([lat, lng]);
                     const label = isKwarcab ? r.name_instansi : r.name_gudep;
                     const marker = L.circleMarker([lat, lng], {
@@ -752,16 +771,31 @@ function satuDataApp(config) {
 
             if (bounds.length > 1) {
                 mainMap.fitBounds(bounds, { padding: [25, 25], maxZoom: 13 });
+            } else if (bounds.length === 1) {
+                mainMap.setView(bounds[0], 13);
+            } else {
+                const instCoords = this.normalizeBogorCoords(this.profile?.instansi?.gps_lat, this.profile?.instansi?.gps_long);
+                if (instCoords) {
+                    mainMap.setView(instCoords, 12);
+                    L.circleMarker(instCoords, {
+                        radius: 7,
+                        color: '#FFFFFF',
+                        weight: 2,
+                        fillColor: '#F59E0B',
+                        fillOpacity: 0.9,
+                    }).bindPopup(`<div class="text-xs font-bold">${this.profile?.instansi?.name_instansi || 'Kwartir'}</div>`).addTo(mainMarkers);
+                } else {
+                    mainMap.setView([-6.54, 106.79], 10);
+                }
             }
         },
 
         renderGudepMap() {},
 
         buildGoogleMapEmbedUrl(latRaw, lngRaw, fallbackParts) {
-            const lat = parseFloat(latRaw);
-            const lng = parseFloat(lngRaw);
-            if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
-                return `https://maps.google.com/maps?q=${lat},${lng}&t=k&z=16&output=embed`;
+            const coords = this.normalizeBogorCoords(latRaw, lngRaw);
+            if (coords) {
+                return `https://maps.google.com/maps?q=${coords[0]},${coords[1]}&t=k&z=16&output=embed`;
             }
             const q = (fallbackParts || [])
                 .map(v => String(v || '').trim())
