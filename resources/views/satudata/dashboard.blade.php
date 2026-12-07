@@ -164,7 +164,7 @@
 
             <!-- ==================== VIEW A: PROFIL KWARCAB / PROFIL KWARRAN ==================== -->
             <div x-show="!loading && !gudepProfile" class="space-y-5">
-                <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-6">
+                <div class="space-y-6">
                     <div class="border-b border-white/10 pb-4">
                         <h1 class="text-xl font-extrabold text-white tracking-tight" x-text="profile.is_kwarcab ? 'PROFIL KWARTIR CABANG' : ('PROFIL ' + (profile.instansi?.name_instansi || 'KWARRAN'))"></h1>
                         <p class="text-xs italic text-amberScout-400 mt-0.5">KABUPATEN BOGOR</p>
@@ -419,7 +419,7 @@
 
             <!-- ==================== VIEW B: PROFIL GUDEP (GAMBAR 3) ==================== -->
             <div x-show="!loading && gudepProfile" x-cloak class="space-y-5">
-                <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-6">
+                <div class="space-y-6">
                     <div class="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h1 class="text-xl font-extrabold text-white tracking-tight">PROFIL GUDEP</h1>

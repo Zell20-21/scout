@@ -218,6 +218,82 @@ class AdminPortalTest extends TestCase
             ->assertJsonPath('errors.1', 'Baris 3: kolom belum diisi (Nama Lengkap, Gol/Kategori).');
     }
 
+    public function test_kwarcab_admin_can_import_anggota_muda_from_xlsx_template(): void
+    {
+        $this->seedMinimalLegacyTables();
+
+        DB::table('app_md_pandulevel')->insert([
+            ['id_pandulevel' => 2, 'name_pandulevel' => 'PENGGALANG', 'comt_pandulevel' => 'MUDA', 'flag_del' => 0],
+        ]);
+
+        $admin = User::factory()->create([
+            'name' => 'Admin Smartscout',
+            'username' => 'smartscout.admin',
+            'role' => 'kwarcab',
+        ]);
+
+        $templateResponse = $this->actingAs($admin)
+            ->get('/portal/api/admin/anggota/template?jenis=MUDA');
+        $templateResponse->assertOk();
+
+        $xlsxPath = tempnam(sys_get_temp_dir(), 'muda_test_').'.xlsx';
+        copy($templateResponse->getFile()->getPathname(), $xlsxPath);
+
+        $zip = new ZipArchive;
+        $this->assertTrue($zip->open($xlsxPath) === true);
+        $sheetXml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+
+        $cols = (new AnggotaExcelService)->columnsFor('MUDA');
+        $values = [
+            'CIBINONG',
+            'CIRIUNG',
+            'KWARRAN CIBINONG',
+            '0901.99.001',
+            'RINA PRAMUKA',
+            'PEREMPUAN',
+            'BOGOR',
+            '2012-03-14',
+            'Jl. Tegar Beriman',
+            'rina@example.com',
+            '08123456789',
+            'AKTIF',
+            'PENGGALANG',
+            'GUDEP SMAN 1 CIBINONG',
+            '2024',
+            'RAMU',
+            '3',
+            'Aktif latihan',
+        ];
+        $cellsXml = '';
+        foreach ($cols as $idx => $heading) {
+            $colLetter = chr(65 + $idx);
+            $val = htmlspecialchars($values[$idx] ?? '-', ENT_XML1 | ENT_QUOTES, 'UTF-8');
+            $cellsXml .= '<c r="'.$colLetter.'4" t="inlineStr"><is><t>'.$val.'</t></is></c>';
+        }
+        $sheetXml = str_replace('</sheetData>', '<row r="4">'.$cellsXml.'</row></sheetData>', $sheetXml);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $sheetXml);
+        $zip->close();
+
+        $this->actingAs($admin)
+            ->postJson('/portal/api/admin/anggota/import', [
+                'jenis' => 'MUDA',
+                'file' => new UploadedFile($xlsxPath, 'anggota-muda.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true),
+            ])
+            ->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('imported', 1);
+
+        @unlink($xlsxPath);
+
+        $this->assertDatabaseHas('app_md_anggota', [
+            'name_anggota' => 'RINA PRAMUKA',
+            'jenis_anggota' => 'MUDA',
+            'id_instansi' => 10,
+            'id_gudep' => 1,
+            'id_pandulevel' => 2,
+        ]);
+    }
+
     private function seedMinimalLegacyTables(): void
     {
         Schema::create('app_md_user', function (Blueprint $table): void {

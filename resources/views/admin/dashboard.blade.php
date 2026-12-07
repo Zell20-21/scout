@@ -1309,7 +1309,7 @@
                             Showing <strong class="text-white" x-text="anggotaMeta.from"></strong> to <strong class="text-white" x-text="anggotaMeta.to"></strong> of <strong class="text-white" x-text="formatNum(anggotaMeta.total)"></strong> entries
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" @click="downloadAnggotaTemplate()" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-emerald-500/35 text-xs font-bold text-emerald-300">Inputan Anggota</button>
+                            <button type="button" @click="downloadAnggotaTemplate()" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-emerald-500/35 text-xs font-bold text-emerald-300">Import EXCEL</button>
                             <button type="button" @click="openAnggotaImportModal()" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-xs font-bold text-sky-200">Upload Excel</button>
                             <button type="button" @click="exportCsv('anggota')" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-white/10 text-xs font-bold text-scout-200">Excel / CSV</button>
                             <button type="button" @click="printCurrentTab()" class="px-3 py-1.5 rounded-xl bg-[#241A12] hover:bg-white/10 border border-white/10 text-xs font-bold text-scout-200">Cetak</button>

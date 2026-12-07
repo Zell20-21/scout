@@ -103,8 +103,8 @@ class AdminController extends Controller
                 ->where('flag_del', 0)
                 ->when(
                     $idKec > 0,
-                    fn($q) => $q->where('id_kec', $idKec),
-                    fn($q) => $q->whereIn('id_kec', function ($sub): void {
+                    fn ($q) => $q->where('id_kec', $idKec),
+                    fn ($q) => $q->whereIn('id_kec', function ($sub): void {
                         $sub->select('id_kec')
                             ->from('app_md_instansi')
                             ->where('flag_del', 0)
@@ -154,7 +154,7 @@ class AdminController extends Controller
         }
 
         if ($request->filled('search')) {
-            $term = '%' . trim((string) $request->search) . '%';
+            $term = '%'.trim((string) $request->search).'%';
             $query->where(function ($q) use ($term): void {
                 $q->where('i.name_instansi', 'like', $term)
                     ->orWhere('i.addr_instansi', 'like', $term)
@@ -329,7 +329,7 @@ class AdminController extends Controller
         }
 
         if ($request->filled('search')) {
-            $term = '%' . trim((string) $request->search) . '%';
+            $term = '%'.trim((string) $request->search).'%';
             $query->where(function ($q) use ($term): void {
                 $q->where('s.name_kwartirsdm', 'like', $term)
                     ->orWhere('s.no_nia', 'like', $term)
@@ -562,7 +562,7 @@ class AdminController extends Controller
         }
 
         if ($request->filled('search')) {
-            $term = '%' . trim((string) $request->search) . '%';
+            $term = '%'.trim((string) $request->search).'%';
             $baseQuery->where(function ($q) use ($term): void {
                 $q->where('g.name_gudep', 'like', $term)
                     ->orWhere('g.st_pangkalan', 'like', $term)
@@ -841,7 +841,7 @@ class AdminController extends Controller
         }
 
         if ($request->filled('search')) {
-            $term = '%' . trim((string) $request->search) . '%';
+            $term = '%'.trim((string) $request->search).'%';
             $query->where(function ($q) use ($term): void {
                 $q->where('s.name_gudepsdm', 'like', $term)
                     ->orWhere('s.no_nia', 'like', $term)
@@ -1079,7 +1079,7 @@ class AdminController extends Controller
         }
 
         if ($request->filled('search')) {
-            $term = '%' . trim((string) $request->search) . '%';
+            $term = '%'.trim((string) $request->search).'%';
             $query->where(function ($q) use ($term): void {
                 $q->where('a.name_anggota', 'like', $term)
                     ->orWhere('a.no_nia', 'like', $term)
@@ -1298,7 +1298,7 @@ class AdminController extends Controller
         $this->authorizeKwarcab();
 
         $jenis = strtoupper((string) $request->input('jenis', 'MUDA'));
-        if (!in_array($jenis, ['MUDA', 'DEWASA'], true)) {
+        if (! in_array($jenis, ['MUDA', 'DEWASA'], true)) {
             $jenis = 'MUDA';
         }
 
@@ -1310,7 +1310,7 @@ class AdminController extends Controller
                 ->where('flag_del', 0)
                 ->orderByRaw("CASE WHEN cat_instansi = 'KWARCAB' THEN 0 ELSE 1 END, name_instansi ASC")
                 ->pluck('name_instansi')
-                ->map(fn(mixed $name): string => trim((string) $name))
+                ->map(fn (mixed $name): string => trim((string) $name))
                 ->filter()
                 ->values()
                 ->all()
@@ -1322,7 +1322,7 @@ class AdminController extends Controller
                 ->where('flag_del', 0)
                 ->orderBy('name_gudep')
                 ->pluck('name_gudep')
-                ->map(fn(mixed $name): string => trim((string) $name))
+                ->map(fn (mixed $name): string => trim((string) $name))
                 ->filter()
                 ->unique()
                 ->values()
@@ -1341,7 +1341,7 @@ class AdminController extends Controller
                 })
                 ->orderBy('name_kec')
                 ->pluck('name_kec')
-                ->map(fn(mixed $name): string => trim((string) $name))
+                ->map(fn (mixed $name): string => trim((string) $name))
                 ->filter()
                 ->values()
                 ->all()
@@ -1359,7 +1359,7 @@ class AdminController extends Controller
                 })
                 ->orderBy('name_kel')
                 ->pluck('name_kel')
-                ->map(fn(mixed $name): string => trim((string) $name))
+                ->map(fn (mixed $name): string => trim((string) $name))
                 ->filter()
                 ->unique()
                 ->values()
@@ -1372,7 +1372,7 @@ class AdminController extends Controller
                 ->where('flag_del', 0)
                 ->orderBy('id_pandusku')
                 ->pluck('name_pandusku')
-                ->map(fn(mixed $name): string => trim((string) $name))
+                ->map(fn (mixed $name): string => trim((string) $name))
                 ->filter()
                 ->values()
                 ->all()
@@ -1387,12 +1387,12 @@ class AdminController extends Controller
                 ->get(['name_pandulevel', 'comt_pandulevel']);
 
             $filteredLevels = $allLevels->filter(
-                fn(object $item): bool => strtoupper(trim((string) $item->comt_pandulevel)) === $jenis
+                fn (object $item): bool => strtoupper(trim((string) $item->comt_pandulevel)) === $jenis
             );
 
             $levels = ($filteredLevels->isNotEmpty() ? $filteredLevels : $allLevels)
                 ->pluck('name_pandulevel')
-                ->map(fn(mixed $name): string => trim((string) $name))
+                ->map(fn (mixed $name): string => trim((string) $name))
                 ->filter()
                 ->values()
                 ->all();
@@ -1463,7 +1463,7 @@ class AdminController extends Controller
             ->table('app_md_instansi')
             ->where('flag_del', 0)
             ->get(['id_instansi', 'name_instansi'])
-            ->mapWithKeys(fn(object $item): array => [
+            ->mapWithKeys(fn (object $item): array => [
                 strtolower(trim((string) $item->name_instansi)) => (int) $item->id_instansi,
             ]);
 
@@ -1474,19 +1474,19 @@ class AdminController extends Controller
             ->where('flag_del', 0)
             ->get(['id_pandulevel', 'name_pandulevel', 'comt_pandulevel']);
 
-        $levelMap = $levelRows->mapWithKeys(fn(object $item): array => [
+        $levelMap = $levelRows->mapWithKeys(fn (object $item): array => [
             strtolower(trim((string) $item->name_pandulevel)) => (int) $item->id_pandulevel,
         ]);
 
         $defaultLevelId = $levelRows
-            ->first(fn(object $item): bool => strtoupper((string) $item->comt_pandulevel) === $jenis)
-                ?->id_pandulevel ?? ($jenis === 'DEWASA' ? 6 : 2);
+            ->first(fn (object $item): bool => strtoupper((string) $item->comt_pandulevel) === $jenis)
+            ?->id_pandulevel ?? ($jenis === 'DEWASA' ? 6 : 2);
 
         $gudepMap = DB::connection($connection)
             ->table('app_md_gudep')
             ->where('flag_del', 0)
             ->get(['id_gudep', 'name_gudep'])
-            ->mapWithKeys(fn(object $item): array => [
+            ->mapWithKeys(fn (object $item): array => [
                 strtolower(trim((string) $item->name_gudep)) => (int) $item->id_gudep,
             ]);
 
@@ -1495,7 +1495,7 @@ class AdminController extends Controller
                 ->table('app_md_kec')
                 ->where('flag_del', 0)
                 ->get(['id_kec', 'name_kec'])
-                ->mapWithKeys(fn(object $item): array => [
+                ->mapWithKeys(fn (object $item): array => [
                     strtolower(trim((string) $item->name_kec)) => (int) $item->id_kec,
                 ])
             : collect();
@@ -1511,7 +1511,7 @@ class AdminController extends Controller
                         ->where('id_kec', '>', 0);
                 })
                 ->get(['id_kel', 'name_kel'])
-                ->mapWithKeys(fn(object $item): array => [
+                ->mapWithKeys(fn (object $item): array => [
                     strtolower(trim((string) $item->name_kel)) => (int) $item->id_kel,
                 ])
             : collect();
@@ -1521,7 +1521,7 @@ class AdminController extends Controller
                 ->table('app_md_pandusku')
                 ->where('flag_del', 0)
                 ->get(['id_pandusku', 'name_pandusku'])
-                ->mapWithKeys(fn(object $item): array => [
+                ->mapWithKeys(fn (object $item): array => [
                     strtolower(trim((string) $item->name_pandusku)) => (int) $item->id_pandusku,
                 ])
             : collect();
@@ -1556,13 +1556,13 @@ class AdminController extends Controller
                         continue;
                     }
                     if (trim((string) $value) === '') {
-                        $missingColumns[] = ucwords($key);
+                        $missingColumns[] = ucwords($key, " \t\r\n\f\v/");
                     }
                 }
             }
 
             if ($missingColumns !== []) {
-                $errors[] = "Baris {$rowNumber}: kolom belum diisi (" . implode(', ', $missingColumns) . ').';
+                $errors[] = "Baris {$rowNumber}: kolom belum diisi (".implode(', ', $missingColumns).').';
 
                 continue;
             }
@@ -1760,22 +1760,22 @@ class AdminController extends Controller
                 ->table('app_md_anggota as a')
                 ->leftJoin('app_md_instansi as i', 'a.id_instansi', '=', 'i.id_instansi')
                 ->where('a.flag_del', 0)
-                ->when($wilayahId, fn($q) => $q->where('i.id_panduwil', $wilayahId))
+                ->when($wilayahId, fn ($q) => $q->where('i.id_panduwil', $wilayahId))
                 ->get(['a.jenis_anggota', 'a.jenis_kel', 'a.status_aktif', 'a.id_pandulevel'])
             : collect();
 
         $totalAnggota = $anggotaRows->count();
-        $anggotaAktif = $anggotaRows->filter(fn(object $r): bool => strtoupper((string) $r->status_aktif) === 'AKTIF')->count();
+        $anggotaAktif = $anggotaRows->filter(fn (object $r): bool => strtoupper((string) $r->status_aktif) === 'AKTIF')->count();
         $anggotaTidakAktif = max(0, $totalAnggota - $anggotaAktif);
 
-        $muda = $anggotaRows->filter(fn(object $r): bool => strtoupper((string) $r->jenis_anggota) === 'MUDA');
-        $dewasa = $anggotaRows->filter(fn(object $r): bool => strtoupper((string) $r->jenis_anggota) === 'DEWASA');
+        $muda = $anggotaRows->filter(fn (object $r): bool => strtoupper((string) $r->jenis_anggota) === 'MUDA');
+        $dewasa = $anggotaRows->filter(fn (object $r): bool => strtoupper((string) $r->jenis_anggota) === 'DEWASA');
 
-        $countGender = fn($col, string $prefix): int => $col->filter(fn(object $r): bool => str_starts_with(strtoupper((string) $r->jenis_kel), $prefix))->count();
+        $countGender = fn ($col, string $prefix): int => $col->filter(fn (object $r): bool => str_starts_with(strtoupper((string) $r->jenis_kel), $prefix))->count();
 
-        $pct = fn(int $part, int $whole): float => $whole > 0 ? round(($part / $whole) * 100, 2) : 0.0;
+        $pct = fn (int $part, int $whole): float => $whole > 0 ? round(($part / $whole) * 100, 2) : 0.0;
 
-        $countLevel = fn(int $levelId): int => $anggotaRows->where('id_pandulevel', $levelId)->count();
+        $countLevel = fn (int $levelId): int => $anggotaRows->where('id_pandulevel', $levelId)->count();
 
         $mudaTotal = $muda->count();
         $dewasaTotal = $dewasa->count();
@@ -1831,7 +1831,7 @@ class AdminController extends Controller
 
                 $wilayahGroups[] = [
                     'id_panduwil' => $wId,
-                    'label' => 'WILAYAH #' . $wId,
+                    'label' => 'WILAYAH #'.$wId,
                     'kwarran_count' => $items->count(),
                     'gudep_total' => $wGudepTotal,
                     'gudep_aktif' => $wGudepAktif,
@@ -1885,7 +1885,7 @@ class AdminController extends Controller
 
     private function authorizeKwarcab(): void
     {
-        if (!Auth::check() || Auth::user()->role !== 'kwarcab') {
+        if (! Auth::check() || Auth::user()->role !== 'kwarcab') {
             abort(403, 'Akses khusus Admin Kwarcab.');
         }
     }
