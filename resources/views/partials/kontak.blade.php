@@ -6,20 +6,29 @@
 
             <!-- Left Column (5 cols): Secretariat Identity & Address -->
             <div data-lazy-reveal class="lg:col-span-5 space-y-5 sm:space-y-6">
-                <div class="space-y-2 sm:space-y-2.5">
-                    <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white heading-tight leading-[1.14] text-balance">
-                        Lokasi & Kontak Kwarcab
-                    </h2>
-                    <p class="text-sm sm:text-base text-scout-300 leading-relaxed">
-                        Pusat koordinasi, kesekretariatan, dan layanan administrasi Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.
-                    </p>
-                </div>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white heading-tight leading-[1.14] text-balance">
+                    Lokasi & Kontak Kwarcab
+                </h2>
 
                 <div class="pt-5 border-t border-white/10 space-y-2">
                     <p class="text-xs font-bold text-amberScout-400">Kantor Kesekretariatan</p>
                     <h3 class="text-base font-extrabold text-white">Sekretariat Kwarcab Kabupaten Bogor</h3>
                     <address class="not-italic text-sm text-scout-300 leading-relaxed">
-                        Gedung Graha Pandu, Jl. Bersih No. 1, Komplek Perkantoran Pemkab Bogor, Kel. Tengah, Kec. Cibinong, Kabupaten Bogor, Jawa Barat 16914
+                        <a
+                            href="https://www.google.com/maps/search/?api=1&query=Kwarcab+Pramuka+Kab.+Bogor,+Jl.+Segar+III,+Tengah,+Cibinong,+Bogor"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Buka lokasi Kwarcab di Google Maps"
+                            class="group inline-flex flex-wrap items-baseline gap-1.5 font-normal text-scout-300 hover:text-amberScout-400 hover:underline underline-offset-4 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400 rounded"
+                        >
+                            <span>Gedung Graha Pandu, Jl. Bersih No. 1, Komplek Perkantoran Pemkab Bogor, Kel. Tengah, Kec. Cibinong, Kabupaten Bogor, Jawa Barat 16914</span>
+                            <span class="inline-flex items-center gap-1 text-xs text-amberScout-400 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity no-underline">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                                <span>Buka Maps</span>
+                            </span>
+                        </a>
                     </address>
                 </div>
 
@@ -74,5 +83,7 @@
             </div>
 
         </div>
+
+        {{-- Map di-hide sementara sesuai permintaan --}}
     </div>
 </section>

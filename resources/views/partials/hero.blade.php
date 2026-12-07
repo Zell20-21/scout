@@ -100,31 +100,6 @@
                     </svg>
                     <span>Jelajahi Peta &amp; {{ $stats['total_kwarran'] }} Kwarran</span>
                 </a>
-
-                @auth
-                    <a
-                        href="{{ route('dashboard') }}"
-                        data-route-veil="login"
-                        data-veil-title="Dashboard e-Pandu"
-                        data-veil-subtitle="Membuka ruang kerja pengurus..."
-                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 sm:px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-bold text-sm tracking-tight border border-white/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-200 focus-visible:ring-offset-2 focus-visible:ring-offset-scout-950 whitespace-nowrap"
-                    >
-                        <span>Buka Dashboard e-Pandu</span>
-                    </a>
-                @else
-                    <a
-                        href="{{ route('portal.login.form') }}"
-                        data-route-veil="login"
-                        data-veil-title="Portal e-Pandu"
-                        data-veil-subtitle="Menyiapkan halaman autentikasi pengurus..."
-                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 sm:px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-bold text-sm tracking-tight border border-white/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-200 focus-visible:ring-offset-2 focus-visible:ring-offset-scout-950 whitespace-nowrap"
-                    >
-                        <svg class="w-4 h-4 text-amberScout-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
-                        </svg>
-                        <span>Masuk e-Pandu</span>
-                    </a>
-                @endauth
             </div>
         </div>
 

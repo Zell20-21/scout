@@ -191,6 +191,16 @@
                                 <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Telp.</dt><dd class="text-white font-mono" x-text="profile.instansi?.telp_instansi || '-'"></dd></div>
                                 <div class="py-2 flex justify-between gap-2"><dt class="text-scout-400 font-semibold">Email</dt><dd class="text-scout-200 break-all text-right" x-text="profile.instansi?.mail_instansi || '-'"></dd></div>
                             </dl>
+                            <div class="no-print rounded-xl overflow-hidden border border-white/10 bg-[#17110C]">
+                                <iframe
+                                    title="Lokasi Kwartir"
+                                    :src="instansiGoogleMapUrl()"
+                                    class="w-full h-44 border-0"
+                                    loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade"
+                                    allowfullscreen
+                                ></iframe>
+                            </div>
                         </div>
 
                         <!-- PIMPINAN & PENGURUS -->
@@ -453,8 +463,15 @@
                                 </dl>
                             </div>
 
-                            <div class="no-print rounded-2xl overflow-hidden border border-white/10">
-                                <div id="satudata-gudep-map" class="w-full h-56 bg-[#17110C]"></div>
+                            <div class="no-print rounded-2xl overflow-hidden border border-white/10 bg-[#17110C]">
+                                <iframe
+                                    title="Lokasi Gudep"
+                                    :src="gudepGoogleMapUrl()"
+                                    class="w-full h-56 border-0"
+                                    loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade"
+                                    allowfullscreen
+                                ></iframe>
                             </div>
                         </div>
 
@@ -738,26 +755,40 @@ function satuDataApp(config) {
             }
         },
 
-        renderGudepMap() {
-            const el = document.getElementById('satudata-gudep-map');
-            if (!el || typeof L === 'undefined' || !this.gudepProfile || this.loading) return;
+        renderGudepMap() {},
 
-            const lat = parseFloat(this.gudepProfile.gudep?.gps_lat) || -6.54;
-            const lng = parseFloat(this.gudepProfile.gudep?.gps_long) || 106.79;
-
-            if (!gudepMap) {
-                gudepMap = L.map(el, { preferCanvas: true }).setView([lat, lng], 14);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(gudepMap);
-                gudepMarkerLayer = L.layerGroup().addTo(gudepMap);
-            } else {
-                setTimeout(() => {
-                    gudepMap.invalidateSize();
-                    gudepMap.setView([lat, lng], 14);
-                }, 100);
+        buildGoogleMapEmbedUrl(latRaw, lngRaw, fallbackParts) {
+            const lat = parseFloat(latRaw);
+            const lng = parseFloat(lngRaw);
+            if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+                return `https://maps.google.com/maps?q=${lat},${lng}&t=k&z=16&output=embed`;
             }
+            const q = (fallbackParts || [])
+                .map(v => String(v || '').trim())
+                .filter(v => v !== '' && v !== '-')
+                .join(', ') || 'Kabupaten Bogor';
+            return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=k&z=15&output=embed`;
+        },
 
-            gudepMarkerLayer.clearLayers();
-            L.marker([lat, lng]).bindPopup(`<strong>${this.gudepProfile.gudep?.name_gudep}</strong>`).addTo(gudepMarkerLayer);
+        instansiGoogleMapUrl() {
+            const inst = this.profile?.instansi;
+            if (!inst) return '';
+            return this.buildGoogleMapEmbedUrl(inst.gps_lat, inst.gps_long, [
+                inst.name_instansi,
+                inst.addr_instansi,
+                'Kabupaten Bogor',
+            ]);
+        },
+
+        gudepGoogleMapUrl() {
+            const gd = this.gudepProfile?.gudep;
+            if (!gd) return '';
+            return this.buildGoogleMapEmbedUrl(gd.gps_lat, gd.gps_long, [
+                gd.st_pangkalan || gd.name_gudep,
+                gd.str_desa,
+                gd.str_kec,
+                'Kabupaten Bogor',
+            ]);
         },
 
         exportCsv() {

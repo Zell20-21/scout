@@ -81,7 +81,7 @@
                                         <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                                             <span class="text-sm font-extrabold text-white">{{ $region['key'] }}</span>
                                             <span class="text-[11px] sm:text-xs text-scout-400">
-                                                Terbanyak: {{ $region['top_kwarran'] }} ( {{ number_format($region['top_gudep']) }} Gudep Aktif )
+                                                Teraktif: {{ $region['top_kwarran'] }} ( {{ number_format($region['top_gudep']) }} Gudep Aktif )
                                             </span>
                                         </div>
                                     </div>
@@ -101,14 +101,11 @@
 
             <!-- Right Pane (6 cols): Compact Golongan Ledger + Honest GAP-1 Transparency -->
             <div data-lazy-reveal data-reveal-delay="80ms" class="lg:col-span-6 bg-[#241A12] rounded-2xl border border-white/10 overflow-hidden shadow-lg">
-                <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+                <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-white/10">
                     <div class="min-w-0">
                         <h3 class="text-base font-extrabold text-white tracking-tight">Rekap Anggota per Golongan</h3>
                         <p class="text-xs text-scout-300 mt-0.5">Klasifikasi peserta didik Gerakan Pramuka</p>
                     </div>
-                    <span class="self-start sm:self-auto whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-bold {{ $hasMemberTotals ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-white/[0.06] text-amberScout-200 border border-white/15' }}">
-                        {{ $hasMemberTotals ? 'Tersinkron' : 'Menunggu Sumber Resmi' }}
-                    </span>
                 </div>
 
                 <!-- Clean Architectural 4-Row Index (No Hollow 0% Progress Tracks) -->
@@ -139,16 +136,6 @@
                             </div>
                         </div>
                     @endforeach
-                </div>
-
-                <!-- Integrated Honest GAP-1 Status Footer -->
-                <div class="px-4 sm:px-6 py-4 bg-[#1B140E] border-t border-white/10 flex items-start gap-3 text-xs text-scout-200 leading-relaxed">
-                    <svg class="w-4 h-4 text-amberScout-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <p>
-                        Data anggota per golongan (Siaga/Penggalang/Penegak/Pandega) belum tersedia dari database legacy. Angka saat ini 0 sambil menunggu sumber resmi.
-                    </p>
                 </div>
             </div>
 

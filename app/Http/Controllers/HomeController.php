@@ -89,11 +89,24 @@ class HomeController extends Controller
         $totalPenegak = (int) $kwarrans->sum('penegak');
         $totalPandega = (int) $kwarrans->sum('pandega');
         $grandTotal = (int) $kwarrans->sum('total_anggota');
-        $memberDivisor = max(1, $grandTotal);
+        $totalAnggotaDb = $grandTotal;
 
-        $totalAnggotaDb = Schema::hasTable('app_md_anggota')
-            ? (int) DB::table('app_md_anggota')->where('flag_del', 0)->count()
-            : $grandTotal;
+        if (Schema::hasTable('app_md_anggota')) {
+            $anggotaCounts = DB::table('app_md_anggota')
+                ->where('flag_del', 0)
+                ->selectRaw('id_pandulevel, COUNT(*) as total')
+                ->groupBy('id_pandulevel')
+                ->pluck('total', 'id_pandulevel');
+
+            $totalSiaga = (int) ($anggotaCounts[1] ?? 0);
+            $totalPenggalang = (int) ($anggotaCounts[2] ?? 0);
+            $totalPenegak = (int) ($anggotaCounts[3] ?? 0);
+            $totalPandega = (int) ($anggotaCounts[4] ?? 0);
+            $totalAnggotaDb = (int) $anggotaCounts->sum();
+            $grandTotal = $totalSiaga + $totalPenggalang + $totalPenegak + $totalPandega;
+        }
+
+        $memberDivisor = max(1, $grandTotal);
 
         $totalGudepAktif = $totalGudep;
         $totalGudepTidakAktif = 0;
@@ -237,7 +250,10 @@ class HomeController extends Controller
             $regionDivisor = max(1, $gudepAktif + $gudepTidakAktif);
             $aktifPct = ($gudepAktif + $gudepTidakAktif) > 0 ? round(($gudepAktif / $regionDivisor) * 100, 1) : 0.0;
             $tidakAktifPct = ($gudepAktif + $gudepTidakAktif) > 0 ? round(100 - $aktifPct, 1) : 0.0;
-            $topKwarran = $group->sortByDesc('jumlah_gudep')->first();
+            $topKwarran = $group->sortByDesc(fn ($item): array => [
+                (int) ($item->gudep_aktif ?? 0),
+                (int) ($item->jumlah_gudep ?? 0),
+            ])->first();
 
             return [
                 'key' => $wilayah,
@@ -251,7 +267,7 @@ class HomeController extends Controller
                 'gudep_tidak_aktif_pct' => $tidakAktifPct,
                 'gudep_share' => round(($gudep / $gudepDivisor) * 100, 1),
                 'top_kwarran' => $topKwarran?->nama ?? '-',
-                'top_gudep' => (int) ($topKwarran?->jumlah_gudep ?? 0),
+                'top_gudep' => (int) ($topKwarran?->gudep_aktif ?? 0),
             ];
         })->values()->all();
 

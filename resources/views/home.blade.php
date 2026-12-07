@@ -19,7 +19,6 @@
             ['id' => 'pimpinan', 'label' => 'Pimpinan'],
             ['id' => 'wilayah', 'label' => 'Wilayah & Kwarran'],
             ['id' => 'satudata', 'label' => 'Satu Data'],
-            ['id' => 'epusda', 'label' => 'e-Pandu'],
             ['id' => 'kontak', 'label' => 'Kontak'],
         ];
     @endphp
@@ -192,7 +191,7 @@
         @include('partials.pimpinan')
         @include('partials.wilayah')
         @include('partials.satudata')
-        @include('partials.epusda')
+        {{-- @include('partials.epusda') --}}
         @include('partials.kontak')
     </main>
 
