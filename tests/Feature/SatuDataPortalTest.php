@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Kwarran;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -105,6 +106,72 @@ class SatuDataPortalTest extends TestCase
         $response->assertRedirect('/portal/login?role=satudata');
         $response->assertSessionHasErrors('identifier');
         $this->assertGuest();
+    }
+
+    public function test_home_page_resolves_kwarran_leader_photos_from_upl_folder(): void
+    {
+        $this->seedSatuDataTables();
+
+        Kwarran::create([
+            'kode_kwarran' => '3201010',
+            'nama' => 'Cibinong',
+            'wilayah' => 'Wilayah IV',
+            'ketua' => 'Ketua Lama',
+            'jumlah_gudep' => 1,
+            'status' => 'Aktif',
+        ]);
+
+        Schema::create('app_md_pandujab', function (Blueprint $table): void {
+            $table->integer('id_pandujab')->primary();
+            $table->string('name_pandujab');
+            $table->tinyInteger('flag_del')->default(0);
+        });
+
+        Schema::create('app_md_kwartirsdm', function (Blueprint $table): void {
+            $table->integer('id_kwartirsdm')->primary();
+            $table->integer('id_instansi');
+            $table->integer('id_pandujab');
+            $table->string('name_kwartirsdm');
+            $table->integer('order_kwartirsdm')->default(1);
+            $table->string('foto')->nullable();
+            $table->tinyInteger('flag_del')->default(0);
+        });
+
+        DB::table('app_md_pandujab')->insert([
+            ['id_pandujab' => 1, 'name_pandujab' => 'KETUA MABIRAN', 'flag_del' => 0],
+            ['id_pandujab' => 2, 'name_pandujab' => 'KETUA KWARRAN', 'flag_del' => 0],
+        ]);
+
+        DB::table('app_md_kwartirsdm')->insert([
+            [
+                'id_kwartirsdm' => 75,
+                'id_instansi' => 10,
+                'id_pandujab' => 1,
+                'name_kwartirsdm' => 'ICANG ALIUDIN',
+                'order_kwartirsdm' => 1,
+                'foto' => null,
+                'flag_del' => 0,
+            ],
+            [
+                'id_kwartirsdm' => 35,
+                'id_instansi' => 10,
+                'id_pandujab' => 2,
+                'name_kwartirsdm' => 'SUPRIYATI',
+                'order_kwartirsdm' => 2,
+                'foto' => null,
+                'flag_del' => 0,
+            ],
+        ]);
+
+        $response = $this->get('/');
+        $response->assertOk();
+        $response->assertViewHas('kwarrans', function ($kwarrans): bool {
+            $cibinong = $kwarrans->firstWhere('nama', 'Cibinong');
+
+            return $cibinong !== null
+                && $cibinong->ketua_mabiran_foto === 'storage/upl/kwartirsdm_foto/kwartirsdm_75.jpg'
+                && $cibinong->ketua_kwarran_foto === 'storage/upl/kwartirsdm_foto/kwartirsdm_35.jpg';
+        });
     }
 
     private function seedSatuDataTables(): void

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kwarran;
 use App\Models\Leader;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -133,6 +134,12 @@ class HomeController extends Controller
                     ->keyBy('id_instansi')
                 : collect();
 
+            $hasSdmFoto = Schema::hasColumn('app_md_kwartirsdm', 'foto');
+            $sdmCols = ['s.id_kwartirsdm', 's.id_instansi', 's.name_kwartirsdm', 'p.name_pandujab'];
+            if ($hasSdmFoto) {
+                $sdmCols[] = 's.foto';
+            }
+
             $sdmRows = (Schema::hasTable('app_md_kwartirsdm') && Schema::hasTable('app_md_pandujab'))
                 ? DB::table('app_md_kwartirsdm as s')
                     ->join('app_md_pandujab as p', 's.id_pandujab', '=', 'p.id_pandujab')
@@ -142,18 +149,22 @@ class HomeController extends Controller
                             ->orWhere('p.name_pandujab', 'like', '%KETUA KWARRAN%');
                     })
                     ->orderBy('s.order_kwartirsdm')
-                    ->get(['s.id_instansi', 's.name_kwartirsdm', 'p.name_pandujab'])
+                    ->get($sdmCols)
                 : collect();
 
             $mabiranByInstansi = [];
+            $mabiranFotoByInstansi = [];
             $ketuaByInstansi = [];
+            $ketuaFotoByInstansi = [];
             foreach ($sdmRows as $sdm) {
                 $jabUpper = strtoupper((string) $sdm->name_pandujab);
                 if (str_contains($jabUpper, 'KETUA MABIRAN') && ! isset($mabiranByInstansi[$sdm->id_instansi])) {
                     $mabiranByInstansi[$sdm->id_instansi] = $sdm->name_kwartirsdm;
+                    $mabiranFotoByInstansi[$sdm->id_instansi] = $this->resolveKwartirSdmFotoPath($sdm);
                 }
                 if (str_contains($jabUpper, 'KETUA KWARRAN') && ! isset($ketuaByInstansi[$sdm->id_instansi])) {
                     $ketuaByInstansi[$sdm->id_instansi] = $sdm->name_kwartirsdm;
+                    $ketuaFotoByInstansi[$sdm->id_instansi] = $this->resolveKwartirSdmFotoPath($sdm);
                 }
             }
 
@@ -166,7 +177,9 @@ class HomeController extends Controller
 
                 $gStat = $gudepStatsMap->get($inst->id_instansi);
                 $kwarran->setAttribute('ketua_mabiran', $mabiranByInstansi[$inst->id_instansi] ?? '-');
+                $kwarran->setAttribute('ketua_mabiran_foto', $mabiranFotoByInstansi[$inst->id_instansi] ?? null);
                 $kwarran->setAttribute('ketua_kwarran', $ketuaByInstansi[$inst->id_instansi] ?? ($kwarran->ketua ?: '-'));
+                $kwarran->setAttribute('ketua_kwarran_foto', $ketuaFotoByInstansi[$inst->id_instansi] ?? null);
                 $kwarran->setAttribute('gudep_aktif', (int) ($gStat->aktif ?? 0));
                 $kwarran->setAttribute('gudep_tidak_aktif', (int) ($gStat->tidak_aktif ?? 0));
 
@@ -255,9 +268,9 @@ class HomeController extends Controller
      * Bangun koleksi Kwarran dari tabel legacy app_md_instansi + app_md_gudep + app_md_anggota
      * saat tabel kwarrans masih kosong.
      *
-     * @return \Illuminate\Support\Collection<int, \App\Models\Kwarran>
+     * @return Collection<int, Kwarran>
      */
-    private function buildKwarransFromInstansi(): \Illuminate\Support\Collection
+    private function buildKwarransFromInstansi(): Collection
     {
         $instansiRows = DB::table('app_md_instansi as i')
             ->leftJoin('app_md_panduwil as w', 'i.id_panduwil', '=', 'w.id_panduwil')
@@ -299,7 +312,7 @@ class HomeController extends Controller
             $a = $anggotaAgg->get($row->id_instansi);
             $cleanName = trim((string) preg_replace('/^KWARRAN\s+/i', '', (string) $row->name_instansi));
 
-            $model = new Kwarran();
+            $model = new Kwarran;
             $model->forceFill([
                 'id' => (int) $row->id_instansi,
                 'nama' => $cleanName !== '' ? $cleanName : (string) $row->name_instansi,
@@ -464,5 +477,56 @@ class HomeController extends Controller
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    private function resolveKwartirSdmFotoPath(object $sdm): ?string
+    {
+        $foto = trim((string) ($sdm->foto ?? ''));
+        if ($foto !== '' && $foto !== '-') {
+            if (str_starts_with($foto, 'http') || str_starts_with($foto, 'images/') || str_starts_with($foto, 'storage/')) {
+                return $foto;
+            }
+
+            $rel = ltrim($foto, '/');
+            $storageTarget = storage_path('app/public/'.$rel);
+            $uplSource = base_path($rel);
+            if (! is_file($storageTarget) && is_file($uplSource)) {
+                $targetDir = dirname($storageTarget);
+                if (! is_dir($targetDir)) {
+                    @mkdir($targetDir, 0755, true);
+                }
+                @copy($uplSource, $storageTarget);
+            }
+
+            return 'storage/'.$rel;
+        }
+
+        $sdmId = (int) ($sdm->id_kwartirsdm ?? 0);
+        if ($sdmId <= 0) {
+            return null;
+        }
+
+        foreach ([storage_path('app/public/upl/kwartirsdm_foto'), base_path('upl/kwartirsdm_foto')] as $dir) {
+            if (! is_dir($dir)) {
+                continue;
+            }
+            $matches = glob($dir.DIRECTORY_SEPARATOR.'kwartirsdm_'.$sdmId.'.*');
+            if (is_array($matches) && count($matches) > 0) {
+                $file = $matches[0];
+                $filename = basename($file);
+                $storageTarget = storage_path('app/public/upl/kwartirsdm_foto/'.$filename);
+                if (! is_file($storageTarget) && is_file($file)) {
+                    $targetDir = dirname($storageTarget);
+                    if (! is_dir($targetDir)) {
+                        @mkdir($targetDir, 0755, true);
+                    }
+                    @copy($file, $storageTarget);
+                }
+
+                return 'storage/upl/kwartirsdm_foto/'.$filename;
+            }
+        }
+
+        return null;
     }
 }

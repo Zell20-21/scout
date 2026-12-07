@@ -448,9 +448,19 @@
                     <!-- Kiri: Ketua Mabiran -->
                     <div class="p-3.5 bg-canvas rounded-xl border border-scout-200 flex items-center gap-3">
                         <div class="w-14 h-16 rounded-xl bg-scout-950/10 border border-scout-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                            <svg class="w-9 h-9 text-scout-700" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
-                            </svg>
+                            <template x-if="selectedKwarran.ketua_mabiran_foto">
+                                <img
+                                    :src="'{{ rtrim(asset(''), '/') }}/' + String(selectedKwarran.ketua_mabiran_foto).replace(/^\/+/, '')"
+                                    :alt="selectedKwarran.ketua_mabiran || 'Ketua Mabiran'"
+                                    class="w-full h-full object-cover object-top"
+                                    x-on:error="selectedKwarran.ketua_mabiran_foto = null"
+                                >
+                            </template>
+                            <template x-if="!selectedKwarran.ketua_mabiran_foto">
+                                <svg class="w-9 h-9 text-scout-700" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                                </svg>
+                            </template>
                         </div>
                         <div class="min-w-0">
                             <span class="text-scout-600 font-bold text-[10px] uppercase tracking-wider block">Ketua Mabiran</span>
@@ -461,9 +471,19 @@
                     <!-- Kanan: Ketua Kwarran -->
                     <div class="p-3.5 bg-canvas rounded-xl border border-scout-200 flex items-center gap-3">
                         <div class="w-14 h-16 rounded-xl bg-scout-950/10 border border-scout-200 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                            <svg class="w-9 h-9 text-scout-700" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
-                            </svg>
+                            <template x-if="selectedKwarran.ketua_kwarran_foto">
+                                <img
+                                    :src="'{{ rtrim(asset(''), '/') }}/' + String(selectedKwarran.ketua_kwarran_foto).replace(/^\/+/, '')"
+                                    :alt="selectedKwarran.ketua_kwarran || selectedKwarran.ketua || 'Ketua Kwarran'"
+                                    class="w-full h-full object-cover object-top"
+                                    x-on:error="selectedKwarran.ketua_kwarran_foto = null"
+                                >
+                            </template>
+                            <template x-if="!selectedKwarran.ketua_kwarran_foto">
+                                <svg class="w-9 h-9 text-scout-700" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                                </svg>
+                            </template>
                         </div>
                         <div class="min-w-0">
                             <span class="text-scout-600 font-bold text-[10px] uppercase tracking-wider block">Ketua Kwarran</span>
