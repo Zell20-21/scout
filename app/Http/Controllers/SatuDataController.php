@@ -17,14 +17,8 @@ class SatuDataController extends Controller
      */
     public function index(User $user): View
     {
-        // Tentukan default instansi sesuai akun Satu Data yang login
-        $initialInstansiId = 2;
-        if ($user->username && str_starts_with($user->username, 'satudata.')) {
-            $parsedId = (int) str_replace('satudata.', '', $user->username);
-            if ($parsedId > 0) {
-                $initialInstansiId = $parsedId;
-            }
-        }
+        $scopedInstansiId = $this->resolveScopedInstansiId($user);
+        $initialInstansiId = $scopedInstansiId ?? 2;
 
         return $this->renderDashboardView($user, $initialInstansiId);
     }
@@ -38,19 +32,33 @@ class SatuDataController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        return $this->renderDashboardView($user, $instansiId);
+        $scopedInstansiId = $this->resolveScopedInstansiId($user);
+        if ($scopedInstansiId !== null && $instansiId !== $scopedInstansiId) {
+            abort(403, 'Akses Satu Data dibatasi hanya untuk kwartir akun Anda.');
+        }
+
+        return $this->renderDashboardView($user, $scopedInstansiId ?? $instansiId);
     }
 
     private function renderDashboardView(User $user, int $initialInstansiId): View
     {
         $connection = $this->resolveConnection();
+        $scopedInstansiId = $this->resolveScopedInstansiId($user);
+        if ($scopedInstansiId !== null) {
+            $initialInstansiId = $scopedInstansiId;
+        }
+
         $sidebarInstansi = Schema::connection($connection)->hasTable('app_md_instansi')
             ? DB::connection($connection)
                 ->table('app_md_instansi')
                 ->where('flag_del', 0)
-                ->whereIn('cat_instansi', ['KWARCAB', 'KWARRAN'])
-                ->where('id_instansi', '!=', 1)
-                ->where('id_instansi', '!=', 3)
+                ->when(
+                    $scopedInstansiId !== null,
+                    fn ($q) => $q->where('id_instansi', $scopedInstansiId),
+                    fn ($q) => $q->whereIn('cat_instansi', ['KWARCAB', 'KWARRAN'])
+                        ->where('id_instansi', '!=', 1)
+                        ->where('id_instansi', '!=', 3)
+                )
                 ->orderByRaw("CASE WHEN cat_instansi = 'KWARCAB' THEN 0 ELSE 1 END, name_instansi ASC")
                 ->get(['id_instansi', 'name_instansi', 'cat_instansi'])
             : collect();
@@ -62,6 +70,7 @@ class SatuDataController extends Controller
             'sidebarInstansi' => $sidebarInstansi,
             'initialInstansiId' => $initialInstansiId,
             'initialProfile' => $initialProfile,
+            'isScopedKwarran' => $scopedInstansiId !== null,
         ]);
     }
 
@@ -71,6 +80,13 @@ class SatuDataController extends Controller
     public function getInstansiProfile(int $id): JsonResponse
     {
         $this->authorizeSatuData();
+        /** @var User $user */
+        $user = Auth::user();
+        $scopedInstansiId = $this->resolveScopedInstansiId($user);
+        if ($scopedInstansiId !== null && $id !== $scopedInstansiId) {
+            return response()->json(['status' => 'error', 'message' => 'Akses Satu Data dibatasi hanya untuk kwartir akun Anda.'], 403);
+        }
+
         $connection = $this->resolveConnection();
 
         return response()->json([
@@ -102,6 +118,13 @@ class SatuDataController extends Controller
 
         if (! $gudep) {
             return response()->json(['status' => 'error', 'message' => 'Data Gudep tidak ditemukan.'], 404);
+        }
+
+        /** @var User $user */
+        $user = Auth::user();
+        $scopedInstansiId = $this->resolveScopedInstansiId($user);
+        if ($scopedInstansiId !== null && (int) $gudep->id_instansi !== $scopedInstansiId) {
+            return response()->json(['status' => 'error', 'message' => 'Akses Gudep dibatasi hanya untuk kwartir akun Anda.'], 403);
         }
 
         $pengurusGudepCols = ['s.id_gudepsdm', 's.name_gudepsdm as nama', 's.no_nia as nia', 'p.name_pandujab as jabatan'];
@@ -192,7 +215,16 @@ class SatuDataController extends Controller
                 ->where('s.id_instansi', $instansiId)
                 ->orderBy('s.order_kwartirsdm')
                 ->get($pengurusKwartirCols)
+                ->map(function (object $sdm): object {
+                    $sdm->foto = $this->resolveMediaPath($sdm->foto ?? null, 'upl/kwartirsdm_foto', 'kwartirsdm_'.(int) $sdm->id_kwartirsdm);
+
+                    return $sdm;
+                })
             : collect();
+
+        if ($instansi && property_exists($instansi, 'foto')) {
+            $instansi->foto = $this->resolveMediaPath($instansi->foto ?? null);
+        }
 
         // 2. Rekap Gudep + Kelompok Gudep Aktif per Jenjang (SQL aggregate agar ringan)
         $gudepAgg = DB::connection($connection)
@@ -359,6 +391,97 @@ class SatuDataController extends Controller
             'kwarran_list' => $kwarranList,
             'gudep_list' => $isKwarcab ? collect() : $gudeps,
         ];
+    }
+
+    private function resolveScopedInstansiId(User $user): ?int
+    {
+        if ($user->role !== 'satudata') {
+            return null;
+        }
+
+        if ($user->username && str_starts_with($user->username, 'satudata.')) {
+            $parsedId = (int) str_replace('satudata.', '', $user->username);
+            if ($parsedId > 2 && $parsedId !== 3) {
+                return $parsedId;
+            }
+            if ($parsedId === 2) {
+                return null;
+            }
+        }
+
+        $instansiName = trim((string) ($user->instansi ?? ''));
+        if ($instansiName !== '' && ! str_contains(strtoupper($instansiName), 'KWARCAB')) {
+            $connection = $this->resolveConnection();
+            if (Schema::connection($connection)->hasTable('app_md_instansi')) {
+                $row = DB::connection($connection)
+                    ->table('app_md_instansi')
+                    ->where('flag_del', 0)
+                    ->where('cat_instansi', 'KWARRAN')
+                    ->where('name_instansi', $instansiName)
+                    ->first(['id_instansi']);
+                if ($row) {
+                    return (int) $row->id_instansi;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function resolveMediaPath(?string $raw, ?string $fallbackDir = null, ?string $fallbackPrefix = null): ?string
+    {
+        $foto = trim((string) ($raw ?? ''));
+        if ($foto !== '' && $foto !== '-') {
+            if (str_starts_with($foto, 'http') || str_starts_with($foto, 'images/') || str_starts_with($foto, 'storage/')) {
+                return $foto;
+            }
+
+            $rel = ltrim($foto, '/');
+            if (is_file(public_path($rel))) {
+                return $rel;
+            }
+
+            $storageTarget = storage_path('app/public/'.$rel);
+            $uplSource = base_path($rel);
+            if (! is_file($storageTarget) && is_file($uplSource)) {
+                $targetDir = dirname($storageTarget);
+                if (! is_dir($targetDir)) {
+                    @mkdir($targetDir, 0755, true);
+                }
+                @copy($uplSource, $storageTarget);
+            }
+
+            return 'storage/'.$rel;
+        }
+
+        if ($fallbackDir && $fallbackPrefix) {
+            foreach ([public_path($fallbackDir), storage_path('app/public/'.$fallbackDir), base_path($fallbackDir)] as $dir) {
+                if (! is_dir($dir)) {
+                    continue;
+                }
+                $matches = glob($dir.DIRECTORY_SEPARATOR.$fallbackPrefix.'.*');
+                if (is_array($matches) && count($matches) > 0) {
+                    $file = $matches[0];
+                    $filename = basename($file);
+                    if ($dir === public_path($fallbackDir)) {
+                        return $fallbackDir.'/'.$filename;
+                    }
+
+                    $storageTarget = storage_path('app/public/'.$fallbackDir.'/'.$filename);
+                    if (! is_file($storageTarget) && is_file($file)) {
+                        $targetDir = dirname($storageTarget);
+                        if (! is_dir($targetDir)) {
+                            @mkdir($targetDir, 0755, true);
+                        }
+                        @copy($file, $storageTarget);
+                    }
+
+                    return 'storage/'.$fallbackDir.'/'.$filename;
+                }
+            }
+        }
+
+        return null;
     }
 
     private function authorizeSatuData(): void

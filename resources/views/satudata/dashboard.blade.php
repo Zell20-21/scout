@@ -55,14 +55,21 @@
     <header class="no-print sticky top-0 z-30 bg-[#17110C]/95 backdrop-blur-xl border-b border-white/10">
         <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
-                <button type="button" @click="sidebarOpen = !sidebarOpen" class="lg:hidden p-2 rounded-xl bg-white/10 text-white" aria-label="Toggle Menu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                </button>
+                @if(empty($isScopedKwarran))
+                    <button type="button" @click="sidebarOpen = !sidebarOpen" class="lg:hidden p-2 rounded-xl bg-white/10 text-white" aria-label="Toggle Menu">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                @endif
                 <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
                     <img src="{{ asset('images/logo-smart-scout.png') }}" alt="Smart Scout" class="h-11 w-auto object-contain">
                     <div class="leading-tight hidden sm:block">
-                        <div class="text-sm font-extrabold tracking-tight text-white">Portal <span class="text-amberScout-400">Satu Data</span></div>
-                        <p class="text-[10px] font-medium text-scout-300">Kwartir Cabang Kabupaten Bogor</p>
+                        <div class="text-sm font-extrabold tracking-tight text-white flex items-center gap-2">
+                            <span>Portal <span class="text-amberScout-400">Satu Data</span></span>
+                            @if(!empty($isScopedKwarran))
+                                <span class="px-2 py-0.5 rounded-full bg-amberScout-400/15 border border-amberScout-400/35 text-[10px] font-bold text-amberScout-300 uppercase tracking-wider">Kwarran</span>
+                            @endif
+                        </div>
+                        <p class="text-[10px] font-medium text-scout-300">{{ !empty($isScopedKwarran) ? ($user->instansi ?? 'Kwartir Ranting') : 'Kwartir Cabang Kabupaten Bogor' }}</p>
                     </div>
                 </a>
             </div>
@@ -118,13 +125,22 @@
                     </form>
                 </div>
                 </div>
+                @if(!empty($isScopedKwarran))
+                    <form action="{{ route('portal.logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 text-xs font-bold transition-colors">
+                            Keluar
+                        </button>
+                    </form>
+                @endif
             </div>
         </div>
     </header>
 
-    <!-- Main Layout: Sidebar (Kwarcab + 40 Kwarran) + Profile Workspace -->
+    <!-- Main Layout: Sidebar (Kwarcab + 40 Kwarran, hidden when scoped to 1 Kwarran) + Profile Workspace -->
     <div class="print-surface flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
 
+        @if(empty($isScopedKwarran))
         <!-- Left Sidebar: PROFIL KWARCAB + 40 KWARRAN -->
         <aside :class="sidebarOpen ? 'block' : 'hidden lg:block'" class="no-print w-full lg:w-[245px] shrink-0">
             <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-3 space-y-1.5 lg:sticky lg:top-20 max-h-[calc(100vh-6rem)] overflow-y-auto satudata-scroll">
@@ -149,6 +165,7 @@
                 </form>
             </div>
         </aside>
+        @endif
 
         <!-- Right Main Workspace -->
         <main class="flex-1 min-w-0 space-y-6">
@@ -600,7 +617,7 @@ function satuDataApp(config) {
             const clean = String(path || '').replace(/^\/+/, '');
             if (!clean || clean === '-') return '';
             if (/^https?:\/\//i.test(clean)) return clean;
-            if (clean.startsWith('upl/')) return `${config.routes.mediaBase}/${clean}`;
+            if (clean.startsWith('storage/') || clean.startsWith('images/') || clean.startsWith('upl/')) return `${config.routes.mediaBase}/${clean}`;
             return `${config.routes.dynamicMediaBase}/${clean}`;
         },
 

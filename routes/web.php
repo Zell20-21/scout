@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KwarranCrudController;
 use App\Http\Controllers\SatuDataController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,6 +72,17 @@ Route::middleware('auth')->get('/portal/kwartir/{instansiId}', [SatuDataControll
 Route::middleware('auth')->prefix('portal/api/satudata')->name('satudata.api.')->group(function () {
     Route::get('/instansi/{id}', [SatuDataController::class, 'getInstansiProfile'])->name('instansi');
     Route::get('/gudep/{id}', [SatuDataController::class, 'getGudepProfile'])->name('gudep');
+});
+
+// Portal Kwarran CRUD API Endpoints (Protected & Scoped to Logged-in Kwarran)
+Route::middleware('auth')->prefix('portal/api/kwarran')->name('kwarran.api.')->group(function () {
+    Route::post('/gudeps', [KwarranCrudController::class, 'storeGudep'])->name('gudeps.store');
+    Route::put('/gudeps/{id}', [KwarranCrudController::class, 'updateGudep'])->name('gudeps.update');
+    Route::delete('/gudeps/{id}', [KwarranCrudController::class, 'deleteGudep'])->name('gudeps.destroy');
+
+    Route::post('/anggota', [KwarranCrudController::class, 'storeAnggota'])->name('anggota.store');
+    Route::put('/anggota/{id}', [KwarranCrudController::class, 'updateAnggota'])->name('anggota.update');
+    Route::delete('/anggota/{id}', [KwarranCrudController::class, 'deleteAnggota'])->name('anggota.destroy');
 });
 
 // Fallback Storage & Media File Serving (aman untuk shared hosting tanpa symlink public/storage)

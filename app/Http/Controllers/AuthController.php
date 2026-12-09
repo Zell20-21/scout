@@ -414,9 +414,11 @@ class AuthController extends Controller
                             'g.no_gudep_pa',
                             'g.no_gudep_pi',
                             'g.st_pangkalan',
+                            'g.id_gudepjenjang',
                             'g.st_aktif',
                             'g.str_desa',
                             'g.str_kec',
+                            'g.gudep_addr',
                             'g.npsn_pangkalan',
                             'g.gps_lat',
                             'g.gps_long',
@@ -484,6 +486,21 @@ class AuthController extends Controller
                             'a.jenis_anggota',
                             'a.status_aktif',
                             'a.unit_tugas',
+                            'a.id_kec',
+                            'a.id_kel',
+                            'a.id_gudep',
+                            'a.id_pandulevel',
+                            'a.id_pandusku',
+                            'a.jum_skk',
+                            'a.tahun_masuk',
+                            'a.sertifikasi',
+                            'a.masa_bakti',
+                            'a.comt_anggota',
+                            'a.tempat_lahir',
+                            'a.tgl_lahir',
+                            'a.telp_anggota',
+                            'a.email_anggota',
+                            'a.addr_anggota',
                             'g.name_gudep as gudep',
                         ])
                         ->get();
@@ -501,6 +518,32 @@ class AuthController extends Controller
         $anggotaMuda = $anggotaList->filter(fn (object $item): bool => $this->isAnggotaMuda($item))->values();
         $anggotaDewasa = $anggotaList->filter(fn (object $item): bool => ! $this->isAnggotaMuda($item))->values();
 
+        $kelOptions = collect();
+        $levelOptions = collect();
+        $skuOptions = collect();
+        if ($connection) {
+            if ($instansi && Schema::connection($connection)->hasTable('app_md_kel')) {
+                $kelOptions = DB::connection($connection)
+                    ->table('app_md_kel')
+                    ->when((int) ($instansi->id_kec ?? 0) > 0, fn ($q) => $q->where('id_kec', (int) $instansi->id_kec))
+                    ->orderBy('name_kel')
+                    ->get(['id_kel', 'name_kel']);
+            }
+            if (Schema::connection($connection)->hasTable('app_md_pandulevel')) {
+                $levelOptions = DB::connection($connection)
+                    ->table('app_md_pandulevel')
+                    ->where('flag_del', 0)
+                    ->orderBy('id_pandulevel')
+                    ->get(['id_pandulevel', 'name_pandulevel', 'comt_pandulevel as jenis_anggota']);
+            }
+            if (Schema::connection($connection)->hasTable('app_md_pandusku')) {
+                $skuOptions = DB::connection($connection)
+                    ->table('app_md_pandusku')
+                    ->orderBy('id_pandusku')
+                    ->get(['id_pandusku', 'name_pandusku']);
+            }
+        }
+
         return [
             'kwarranName' => $kwarranName,
             'kwarranRecord' => $kwarranRecord,
@@ -510,6 +553,9 @@ class AuthController extends Controller
             'pengurusGudep' => $pengurusGudep,
             'anggotaMuda' => $anggotaMuda,
             'anggotaDewasa' => $anggotaDewasa,
+            'kelOptions' => $kelOptions,
+            'levelOptions' => $levelOptions,
+            'skuOptions' => $skuOptions,
             'stats' => [
                 'total_kwarran' => 1,
                 'kwarran_aktif' => strtoupper((string) ($instansi->status_aktif ?? 'AKTIF')) === 'AKTIF' ? 1 : 0,

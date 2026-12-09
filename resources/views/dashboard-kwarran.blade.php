@@ -40,14 +40,18 @@
             'no_pa' => ($item->no_gudep_pa && $item->no_gudep_pa !== '0') ? $item->no_gudep_pa : '0',
             'no_pi' => ($item->no_gudep_pi && $item->no_gudep_pi !== '0') ? $item->no_gudep_pi : '0',
             'pangkalan' => $item->st_pangkalan ?? '-',
+            'id_gudepjenjang' => (int) ($item->id_gudepjenjang ?? 1),
             'jenjang' => $item->jenjang ?? 'Lainnya',
             'desa' => ($item->str_desa && $item->str_desa !== '-') ? $item->str_desa : '-',
             'kecamatan' => ($item->str_kec && $item->str_kec !== '-') ? $item->str_kec : strtoupper($kwarranName),
+            'gudep_addr' => $item->gudep_addr ?? '-',
             'status' => strtoupper((string) ($item->st_aktif ?? 'TIDAK AKTIF')),
             'pembina' => (int) ($item->jum_pembina ?? 0),
             'pelatih' => (int) ($item->jum_pelatih ?? 0),
             'lat' => $coords[0] ?? null,
             'lng' => $coords[1] ?? null,
+            'gps_lat' => $item->gps_lat ?? '',
+            'gps_long' => $item->gps_long ?? '',
         ];
     })->values()->all();
 
@@ -73,20 +77,56 @@
         'id' => $item->id_anggota ?? ($idx + 1),
         'nia' => $item->no_nia ?: '-',
         'nama' => $item->name_anggota ?? '-',
-        'jk' => $item->jenis_kel ?: '-',
-        'golongan' => $item->jenis_anggota ?: '-',
+        'jk' => $item->jenis_kel ?: 'LAKI-LAKI',
+        'golongan' => $item->jenis_anggota ?: 'MUDA',
+        'jenis_anggota' => strtoupper((string) ($item->jenis_anggota ?? 'MUDA')),
+        'id_kec' => (int) ($item->id_kec ?? ($instansi->id_kec ?? 0)),
+        'id_kel' => (int) ($item->id_kel ?? 0),
+        'id_pandulevel' => (int) ($item->id_pandulevel ?? 1),
+        'id_pandusku' => (int) ($item->id_pandusku ?? 0),
+        'jum_skk' => (int) ($item->jum_skk ?? 0),
+        'tahun_masuk' => (int) ($item->tahun_masuk ?? date('Y')),
+        'unit_tugas' => $item->unit_tugas ?? '',
+        'sertifikasi' => $item->sertifikasi ?? '-',
+        'masa_bakti' => $item->masa_bakti ?? '-',
+        'comt_anggota' => $item->comt_anggota ?? '-',
+        'id_gudep' => (int) ($item->id_gudep ?? 0),
         'gudep' => $item->gudep ?: '-',
+        'kwartir' => $displayInstansi,
         'status' => strtoupper((string) ($item->status_aktif ?? 'AKTIF')),
+        'tempat_lahir' => $item->tempat_lahir ?? 'BOGOR',
+        'tgl_lahir' => $item->tgl_lahir ?? '2010-01-01',
+        'telp_anggota' => $item->telp_anggota ?? '-',
+        'email_anggota' => $item->email_anggota ?? '-',
+        'addr_anggota' => $item->addr_anggota ?? '-',
     ])->values()->all();
 
     $anggotaDewasaRows = $anggotaDewasa->map(fn (object $item, int $idx): array => [
         'id' => $item->id_anggota ?? ($idx + 1),
         'nia' => $item->no_nia ?: '-',
         'nama' => $item->name_anggota ?? '-',
-        'jk' => $item->jenis_kel ?: '-',
-        'kategori' => $item->jenis_anggota ?: ($item->unit_tugas ?: '-'),
+        'jk' => $item->jenis_kel ?: 'LAKI-LAKI',
+        'kategori' => $item->jenis_anggota ?: ($item->unit_tugas ?: 'DEWASA'),
+        'jenis_anggota' => strtoupper((string) ($item->jenis_anggota ?? 'DEWASA')),
+        'id_kec' => (int) ($item->id_kec ?? ($instansi->id_kec ?? 0)),
+        'id_kel' => (int) ($item->id_kel ?? 0),
+        'id_pandulevel' => (int) ($item->id_pandulevel ?? 6),
+        'id_pandusku' => (int) ($item->id_pandusku ?? 0),
+        'jum_skk' => (int) ($item->jum_skk ?? 0),
+        'tahun_masuk' => (int) ($item->tahun_masuk ?? date('Y')),
+        'unit_tugas' => $item->unit_tugas ?? '',
+        'sertifikasi' => $item->sertifikasi ?? '-',
+        'masa_bakti' => $item->masa_bakti ?? '-',
+        'comt_anggota' => $item->comt_anggota ?? '-',
+        'id_gudep' => (int) ($item->id_gudep ?? 0),
         'gudep' => $item->gudep ?: '-',
+        'kwartir' => $displayInstansi,
         'status' => strtoupper((string) ($item->status_aktif ?? 'AKTIF')),
+        'tempat_lahir' => $item->tempat_lahir ?? 'BOGOR',
+        'tgl_lahir' => $item->tgl_lahir ?? '1990-01-01',
+        'telp_anggota' => $item->telp_anggota ?? '-',
+        'email_anggota' => $item->email_anggota ?? '-',
+        'addr_anggota' => $item->addr_anggota ?? '-',
     ])->values()->all();
 
     $desaOptions = collect($gudepRows)
@@ -527,9 +567,14 @@
             <!-- ==================== TAB 4: DATABASE GUDEP (PETA + FILTER + 7 ROWS) ==================== -->
             <section x-show="activeTab === 'database_gudep'" x-cloak class="space-y-5">
                 <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-5">
-                    <div class="border-b border-white/10 pb-3">
-                        <h2 class="text-lg font-extrabold text-white">DATA GUDEP</h2>
-                        <p class="text-xs italic text-amberScout-400">KWARTIR RANTING {{ strtoupper($kwarranName) }} ({{ number_format(count($gudepRows)) }} GUDEP)</p>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-white">DATA GUDEP</h2>
+                            <p class="text-xs italic text-amberScout-400">KWARTIR RANTING {{ strtoupper($kwarranName) }} (<span x-text="gudeps.length"></span> GUDEP)</p>
+                        </div>
+                        <button type="button" @click="openGudepModal()" class="px-3.5 py-2 rounded-xl bg-amberScout-400 hover:bg-amberScout-300 text-scout-950 text-xs font-extrabold transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto">
+                            <span>+ Tambah Gudep</span>
+                        </button>
                     </div>
 
                     <!-- Map Pin Semua Gudep -->
@@ -594,11 +639,12 @@
                                     <th class="py-3 px-3">STATUS AKTIF</th>
                                     <th class="py-3 px-3 text-right">PEMBINA</th>
                                     <th class="py-3 px-3 text-right">PELATIH</th>
+                                    <th class="py-3 px-3 text-center">AKSI</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-white/5">
                                 <template x-if="paginatedGudeps.length === 0">
-                                    <tr><td colspan="11" class="py-8 px-4 text-center text-scout-400">Tidak ada Gugus Depan yang cocok dengan filter pencarian.</td></tr>
+                                    <tr><td colspan="12" class="py-8 px-4 text-center text-scout-400">Tidak ada Gugus Depan yang cocok dengan filter pencarian.</td></tr>
                                 </template>
                                 <template x-for="(item, idx) in paginatedGudeps" :key="item.id">
                                     <tr class="hover:bg-white/[0.03]">
@@ -619,6 +665,10 @@
                                         </td>
                                         <td class="py-3 px-3 text-right font-mono text-white" x-text="item.pembina"></td>
                                         <td class="py-3 px-3 text-right font-mono text-white" x-text="item.pelatih"></td>
+                                        <td class="py-3 px-3 text-center whitespace-nowrap space-x-1">
+                                            <button type="button" @click="openGudepModal(item)" class="px-2.5 py-1 rounded-lg bg-amberScout-400/15 hover:bg-amberScout-400/25 border border-amberScout-400/35 text-amberScout-300 text-[11px] font-bold">Edit</button>
+                                            <button type="button" @click="deleteGudep(item)" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[11px] font-bold">Hapus</button>
+                                        </td>
                                     </tr>
                                 </template>
                             </tbody>
@@ -705,11 +755,11 @@
 
             <!-- ==================== TAB 6: ANGGOTA MUDA ==================== -->
             <section x-show="activeTab === 'anggota_muda'" x-cloak class="space-y-5">
-                <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+                <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h2 class="text-lg font-extrabold text-white">DATA ANGGOTA MUDA</h2>
-                            <p class="text-xs italic text-amberScout-400">KWARTIR RANTING {{ strtoupper($kwarranName) }}</p>
+                            <p class="text-xs italic text-amberScout-400">{{ $displayInstansi }}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <select x-model.number="amPerPage" @change="amPage = 1" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#17110C] border border-white/15 text-xs text-white">
@@ -717,26 +767,43 @@
                                 <option value="10">Show 10</option>
                                 <option value="25">Show 25</option>
                             </select>
-                            <input type="text" x-model.debounce.150ms="amSearch" @input="amPage = 1" placeholder="Cari nama, NIA, atau gudep..." class="w-56 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#17110C] border border-white/15 text-xs text-white placeholder:text-scout-400 focus:border-amberScout-400 focus:outline-none">
+                            <input type="text" x-model.debounce.150ms="amSearch" @input="amPage = 1" placeholder="Cari nama, NIA, gudep..." class="w-56 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#17110C] border border-white/15 text-xs text-white placeholder:text-scout-400 focus:border-amberScout-400 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-scout-300">
+                        <span>
+                            Showing <strong class="text-white" x-text="filteredAm.length === 0 ? 0 : ((amPage - 1) * amPerPage) + 1"></strong>
+                            to <strong class="text-white" x-text="Math.min(amPage * amPerPage, filteredAm.length)"></strong>
+                            of <strong class="text-white" x-text="filteredAm.length"></strong> entries
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#241A12] hover:bg-white/10 border border-white/15 text-xs font-bold text-scout-100 transition-colors">
+                                Cetak
+                            </button>
+                            <button type="button" @click="openAnggotaModal('MUDA')" class="px-4 py-2 rounded-xl bg-amberScout-400 hover:bg-amberScout-300 text-scout-950 text-xs font-extrabold transition-colors">
+                                + Tambah
+                            </button>
                         </div>
                     </div>
 
                     <div class="overflow-x-auto rounded-xl border border-white/10 bg-[#17110C]">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr class="border-b border-white/10 text-[11px] font-bold uppercase text-scout-300 bg-[#241A12]">
+                                <tr class="border-b border-white/10 text-[11px] font-bold uppercase text-amberScout-400 bg-[#241A12]">
                                     <th class="py-3 px-4">#</th>
-                                    <th class="py-3 px-4">NIA</th>
-                                    <th class="py-3 px-4">NAMA ANGGOTA</th>
-                                    <th class="py-3 px-4">L/P</th>
-                                    <th class="py-3 px-4">GOLONGAN</th>
-                                    <th class="py-3 px-4">GUGUS DEPAN</th>
-                                    <th class="py-3 px-4">STATUS</th>
+                                    <th class="py-3 px-4">NOMOR ANGGOTA</th>
+                                    <th class="py-3 px-4">NAMA LENGKAP</th>
+                                    <th class="py-3 px-4">JENIS KELAMIN</th>
+                                    <th class="py-3 px-4">TEMPAT / TGL LAHIR</th>
+                                    <th class="py-3 px-4">KWARTIR</th>
+                                    <th class="py-3 px-4">GUDEP</th>
+                                    <th class="py-3 px-4 text-center">AKSI</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-white/5">
                                 <template x-if="paginatedAm.length === 0">
-                                    <tr><td colspan="7" class="py-8 px-4 text-center text-scout-400">Belum ada data anggota muda yang tercatat pada database lokal untuk Kwarran ini.</td></tr>
+                                    <tr><td colspan="8" class="py-8 px-4 text-center text-scout-400">Belum ada data anggota muda yang tercatat pada database lokal untuk Kwarran ini.</td></tr>
                                 </template>
                                 <template x-for="(row, idx) in paginatedAm" :key="row.id">
                                     <tr class="hover:bg-white/[0.03]">
@@ -744,24 +811,33 @@
                                         <td class="py-3 px-4 font-mono text-scout-300" x-text="row.nia"></td>
                                         <td class="py-3 px-4 font-bold text-white" x-text="row.nama"></td>
                                         <td class="py-3 px-4 text-scout-200" x-text="row.jk"></td>
-                                        <td class="py-3 px-4 text-amberScout-400" x-text="row.golongan"></td>
+                                        <td class="py-3 px-4 text-scout-300 font-mono" x-text="`${row.tempat_lahir || '-'}, ${row.tgl_lahir || '-'}`"></td>
+                                        <td class="py-3 px-4 text-scout-200" x-text="row.kwartir"></td>
                                         <td class="py-3 px-4 text-scout-300" x-text="row.gudep"></td>
-                                        <td class="py-3 px-4 text-emerald-300 font-bold" x-text="row.status"></td>
+                                        <td class="py-3 px-4 text-center whitespace-nowrap space-x-1">
+                                            <button type="button" @click="openAnggotaModal('MUDA', row)" class="px-2.5 py-1 rounded-lg bg-amberScout-400/15 hover:bg-amberScout-400/25 border border-amberScout-400/35 text-amberScout-300 text-[11px] font-bold">Edit</button>
+                                            <button type="button" @click="deleteAnggota(row, 'MUDA')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[11px] font-bold">Hapus</button>
+                                        </td>
                                     </tr>
                                 </template>
                             </tbody>
                         </table>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 text-xs text-scout-300">
+                        <button type="button" @click="if (amPage > 1) amPage--" :disabled="amPage <= 1" class="px-3 py-1.5 rounded-lg bg-[#241A12] border border-white/10 text-white disabled:opacity-40">Previous</button>
+                        <span class="font-mono" x-text="amPage + ' / ' + totalAmPages"></span>
+                        <button type="button" @click="if (amPage < totalAmPages) amPage++" :disabled="amPage >= totalAmPages" class="px-3 py-1.5 rounded-lg bg-[#241A12] border border-white/10 text-white disabled:opacity-40">Next</button>
                     </div>
                 </div>
             </section>
 
             <!-- ==================== TAB 7: ANGGOTA DEWASA ==================== -->
             <section x-show="activeTab === 'anggota_dewasa'" x-cloak class="space-y-5">
-                <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+                <div class="rounded-2xl bg-[#1E1610] border border-white/10 p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h2 class="text-lg font-extrabold text-white">DATA ANGGOTA DEWASA</h2>
-                            <p class="text-xs italic text-amberScout-400">KWARTIR RANTING {{ strtoupper($kwarranName) }}</p>
+                            <p class="text-xs italic text-amberScout-400">{{ $displayInstansi }}</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <select x-model.number="adPerPage" @change="adPage = 1" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#17110C] border border-white/15 text-xs text-white">
@@ -769,26 +845,43 @@
                                 <option value="10">Show 10</option>
                                 <option value="25">Show 25</option>
                             </select>
-                            <input type="text" x-model.debounce.150ms="adSearch" @input="adPage = 1" placeholder="Cari nama, NIA, atau gudep..." class="w-56 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#17110C] border border-white/15 text-xs text-white placeholder:text-scout-400 focus:border-amberScout-400 focus:outline-none">
+                            <input type="text" x-model.debounce.150ms="adSearch" @input="adPage = 1" placeholder="Cari nama, NIA, unit tugas..." class="w-56 min-h-[38px] px-3 py-1.5 rounded-xl bg-[#17110C] border border-white/15 text-xs text-white placeholder:text-scout-400 focus:border-amberScout-400 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-scout-300">
+                        <span>
+                            Showing <strong class="text-white" x-text="filteredAd.length === 0 ? 0 : ((adPage - 1) * adPerPage) + 1"></strong>
+                            to <strong class="text-white" x-text="Math.min(adPage * adPerPage, filteredAd.length)"></strong>
+                            of <strong class="text-white" x-text="filteredAd.length"></strong> entries
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#241A12] hover:bg-white/10 border border-white/15 text-xs font-bold text-scout-100 transition-colors">
+                                Cetak
+                            </button>
+                            <button type="button" @click="openAnggotaModal('DEWASA')" class="px-4 py-2 rounded-xl bg-amberScout-400 hover:bg-amberScout-300 text-scout-950 text-xs font-extrabold transition-colors">
+                                + Tambah
+                            </button>
                         </div>
                     </div>
 
                     <div class="overflow-x-auto rounded-xl border border-white/10 bg-[#17110C]">
                         <table class="w-full text-left border-collapse text-xs">
                             <thead>
-                                <tr class="border-b border-white/10 text-[11px] font-bold uppercase text-scout-300 bg-[#241A12]">
+                                <tr class="border-b border-white/10 text-[11px] font-bold uppercase text-amberScout-400 bg-[#241A12]">
                                     <th class="py-3 px-4">#</th>
-                                    <th class="py-3 px-4">NIA</th>
-                                    <th class="py-3 px-4">NAMA ANGGOTA</th>
-                                    <th class="py-3 px-4">L/P</th>
-                                    <th class="py-3 px-4">KATEGORI</th>
-                                    <th class="py-3 px-4">GUGUS DEPAN</th>
-                                    <th class="py-3 px-4">STATUS</th>
+                                    <th class="py-3 px-4">NOMOR ANGGOTA</th>
+                                    <th class="py-3 px-4">NAMA LENGKAP</th>
+                                    <th class="py-3 px-4">JENIS KELAMIN</th>
+                                    <th class="py-3 px-4">TEMPAT / TGL LAHIR</th>
+                                    <th class="py-3 px-4">KWARTIR</th>
+                                    <th class="py-3 px-4">UNIT TUGAS</th>
+                                    <th class="py-3 px-4 text-center">AKSI</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-white/5">
                                 <template x-if="paginatedAd.length === 0">
-                                    <tr><td colspan="7" class="py-8 px-4 text-center text-scout-400">Belum ada data anggota dewasa yang tercatat pada database lokal untuk Kwarran ini.</td></tr>
+                                    <tr><td colspan="8" class="py-8 px-4 text-center text-scout-400">Belum ada data anggota dewasa yang tercatat pada database lokal untuk Kwarran ini.</td></tr>
                                 </template>
                                 <template x-for="(row, idx) in paginatedAd" :key="row.id">
                                     <tr class="hover:bg-white/[0.03]">
@@ -796,18 +889,282 @@
                                         <td class="py-3 px-4 font-mono text-scout-300" x-text="row.nia"></td>
                                         <td class="py-3 px-4 font-bold text-white" x-text="row.nama"></td>
                                         <td class="py-3 px-4 text-scout-200" x-text="row.jk"></td>
-                                        <td class="py-3 px-4 text-amberScout-400" x-text="row.kategori"></td>
-                                        <td class="py-3 px-4 text-scout-300" x-text="row.gudep"></td>
-                                        <td class="py-3 px-4 text-emerald-300 font-bold" x-text="row.status"></td>
+                                        <td class="py-3 px-4 text-scout-300 font-mono" x-text="`${row.tempat_lahir || '-'}, ${row.tgl_lahir || '-'}`"></td>
+                                        <td class="py-3 px-4 text-scout-200" x-text="row.kwartir"></td>
+                                        <td class="py-3 px-4 text-scout-300" x-text="row.unit_tugas || row.gudep || '-'"></td>
+                                        <td class="py-3 px-4 text-center whitespace-nowrap space-x-1">
+                                            <button type="button" @click="openAnggotaModal('DEWASA', row)" class="px-2.5 py-1 rounded-lg bg-amberScout-400/15 hover:bg-amberScout-400/25 border border-amberScout-400/35 text-amberScout-300 text-[11px] font-bold">Edit</button>
+                                            <button type="button" @click="deleteAnggota(row, 'DEWASA')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[11px] font-bold">Hapus</button>
+                                        </td>
                                     </tr>
                                 </template>
                             </tbody>
                         </table>
                     </div>
+                    <div class="flex items-center justify-end gap-2 text-xs text-scout-300">
+                        <button type="button" @click="if (adPage > 1) adPage--" :disabled="adPage <= 1" class="px-3 py-1.5 rounded-lg bg-[#241A12] border border-white/10 text-white disabled:opacity-40">Previous</button>
+                        <span class="font-mono" x-text="adPage + ' / ' + totalAdPages"></span>
+                        <button type="button" @click="if (adPage < totalAdPages) adPage++" :disabled="adPage >= totalAdPages" class="px-3 py-1.5 rounded-lg bg-[#241A12] border border-white/10 text-white disabled:opacity-40">Next</button>
+                    </div>
                 </div>
             </section>
 
         </main>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div x-show="toastMessage" x-cloak x-transition class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl border text-xs font-bold shadow-2xl" :class="toastType === 'error' ? 'bg-rose-950/95 border-rose-500/40 text-rose-200' : 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200'" x-text="toastMessage"></div>
+
+    <!-- Modal CRUD Gudep -->
+    <div x-show="gudepModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div @click.outside="gudepModalOpen = false" class="w-full max-w-2xl rounded-2xl bg-[#1E1610] border border-white/15 shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-[#241A12] border-b border-white/10 flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-white" x-text="gudepForm.id ? 'Edit Data Gugus Depan' : 'Tambah Data Gugus Depan'"></h3>
+                <button type="button" @click="gudepModalOpen = false" class="text-scout-400 hover:text-white text-sm font-bold">&times;</button>
+            </div>
+            <form @submit.prevent="saveGudep()" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-scout-300 font-semibold mb-1">Nama Gudep *</label>
+                        <input type="text" required x-model="gudepForm.name_gudep" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white focus:border-amberScout-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">No. Gudep Putra</label>
+                        <input type="text" x-model="gudepForm.no_gudep_pa" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">No. Gudep Putri</label>
+                        <input type="text" x-model="gudepForm.no_gudep_pi" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">Pangkalan *</label>
+                        <input type="text" required x-model="gudepForm.st_pangkalan" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">Jenjang *</label>
+                        <select x-model.number="gudepForm.id_gudepjenjang" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                            <option value="1">SD / Sederajat</option>
+                            <option value="2">SMP / Sederajat</option>
+                            <option value="3">SMA / Sederajat</option>
+                            <option value="4">Perguruan Tinggi</option>
+                            <option value="5">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">Status *</label>
+                        <select x-model="gudepForm.st_aktif" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                            <option value="AKTIF">AKTIF</option>
+                            <option value="TIDAK AKTIF">TIDAK AKTIF</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">Desa / Kelurahan</label>
+                        <input type="text" x-model="gudepForm.str_desa" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">Kecamatan</label>
+                        <input type="text" x-model="gudepForm.str_kec" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">Jumlah Pembina</label>
+                        <input type="number" min="0" x-model.number="gudepForm.jum_pembina" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">Jumlah Pelatih</label>
+                        <input type="number" min="0" x-model.number="gudepForm.jum_pelatih" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">Latitude (opsional)</label>
+                        <input type="text" placeholder="-6.4732" x-model="gudepForm.gps_lat" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-scout-300 font-semibold mb-1">Longitude (opsional)</label>
+                        <input type="text" placeholder="106.8536" x-model="gudepForm.gps_long" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-scout-300 font-semibold mb-1">Alamat Lengkap</label>
+                        <input type="text" x-model="gudepForm.gudep_addr" class="w-full px-3 py-2 rounded-xl bg-[#17110C] border border-white/15 text-white">
+                    </div>
+                </div>
+                <div class="pt-3 border-t border-white/10 flex justify-end gap-2">
+                    <button type="button" @click="gudepModalOpen = false" class="px-4 py-2 rounded-xl bg-white/10 text-scout-200 font-bold">Batal</button>
+                    <button type="submit" :disabled="saving" class="px-4 py-2 rounded-xl bg-amberScout-400 hover:bg-amberScout-300 text-scout-950 font-extrabold disabled:opacity-50" x-text="saving ? 'Menyimpan...' : 'Simpan'"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal CRUD Anggota (Disamakan dengan Panel Kwarcab: IDENTITAS + KEANGGOTAAN) -->
+    <div x-show="anggotaModalOpen" x-cloak class="no-print fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div @click.outside="anggotaModalOpen = false" class="bg-[#241A12] border border-white/15 text-scout-100 rounded-2xl max-w-3xl w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h3 class="text-base font-extrabold text-white" x-text="(anggotaForm.id ? 'Update Data ' : 'Tambah Data ') + (anggotaForm.jenis_anggota === 'DEWASA' ? 'Anggota Dewasa' : 'Anggota Muda')"></h3>
+                <button type="button" @click="anggotaModalOpen = false" class="text-scout-400 hover:text-white text-lg font-bold px-2">&times;</button>
+            </div>
+
+            <form @submit.prevent="saveAnggota()" class="space-y-4">
+                <!-- SECTION 1: IDENTITAS -->
+                <div class="space-y-3">
+                    <div class="rounded-lg bg-[#17110C] border border-white/10 px-3 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-amberScout-400">
+                        IDENTITAS
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Kecamatan</label>
+                            <input type="text" value="{{ strtoupper($kwarranName) }}" readonly class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-scout-200 cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Kwartir *</label>
+                            <input type="text" value="{{ $displayInstansi }}" readonly class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-scout-200 cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Nomor Anggota</label>
+                            <input type="text" x-model="anggotaForm.no_nia" placeholder="Nomor Anggota" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Nama Lengkap *</label>
+                            <input type="text" required x-model="anggotaForm.name_anggota" placeholder="Nama Lengkap" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Tempat Lahir</label>
+                            <input type="text" x-model="anggotaForm.tempat_lahir" placeholder="Tempat Lahir" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Tanggal Lahir</label>
+                            <input type="date" x-model="anggotaForm.tgl_lahir" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Jenis Kelamin</label>
+                            <select x-model="anggotaForm.jenis_kel" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                <option value="LAKI-LAKI">LAKI-LAKI</option>
+                                <option value="PEREMPUAN">PEREMPUAN</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Status Aktif</label>
+                            <select x-model="anggotaForm.status_aktif" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                <option value="AKTIF">AKTIF</option>
+                                <option value="TIDAK AKTIF">TIDAK AKTIF</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Alamat</label>
+                            <input type="text" x-model="anggotaForm.addr_anggota" placeholder="Alamat" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Desa / Kelurahan</label>
+                            <select x-model.number="anggotaForm.id_kel" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                <option value="0">--- PILIH ---</option>
+                                @foreach(($kelOptions ?? []) as $kel)
+                                    <option value="{{ $kel->id_kel }}">{{ $kel->name_kel }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Email</label>
+                            <input type="email" x-model="anggotaForm.email_anggota" placeholder="Email" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Telpon</label>
+                            <input type="text" x-model="anggotaForm.telp_anggota" placeholder="Telpon" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: KEANGGOTAAN -->
+                <div class="space-y-3 pt-1">
+                    <div class="rounded-lg bg-[#17110C] border border-white/10 px-3 py-1.5 text-center text-[11px] font-extrabold uppercase tracking-wider text-amberScout-400">
+                        KEANGGOTAAN
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Jenis Anggota</label>
+                            <input type="text" :value="anggotaForm.jenis_anggota" readonly class="w-full px-3 py-2 bg-[#17110C]/60 border border-white/10 rounded-xl text-amberScout-400 font-extrabold cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="font-bold text-scout-300 block mb-1">Jenjang *</label>
+                            <select x-model.number="anggotaForm.id_pandulevel" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                <template x-if="anggotaForm.jenis_anggota === 'MUDA'">
+                                    <optgroup label="Anggota Muda">
+                                        @foreach(($levelOptions ?? [])->filter(fn ($l) => strtoupper((string) ($l->jenis_anggota ?? '')) === 'MUDA') as $lv)
+                                            <option value="{{ $lv->id_pandulevel }}">{{ $lv->name_pandulevel }}</option>
+                                        @endforeach
+                                    </optgroup>
+                                </template>
+                                <template x-if="anggotaForm.jenis_anggota === 'DEWASA'">
+                                    <optgroup label="Anggota Dewasa">
+                                        @foreach(($levelOptions ?? [])->filter(fn ($l) => strtoupper((string) ($l->jenis_anggota ?? '')) === 'DEWASA') as $lv)
+                                            <option value="{{ $lv->id_pandulevel }}">{{ $lv->name_pandulevel }}</option>
+                                        @endforeach
+                                    </optgroup>
+                                </template>
+                            </select>
+                        </div>
+
+                        <template x-if="anggotaForm.jenis_anggota === 'DEWASA'">
+                            <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="font-bold text-scout-300 block mb-1">Unit Tugas</label>
+                                    <input type="text" x-model="anggotaForm.unit_tugas" placeholder="Unit Tugas" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-scout-300 block mb-1">Masa Bakti</label>
+                                    <input type="text" x-model="anggotaForm.masa_bakti" placeholder="Masa Bakti" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-scout-300 block mb-1">Pendidikan Kepramukaan</label>
+                                    <input type="text" x-model="anggotaForm.sertifikasi" placeholder="Pendidikan Kepramukaan" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-scout-300 block mb-1">Keterangan</label>
+                                    <input type="text" x-model="anggotaForm.comt_anggota" placeholder="Keterangan" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                </div>
+                            </div>
+                        </template>
+
+                        <template x-if="anggotaForm.jenis_anggota === 'MUDA'">
+                            <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="font-bold text-scout-300 block mb-1">Gudep</label>
+                                    <select x-model.number="anggotaForm.id_gudep" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                        <option value="0">--- PILIH GUDEP ---</option>
+                                        <template x-for="gd in gudeps" :key="gd.id">
+                                            <option :value="gd.id" x-text="gd.gudep"></option>
+                                        </template>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="font-bold text-scout-300 block mb-1">Tahun Masuk</label>
+                                    <input type="number" x-model.number="anggotaForm.tahun_masuk" placeholder="Tahun Masuk" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                                </div>
+                                <div>
+                                    <label class="font-bold text-scout-300 block mb-1">Tingkat SKU</label>
+                                    <select x-model.number="anggotaForm.id_pandusku" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                        <option value="0">--- PILIH TINGKAT SKU ---</option>
+                                        @foreach(($skuOptions ?? []) as $sku)
+                                            <option value="{{ $sku->id_pandusku }}">{{ $sku->name_pandusku }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="font-bold text-scout-300 block mb-1">Jumlah SKK</label>
+                                    <input type="number" min="0" x-model.number="anggotaForm.jum_skk" placeholder="0" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="font-bold text-scout-300 block mb-1">Keterangan</label>
+                                    <input type="text" x-model="anggotaForm.comt_anggota" placeholder="Keterangan" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-white/10">
+                    <button type="button" @click="anggotaModalOpen = false" class="px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-scout-300">Kembali</button>
+                    <button type="submit" :disabled="saving" class="px-5 py-2 rounded-xl bg-amberScout-400 hover:bg-amberScout-200 text-scout-950 text-xs font-extrabold disabled:opacity-50" x-text="saving ? 'Menyimpan...' : 'Simpan'"></button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <footer class="bg-[#120D09] border-t border-white/10 py-4 text-center text-xs text-scout-400">
@@ -855,6 +1212,222 @@
             adSearch: '',
             adPage: 1,
             adPerPage: 7,
+
+            saving: false,
+            toastMessage: '',
+            toastType: 'success',
+            gudepModalOpen: false,
+            gudepForm: {},
+            anggotaModalOpen: false,
+            anggotaForm: {},
+
+            notify(msg, type = 'success') {
+                this.toastMessage = msg;
+                this.toastType = type;
+                setTimeout(() => { this.toastMessage = ''; }, 3500);
+            },
+
+            openGudepModal(item = null) {
+                this.gudepForm = item ? {
+                    id: item.id,
+                    name_gudep: item.gudep,
+                    no_gudep_pa: item.no_pa,
+                    no_gudep_pi: item.no_pi,
+                    st_pangkalan: item.pangkalan,
+                    id_gudepjenjang: item.id_gudepjenjang || 1,
+                    st_aktif: item.status || 'AKTIF',
+                    str_desa: item.desa === '-' ? '' : item.desa,
+                    str_kec: item.kecamatan === '-' ? '{{ strtoupper($kwarranName) }}' : item.kecamatan,
+                    gudep_addr: item.gudep_addr === '-' ? '' : (item.gudep_addr || ''),
+                    gps_lat: item.gps_lat || '',
+                    gps_long: item.gps_long || '',
+                    jum_pembina: item.pembina || 0,
+                    jum_pelatih: item.pelatih || 0,
+                } : {
+                    id: null,
+                    name_gudep: '',
+                    no_gudep_pa: '0',
+                    no_gudep_pi: '0',
+                    st_pangkalan: '',
+                    id_gudepjenjang: 1,
+                    st_aktif: 'AKTIF',
+                    str_desa: '',
+                    str_kec: '{{ strtoupper($kwarranName) }}',
+                    gudep_addr: '',
+                    gps_lat: '',
+                    gps_long: '',
+                    jum_pembina: 0,
+                    jum_pelatih: 0,
+                };
+                this.gudepModalOpen = true;
+            },
+
+            async saveGudep() {
+                this.saving = true;
+                const isEdit = Boolean(this.gudepForm.id);
+                const url = isEdit
+                    ? `{{ url('/portal/api/kwarran/gudeps') }}/${this.gudepForm.id}`
+                    : `{{ url('/portal/api/kwarran/gudeps') }}`;
+                try {
+                    const res = await fetch(url, {
+                        method: isEdit ? 'PUT' : 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        },
+                        body: JSON.stringify(this.gudepForm),
+                    });
+                    const json = await res.json();
+                    if (!res.ok) throw new Error(json.message || 'Gagal menyimpan data Gudep.');
+                    if (json.data) {
+                        if (isEdit) {
+                            const idx = this.gudeps.findIndex((g) => g.id === json.data.id);
+                            if (idx !== -1) this.gudeps.splice(idx, 1, json.data);
+                        } else {
+                            this.gudeps.unshift(json.data);
+                        }
+                        this.updateGudepMarkers();
+                    }
+                    this.gudepModalOpen = false;
+                    this.notify(json.message || 'Data Gudep tersimpan.');
+                } catch (err) {
+                    this.notify(err.message || 'Terjadi kesalahan.', 'error');
+                } finally {
+                    this.saving = false;
+                }
+            },
+
+            async deleteGudep(item) {
+                if (!confirm(`Hapus Gugus Depan "${item.gudep}"?`)) return;
+                try {
+                    const res = await fetch(`{{ url('/portal/api/kwarran/gudeps') }}/${item.id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        },
+                    });
+                    const json = await res.json();
+                    if (!res.ok) throw new Error(json.message || 'Gagal menghapus Gudep.');
+                    this.gudeps = this.gudeps.filter((g) => g.id !== item.id);
+                    this.updateGudepMarkers();
+                    this.notify(json.message || 'Data Gudep dihapus.');
+                } catch (err) {
+                    this.notify(err.message || 'Terjadi kesalahan.', 'error');
+                }
+            },
+
+            openAnggotaModal(defaultJenis = 'MUDA', item = null) {
+                this.anggotaForm = item ? {
+                    id: item.id,
+                    id_kec: item.id_kec || {{ (int) ($instansi->id_kec ?? 0) }},
+                    id_kel: item.id_kel || 0,
+                    name_anggota: item.nama,
+                    no_nia: item.nia === '-' ? '' : item.nia,
+                    jenis_kel: item.jk === 'PEREMPUAN' ? 'PEREMPUAN' : 'LAKI-LAKI',
+                    jenis_anggota: item.jenis_anggota || defaultJenis,
+                    id_pandulevel: item.id_pandulevel || (defaultJenis === 'MUDA' ? 2 : 6),
+                    id_gudep: item.id_gudep || 0,
+                    id_pandusku: item.id_pandusku || 0,
+                    jum_skk: item.jum_skk || 0,
+                    tahun_masuk: item.tahun_masuk || {{ (int) date('Y') }},
+                    unit_tugas: item.unit_tugas || '',
+                    sertifikasi: item.sertifikasi === '-' ? '' : (item.sertifikasi || ''),
+                    masa_bakti: item.masa_bakti === '-' ? '' : (item.masa_bakti || ''),
+                    comt_anggota: item.comt_anggota === '-' ? '' : (item.comt_anggota || ''),
+                    status_aktif: item.status === 'TIDAK AKTIF' ? 'TIDAK AKTIF' : 'AKTIF',
+                    tempat_lahir: item.tempat_lahir || '',
+                    tgl_lahir: item.tgl_lahir || '{{ date('Y-m-d') }}',
+                    telp_anggota: item.telp_anggota === '-' ? '' : (item.telp_anggota || ''),
+                    email_anggota: item.email_anggota === '-' ? '' : (item.email_anggota || ''),
+                    addr_anggota: item.addr_anggota === '-' ? '' : (item.addr_anggota || ''),
+                } : {
+                    id: null,
+                    id_kec: {{ (int) ($instansi->id_kec ?? 0) }},
+                    id_kel: 0,
+                    name_anggota: '',
+                    no_nia: '',
+                    jenis_kel: 'LAKI-LAKI',
+                    jenis_anggota: defaultJenis,
+                    id_pandulevel: defaultJenis === 'MUDA' ? 2 : 6,
+                    id_gudep: 0,
+                    id_pandusku: 0,
+                    jum_skk: 0,
+                    tahun_masuk: {{ (int) date('Y') }},
+                    unit_tugas: '',
+                    sertifikasi: '',
+                    masa_bakti: '',
+                    comt_anggota: '',
+                    status_aktif: 'AKTIF',
+                    tempat_lahir: '',
+                    tgl_lahir: '{{ date('Y-m-d') }}',
+                    telp_anggota: '',
+                    email_anggota: '',
+                    addr_anggota: '',
+                };
+                this.anggotaModalOpen = true;
+            },
+
+            async saveAnggota() {
+                this.saving = true;
+                const isEdit = Boolean(this.anggotaForm.id);
+                const url = isEdit
+                    ? `{{ url('/portal/api/kwarran/anggota') }}/${this.anggotaForm.id}`
+                    : `{{ url('/portal/api/kwarran/anggota') }}`;
+                try {
+                    const res = await fetch(url, {
+                        method: isEdit ? 'PUT' : 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        },
+                        body: JSON.stringify(this.anggotaForm),
+                    });
+                    const json = await res.json();
+                    if (!res.ok) throw new Error(json.message || 'Gagal menyimpan data Anggota.');
+                    if (json.data) {
+                        const row = json.data;
+                        this.anggotaMuda = this.anggotaMuda.filter((a) => a.id !== row.id);
+                        this.anggotaDewasa = this.anggotaDewasa.filter((a) => a.id !== row.id);
+                        if (row.jenis_anggota === 'MUDA') {
+                            this.anggotaMuda.unshift(row);
+                        } else {
+                            this.anggotaDewasa.unshift(row);
+                        }
+                    }
+                    this.anggotaModalOpen = false;
+                    this.notify(json.message || 'Data Anggota tersimpan.');
+                } catch (err) {
+                    this.notify(err.message || 'Terjadi kesalahan.', 'error');
+                } finally {
+                    this.saving = false;
+                }
+            },
+
+            async deleteAnggota(row, jenis) {
+                if (!confirm(`Hapus anggota "${row.nama}"?`)) return;
+                try {
+                    const res = await fetch(`{{ url('/portal/api/kwarran/anggota') }}/${row.id}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        },
+                    });
+                    const json = await res.json();
+                    if (!res.ok) throw new Error(json.message || 'Gagal menghapus Anggota.');
+                    if (jenis === 'MUDA') {
+                        this.anggotaMuda = this.anggotaMuda.filter((a) => a.id !== row.id);
+                    } else {
+                        this.anggotaDewasa = this.anggotaDewasa.filter((a) => a.id !== row.id);
+                    }
+                    this.notify(json.message || 'Data Anggota dihapus.');
+                } catch (err) {
+                    this.notify(err.message || 'Terjadi kesalahan.', 'error');
+                }
+            },
 
             switchTab(tab) {
                 this.activeTab = tab;
@@ -988,6 +1561,7 @@
                 if (!q) return this.anggotaMuda;
                 return this.anggotaMuda.filter((r) => `${r.nama} ${r.nia} ${r.gudep} ${r.golongan}`.toLowerCase().includes(q));
             },
+            get totalAmPages() { return Math.max(1, Math.ceil(this.filteredAm.length / this.amPerPage)); },
             get paginatedAm() {
                 const start = (this.amPage - 1) * this.amPerPage;
                 return this.filteredAm.slice(start, start + this.amPerPage);
@@ -998,6 +1572,7 @@
                 if (!q) return this.anggotaDewasa;
                 return this.anggotaDewasa.filter((r) => `${r.nama} ${r.nia} ${r.gudep} ${r.kategori}`.toLowerCase().includes(q));
             },
+            get totalAdPages() { return Math.max(1, Math.ceil(this.filteredAd.length / this.adPerPage)); },
             get paginatedAd() {
                 const start = (this.adPage - 1) * this.adPerPage;
                 return this.filteredAd.slice(start, start + this.adPerPage);
