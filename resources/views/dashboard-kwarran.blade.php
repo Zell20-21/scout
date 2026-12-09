@@ -9,24 +9,47 @@
     $alamatKwartir = $instansi->addr_instansi ?? $kwarranRecord?->alamat_kantor ?? '-';
     $telpKwartir = $instansi->telp_instansi ?? $kwarranRecord?->telepon ?? '-';
     $statusKwartir = strtoupper((string) ($instansi->status_aktif ?? $kwarranRecord?->status ?? 'AKTIF'));
-    $kwartirLat = is_numeric($instansi->gps_lat ?? null) ? (float) $instansi->gps_lat : ($kwarranRecord?->latitude ? (float) $kwarranRecord->latitude : -6.473271);
-    $kwartirLng = is_numeric($instansi->gps_long ?? null) ? (float) $instansi->gps_long : ($kwarranRecord?->longitude ? (float) $kwarranRecord->longitude : 106.853688);
+    $normalizeBogorCoords = static function (mixed $latRaw, mixed $lngRaw): ?array {
+        if (! is_numeric($latRaw) || ! is_numeric($lngRaw)) {
+            return null;
+        }
+        $lat = (float) $latRaw;
+        $lng = (float) $lngRaw;
+        if ($lat >= 95 && $lat <= 115 && $lng >= -11 && $lng <= 11) {
+            [$lat, $lng] = [$lng, $lat];
+        }
+        if ($lat >= 5.5 && $lat <= 8.0) {
+            $lat = -$lat;
+        }
+        if ($lat < -7.5 || $lat > -5.8 || $lng < 106.0 || $lng > 107.6) {
+            return null;
+        }
+        return [$lat, $lng];
+    };
+    $kwartirCoords = $normalizeBogorCoords($instansi->gps_lat ?? null, $instansi->gps_long ?? null)
+        ?? $normalizeBogorCoords($kwarranRecord?->latitude ?? null, $kwarranRecord?->longitude ?? null)
+        ?? [-6.473271, 106.853688];
+    $kwartirLat = $kwartirCoords[0];
+    $kwartirLng = $kwartirCoords[1];
 
-    $gudepRows = $gudeps->map(fn (object $item): array => [
-        'id' => $item->id_gudep,
-        'gudep' => $item->name_gudep ?? '-',
-        'no_pa' => ($item->no_gudep_pa && $item->no_gudep_pa !== '0') ? $item->no_gudep_pa : '0',
-        'no_pi' => ($item->no_gudep_pi && $item->no_gudep_pi !== '0') ? $item->no_gudep_pi : '0',
-        'pangkalan' => $item->st_pangkalan ?? '-',
-        'jenjang' => $item->jenjang ?? 'Lainnya',
-        'desa' => ($item->str_desa && $item->str_desa !== '-') ? $item->str_desa : '-',
-        'kecamatan' => ($item->str_kec && $item->str_kec !== '-') ? $item->str_kec : strtoupper($kwarranName),
-        'status' => strtoupper((string) ($item->st_aktif ?? 'TIDAK AKTIF')),
-        'pembina' => (int) ($item->jum_pembina ?? 0),
-        'pelatih' => (int) ($item->jum_pelatih ?? 0),
-        'lat' => is_numeric($item->gps_lat ?? null) && (float) $item->gps_lat !== 0.0 ? (float) $item->gps_lat : null,
-        'lng' => is_numeric($item->gps_long ?? null) && (float) $item->gps_long !== 0.0 ? (float) $item->gps_long : null,
-    ])->values()->all();
+    $gudepRows = $gudeps->map(function (object $item) use ($kwarranName, $normalizeBogorCoords): array {
+        $coords = $normalizeBogorCoords($item->gps_lat ?? null, $item->gps_long ?? null);
+        return [
+            'id' => $item->id_gudep,
+            'gudep' => $item->name_gudep ?? '-',
+            'no_pa' => ($item->no_gudep_pa && $item->no_gudep_pa !== '0') ? $item->no_gudep_pa : '0',
+            'no_pi' => ($item->no_gudep_pi && $item->no_gudep_pi !== '0') ? $item->no_gudep_pi : '0',
+            'pangkalan' => $item->st_pangkalan ?? '-',
+            'jenjang' => $item->jenjang ?? 'Lainnya',
+            'desa' => ($item->str_desa && $item->str_desa !== '-') ? $item->str_desa : '-',
+            'kecamatan' => ($item->str_kec && $item->str_kec !== '-') ? $item->str_kec : strtoupper($kwarranName),
+            'status' => strtoupper((string) ($item->st_aktif ?? 'TIDAK AKTIF')),
+            'pembina' => (int) ($item->jum_pembina ?? 0),
+            'pelatih' => (int) ($item->jum_pelatih ?? 0),
+            'lat' => $coords[0] ?? null,
+            'lng' => $coords[1] ?? null,
+        ];
+    })->values()->all();
 
     $pengurusKwartirRows = $pengurusKwartir->map(fn (object $item, int $idx): array => [
         'id' => $item->id_kwartirsdm ?? ($idx + 1),
@@ -885,9 +908,18 @@
 
                 const points = [];
                 this.filteredGudeps.forEach((item) => {
-                    if (item.lat && item.lng) {
-                        points.push([item.lat, item.lng]);
-                        L.circleMarker([item.lat, item.lng], {
+                    const lat = Number(item.lat);
+                    const lng = Number(item.lng);
+                    if (
+                        item.lat !== null &&
+                        item.lng !== null &&
+                        !Number.isNaN(lat) &&
+                        !Number.isNaN(lng) &&
+                        lat >= -7.5 && lat <= -5.8 &&
+                        lng >= 106.0 && lng <= 107.6
+                    ) {
+                        points.push([lat, lng]);
+                        L.circleMarker([lat, lng], {
                             radius: 6,
                             color: '#17110C',
                             weight: 1.5,
@@ -899,8 +931,14 @@
                     }
                 });
 
-                if (points.length > 0 && deskMapRuntime.gudepMap) {
-                    deskMapRuntime.gudepMap.fitBounds(points, { padding: [24, 24], maxZoom: 14 });
+                if (deskMapRuntime.gudepMap) {
+                    if (points.length > 1) {
+                        deskMapRuntime.gudepMap.fitBounds(points, { padding: [24, 24], maxZoom: 14 });
+                    } else if (points.length === 1) {
+                        deskMapRuntime.gudepMap.setView(points[0], 14);
+                    } else {
+                        deskMapRuntime.gudepMap.setView([this.kwartirCenter.lat, this.kwartirCenter.lng], 12);
+                    }
                 }
             },
 
