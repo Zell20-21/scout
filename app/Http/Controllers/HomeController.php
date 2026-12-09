@@ -51,13 +51,8 @@ class HomeController extends Controller
                 ->where('s.id_instansi', 2)
                 ->orderBy('s.order_kwartirsdm')
                 ->get($cols)
-                ->map(static function (object $row): object {
-                    $foto = trim((string) ($row->foto ?? ''));
-                    if ($foto !== '' && $foto !== '-' && ! str_starts_with($foto, 'images/') && ! str_starts_with($foto, 'upl/') && ! str_starts_with($foto, 'media/') && ! str_starts_with($foto, 'storage/') && ! str_starts_with($foto, 'http')) {
-                        $foto = 'index.php/media/'.ltrim($foto, '/');
-                    } elseif ($foto === '-') {
-                        $foto = '';
-                    }
+                ->map(function (object $row): object {
+                    $foto = $this->resolveKwartirSdmFotoPath($row) ?? '';
 
                     return (object) [
                         'id' => $row->id,
@@ -524,10 +519,10 @@ class HomeController extends Controller
                 @copy($uplSource, $storageTarget);
             }
 
-            return str_starts_with($rel, 'upl/') ? $rel : 'index.php/media/'.$rel;
+            return 'storage/'.$rel;
         }
 
-        $sdmId = (int) ($sdm->id_kwartirsdm ?? 0);
+        $sdmId = (int) ($sdm->id_kwartirsdm ?? ($sdm->id ?? 0));
         if ($sdmId <= 0) {
             return null;
         }
@@ -541,7 +536,20 @@ class HomeController extends Controller
                 $file = $matches[0];
                 $filename = basename($file);
 
-                return 'upl/kwartirsdm_foto/'.$filename;
+                if ($dir === public_path('upl/kwartirsdm_foto')) {
+                    return 'upl/kwartirsdm_foto/'.$filename;
+                }
+
+                $storageTarget = storage_path('app/public/upl/kwartirsdm_foto/'.$filename);
+                if (! is_file($storageTarget) && is_file($file)) {
+                    $targetDir = dirname($storageTarget);
+                    if (! is_dir($targetDir)) {
+                        @mkdir($targetDir, 0755, true);
+                    }
+                    @copy($file, $storageTarget);
+                }
+
+                return 'storage/upl/kwartirsdm_foto/'.$filename;
             }
         }
 
