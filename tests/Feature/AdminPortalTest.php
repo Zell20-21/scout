@@ -212,10 +212,22 @@ class AdminPortalTest extends TestCase
                 'jenis' => 'MUDA',
                 'file' => UploadedFile::fake()->createWithContent('incomplete.csv', $incompleteCsv),
             ])
+            ->assertStatus(200)
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('imported', 2);
+
+        $duplicateCsv = implode("\n", [
+            'Nama Lengkap',
+            'Andi Wijaya',
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson('/portal/api/admin/anggota/import', [
+                'jenis' => 'MUDA',
+                'file' => UploadedFile::fake()->createWithContent('duplicate.csv', $duplicateCsv),
+            ])
             ->assertStatus(422)
-            ->assertJsonPath('status', 'error')
-            ->assertJsonPath('errors.0', 'Baris 2: kolom belum diisi (Gudep / Unit Tugas).')
-            ->assertJsonPath('errors.1', 'Baris 3: kolom belum diisi (Nama Lengkap, Gol/Kategori).');
+            ->assertJsonPath('status', 'error');
     }
 
     public function test_kwarcab_admin_can_import_anggota_muda_from_xlsx_template(): void

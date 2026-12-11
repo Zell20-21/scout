@@ -443,28 +443,46 @@ class AdminController extends Controller
         $this->authorizeKwarcab();
         $validated = $request->validate([
             'id_instansi' => ['required', 'integer', 'min:1'],
-            'id_anggota' => ['required', 'integer', 'min:1'],
+            'id_anggota' => ['nullable', 'integer', 'min:1'],
+            'name_kwartirsdm' => ['nullable', 'string', 'max:255'],
             'id_pandujab' => ['required', 'string', 'max:255'],
             'order_kwartirsdm' => ['nullable', 'integer', 'min:0'],
             'foto' => ['nullable', 'file', 'mimes:bmp,png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
         $connection = $this->resolveConnection();
-        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota'], true, 'app_md_kwartirsdm', 'id_kwartirsdm', $id);
-        $columns = Schema::connection($connection)->getColumnListing('app_md_kwartirsdm');
-        $nia = trim((string) ($anggota->no_nia ?? ''));
+        $existing = DB::connection($connection)->table('app_md_kwartirsdm')
+            ->where('id_kwartirsdm', $id)
+            ->where('flag_del', 0)
+            ->first(['id_kwartirsdm', 'name_kwartirsdm']);
+        if (! $existing) {
+            abort(404, 'Data Pengurus Kwartir tidak ditemukan.');
+        }
 
+        $columns = Schema::connection($connection)->getColumnListing('app_md_kwartirsdm');
         $updateData = [
             'id_instansi' => $validated['id_instansi'],
             'id_pandujab' => $validated['id_pandujab'],
-            'no_nia' => $nia !== '' ? $nia : '0',
-            'name_kwartirsdm' => trim((string) $anggota->name_anggota),
             'order_kwartirsdm' => $validated['order_kwartirsdm'] ?? 0,
             'tgl_data' => now(),
         ];
 
-        if (in_array('id_anggota', $columns, true)) {
-            $updateData['id_anggota'] = (int) $anggota->id_anggota;
+        if (! empty($validated['id_anggota'])) {
+            $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota'], true, 'app_md_kwartirsdm', 'id_kwartirsdm', $id);
+            $nia = trim((string) ($anggota->no_nia ?? ''));
+            $updateData['no_nia'] = $nia !== '' ? $nia : '0';
+            $updateData['name_kwartirsdm'] = trim((string) $anggota->name_anggota);
+            if (in_array('id_anggota', $columns, true)) {
+                $updateData['id_anggota'] = (int) $anggota->id_anggota;
+            }
+        } else {
+            $submittedName = trim((string) ($validated['name_kwartirsdm'] ?? ''));
+            $existingName = trim((string) ($existing->name_kwartirsdm ?? ''));
+            if ($submittedName !== '' && $submittedName !== $existingName) {
+                throw ValidationException::withMessages([
+                    'id_anggota' => 'Pilih nama pengurus dari dropdown Anggota terdaftar.',
+                ]);
+            }
         }
 
         if ($request->hasFile('foto') && in_array('foto', $columns, true)) {
@@ -970,7 +988,8 @@ class AdminController extends Controller
         $this->authorizeKwarcab();
         $validated = $request->validate([
             'id_gudep' => ['required', 'integer', 'min:1'],
-            'id_anggota' => ['required', 'integer', 'min:1'],
+            'id_anggota' => ['nullable', 'integer', 'min:1'],
+            'name_gudepsdm' => ['nullable', 'string', 'max:255'],
             'id_pandujab' => ['required', 'string', 'max:255'],
             'order_gudepsdm' => ['nullable', 'integer', 'min:0'],
             'comt_gudepsdm' => ['nullable', 'string', 'max:255'],
@@ -978,21 +997,38 @@ class AdminController extends Controller
         ]);
 
         $connection = $this->resolveConnection();
-        $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota'], false, 'app_md_gudepsdm', 'id_gudepsdm', $id);
-        $columns = Schema::connection($connection)->getColumnListing('app_md_gudepsdm');
-        $nia = trim((string) ($anggota->no_nia ?? ''));
+        $existing = DB::connection($connection)->table('app_md_gudepsdm')
+            ->where('id_gudepsdm', $id)
+            ->where('flag_del', 0)
+            ->first(['id_gudepsdm', 'name_gudepsdm']);
+        if (! $existing) {
+            abort(404, 'Data Pengurus Gudep tidak ditemukan.');
+        }
 
+        $columns = Schema::connection($connection)->getColumnListing('app_md_gudepsdm');
         $updateData = [
             'id_gudep' => $validated['id_gudep'],
             'id_pandujab' => $validated['id_pandujab'],
-            'no_nia' => $nia !== '' ? $nia : '-',
-            'name_gudepsdm' => trim((string) $anggota->name_anggota),
             'order_gudepsdm' => (int) ($validated['order_gudepsdm'] ?? 0),
             'tgl_data' => now(),
         ];
 
-        if (in_array('id_anggota', $columns, true)) {
-            $updateData['id_anggota'] = (int) $anggota->id_anggota;
+        if (! empty($validated['id_anggota'])) {
+            $anggota = $this->resolveAnggotaOrFail($connection, (int) $validated['id_anggota'], false, 'app_md_gudepsdm', 'id_gudepsdm', $id);
+            $nia = trim((string) ($anggota->no_nia ?? ''));
+            $updateData['no_nia'] = $nia !== '' ? $nia : '-';
+            $updateData['name_gudepsdm'] = trim((string) $anggota->name_anggota);
+            if (in_array('id_anggota', $columns, true)) {
+                $updateData['id_anggota'] = (int) $anggota->id_anggota;
+            }
+        } else {
+            $submittedName = trim((string) ($validated['name_gudepsdm'] ?? ''));
+            $existingName = trim((string) ($existing->name_gudepsdm ?? ''));
+            if ($submittedName !== '' && $submittedName !== $existingName) {
+                throw ValidationException::withMessages([
+                    'id_anggota' => 'Pilih nama pengurus dari dropdown Anggota terdaftar.',
+                ]);
+            }
         }
 
         if (in_array('comt_gudepsdm', $columns, true)) {
@@ -1182,6 +1218,12 @@ class AdminController extends Controller
             'comt_anggota' => ['nullable', 'string', 'max:255'],
         ]);
 
+        if ($validated['jenis_anggota'] === 'MUDA' && (int) ($validated['id_pandusku'] ?? 0) < 1) {
+            throw ValidationException::withMessages([
+                'id_pandusku' => 'Tingkat SKU wajib dipilih untuk Anggota Muda.',
+            ]);
+        }
+
         $connection = $this->resolveConnection();
         $nextId = ((int) DB::connection($connection)->table('app_md_anggota')->max('id_anggota')) + 1;
 
@@ -1244,6 +1286,12 @@ class AdminController extends Controller
             'masa_bakti' => ['nullable', 'string', 'max:255'],
             'comt_anggota' => ['nullable', 'string', 'max:255'],
         ]);
+
+        if ($validated['jenis_anggota'] === 'MUDA' && (int) ($validated['id_pandusku'] ?? 0) < 1) {
+            throw ValidationException::withMessages([
+                'id_pandusku' => 'Tingkat SKU wajib dipilih untuk Anggota Muda.',
+            ]);
+        }
 
         $connection = $this->resolveConnection();
         DB::connection($connection)->table('app_md_anggota')
@@ -1531,52 +1579,52 @@ class AdminController extends Controller
         $now = now();
         $currentYear = (int) date('Y');
 
+        $existingNamesMap = DB::connection($connection)
+            ->table('app_md_anggota')
+            ->where('flag_del', 0)
+            ->pluck('name_anggota')
+            ->filter(fn (?string $name): bool => trim((string) $name) !== '' && trim((string) $name) !== '-')
+            ->mapWithKeys(fn (string $name): array => [
+                strtolower(trim($name)) => true,
+            ])
+            ->all();
+        $seenNames = [];
+
         $records = [];
         $errors = [];
-
-        $expectedColumns = $excelService->columnsFor($jenis);
 
         foreach ($rows as $index => $row) {
             $rowNumber = isset($row['_row_number']) && is_numeric($row['_row_number'])
                 ? (int) $row['_row_number']
                 : ($index + 2);
 
-            $missingColumns = [];
-            $optionalColumns = ['keterangan', 'comt_anggota'];
-            $isTemplateHeader = array_key_exists('kecamatan', $row);
-            if ($isTemplateHeader) {
-                foreach ($expectedColumns as $columnName) {
-                    $key = strtolower($columnName);
-                    if (in_array($key, $optionalColumns, true)) {
-                        continue;
-                    }
-                    if (trim((string) ($row[$key] ?? '')) === '') {
-                        $missingColumns[] = $columnName;
-                    }
+            $hasAnyValue = false;
+            foreach ($row as $key => $value) {
+                if ($key === '_row_number') {
+                    continue;
                 }
-            } else {
-                foreach ($row as $key => $value) {
-                    if ($key === '_row_number' || in_array(strtolower((string) $key), $optionalColumns, true)) {
-                        continue;
-                    }
-                    if (trim((string) $value) === '') {
-                        $missingColumns[] = ucwords($key, " \t\r\n\f\v/");
-                    }
+                if (trim((string) $value) !== '') {
+                    $hasAnyValue = true;
+                    break;
                 }
             }
 
-            if ($missingColumns !== []) {
-                $errors[] = "Baris {$rowNumber}: kolom belum diisi (".implode(', ', $missingColumns).').';
-
+            if (! $hasAnyValue) {
                 continue;
             }
 
             $nama = trim((string) ($row['nama lengkap'] ?? $row['name_anggota'] ?? $row['nama'] ?? ''));
 
             if ($nama === '') {
-                $errors[] = "Baris {$rowNumber}: Nama Lengkap wajib diisi.";
+                $nama = '-';
+            } else {
+                $normalizedNama = strtolower($nama);
+                if (isset($existingNamesMap[$normalizedNama]) || isset($seenNames[$normalizedNama])) {
+                    $errors[] = "Baris {$rowNumber}: Nama \"{$nama}\" sudah terdaftar sebelumnya (tidak dapat diimpor ulang).";
 
-                continue;
+                    continue;
+                }
+                $seenNames[$normalizedNama] = true;
             }
 
             $noNia = trim((string) ($row['nomor anggota'] ?? $row['no_nia'] ?? $row['nia'] ?? '-'));
@@ -1687,7 +1735,7 @@ class AdminController extends Controller
 
             return response()->json([
                 'status' => 'error',
-                'message' => "Gagal impor: terdapat {$errorRowsCount} baris yang masih memiliki kolom kosong. Lengkapi semua kolom terlebih dahulu.",
+                'message' => "Gagal impor: terdapat {$errorRowsCount} baris dengan nama yang sudah terdaftar atau duplikat.",
                 'errors' => array_slice($errors, 0, 25),
             ], 422);
         }

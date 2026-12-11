@@ -29,9 +29,31 @@ class AuthController extends Controller
         }
 
         $captchaCode = (string) session('scout_captcha');
+        $totalKwarran = Schema::hasTable('kwarrans') ? Kwarran::count() : 0;
+        $totalGudep = Schema::hasTable('kwarrans') ? (int) Kwarran::sum('jumlah_gudep') : 0;
+
+        if ($totalKwarran === 0 || $totalGudep === 0) {
+            $connection = $this->resolveLegacyConnection();
+            if ($connection) {
+                if ($totalKwarran === 0 && Schema::connection($connection)->hasTable('app_md_instansi')) {
+                    $totalKwarran = DB::connection($connection)
+                        ->table('app_md_instansi')
+                        ->where('flag_del', 0)
+                        ->where('cat_instansi', 'KWARRAN')
+                        ->count();
+                }
+                if ($totalGudep === 0 && Schema::connection($connection)->hasTable('app_md_gudep')) {
+                    $totalGudep = DB::connection($connection)
+                        ->table('app_md_gudep')
+                        ->where('flag_del', 0)
+                        ->count();
+                }
+            }
+        }
+
         $portalSummary = [
-            'total_kwarran' => Kwarran::count(),
-            'total_gudep' => (int) Kwarran::sum('jumlah_gudep'),
+            'total_kwarran' => $totalKwarran,
+            'total_gudep' => $totalGudep,
         ];
 
         $accountsByRole = $this->getLoginAccountsByRole();
@@ -402,52 +424,88 @@ class AuthController extends Controller
 
             if ($instansi) {
                 if (Schema::connection($connection)->hasTable('app_md_gudep')) {
+                    $gdCols = Schema::connection($connection)->getColumnListing('app_md_gudep');
+                    $gdSelects = [
+                        'g.id_gudep',
+                        'g.id_gudepjenjang',
+                        'g.name_gudep',
+                        'g.no_gudep_pa',
+                        'g.no_gudep_pi',
+                        'g.st_pangkalan',
+                        'g.st_aktif',
+                        'g.str_desa',
+                        'g.str_kec',
+                        'g.gudep_addr',
+                        'g.npsn_pangkalan',
+                        'g.gps_lat',
+                        'g.gps_long',
+                        'g.jum_pembina',
+                        'g.jum_pelatih',
+                        'g.jum_siswa',
+                        'j.name_gudepjenjang as jenjang',
+                    ];
+                    foreach (['media_fb', 'media_ig', 'media_yt', 'media_x', 'media_tiktok', 'foto'] as $col) {
+                        if (in_array($col, $gdCols, true)) {
+                            $gdSelects[] = "g.{$col}";
+                        }
+                    }
                     $gudeps = DB::connection($connection)
                         ->table('app_md_gudep as g')
                         ->leftJoin('app_md_gudepjenjang as j', 'g.id_gudepjenjang', '=', 'j.id_gudepjenjang')
                         ->where('g.flag_del', 0)
                         ->where('g.id_instansi', $instansi->id_instansi)
                         ->orderBy('g.name_gudep')
-                        ->select([
-                            'g.id_gudep',
-                            'g.name_gudep',
-                            'g.no_gudep_pa',
-                            'g.no_gudep_pi',
-                            'g.st_pangkalan',
-                            'g.id_gudepjenjang',
-                            'g.st_aktif',
-                            'g.str_desa',
-                            'g.str_kec',
-                            'g.gudep_addr',
-                            'g.npsn_pangkalan',
-                            'g.gps_lat',
-                            'g.gps_long',
-                            'g.jum_pembina',
-                            'g.jum_pelatih',
-                            'g.jum_siswa',
-                            'j.name_gudepjenjang as jenjang',
-                        ])
+                        ->select($gdSelects)
                         ->get();
                 }
 
                 if (Schema::connection($connection)->hasTable('app_md_kwartirsdm')) {
+                    $pkCols = Schema::connection($connection)->getColumnListing('app_md_kwartirsdm');
+                    $pkSelects = [
+                        's.id_kwartirsdm',
+                        's.id_pandujab',
+                        's.name_kwartirsdm as nama',
+                        's.no_nia as nia',
+                        's.order_kwartirsdm as urutan',
+                        'p.name_pandujab as jabatan',
+                    ];
+                    if (in_array('id_anggota', $pkCols, true)) {
+                        $pkSelects[] = 's.id_anggota';
+                    }
+                    if (in_array('foto', $pkCols, true)) {
+                        $pkSelects[] = 's.foto';
+                    }
                     $pengurusKwartir = DB::connection($connection)
                         ->table('app_md_kwartirsdm as s')
                         ->leftJoin('app_md_pandujab as p', 's.id_pandujab', '=', 'p.id_pandujab')
                         ->where('s.flag_del', 0)
                         ->where('s.id_instansi', $instansi->id_instansi)
                         ->orderBy('s.order_kwartirsdm')
-                        ->select([
-                            's.id_kwartirsdm',
-                            's.name_kwartirsdm as nama',
-                            's.no_nia as nia',
-                            's.order_kwartirsdm as urutan',
-                            'p.name_pandujab as jabatan',
-                        ])
+                        ->select($pkSelects)
                         ->get();
                 }
 
                 if (Schema::connection($connection)->hasTable('app_md_gudepsdm') && Schema::connection($connection)->hasTable('app_md_gudep')) {
+                    $pgCols = Schema::connection($connection)->getColumnListing('app_md_gudepsdm');
+                    $pgSelects = [
+                        's.id_gudepsdm',
+                        's.id_gudep',
+                        's.id_pandujab',
+                        'g.name_gudep as gudep',
+                        'p.name_pandujab as jabatan',
+                        's.no_nia as nia',
+                        's.name_gudepsdm as nama',
+                        's.order_gudepsdm as urutan',
+                    ];
+                    if (in_array('id_anggota', $pgCols, true)) {
+                        $pgSelects[] = 's.id_anggota';
+                    }
+                    if (in_array('comt_gudepsdm', $pgCols, true)) {
+                        $pgSelects[] = 's.comt_gudepsdm as keterangan';
+                    }
+                    if (in_array('foto', $pgCols, true)) {
+                        $pgSelects[] = 's.foto';
+                    }
                     $pengurusGudep = DB::connection($connection)
                         ->table('app_md_gudepsdm as s')
                         ->join('app_md_gudep as g', 's.id_gudep', '=', 'g.id_gudep')
@@ -457,14 +515,7 @@ class AuthController extends Controller
                         ->where('g.id_instansi', $instansi->id_instansi)
                         ->orderBy('g.name_gudep')
                         ->orderBy('s.order_gudepsdm')
-                        ->select([
-                            's.id_gudepsdm',
-                            'g.name_gudep as gudep',
-                            'p.name_pandujab as jabatan',
-                            's.no_nia as nia',
-                            's.name_gudepsdm as nama',
-                            's.order_gudepsdm as urutan',
-                        ])
+                        ->select($pgSelects)
                         ->get();
                 }
 
@@ -472,6 +523,7 @@ class AuthController extends Controller
                     $anggotaList = DB::connection($connection)
                         ->table('app_md_anggota as a')
                         ->leftJoin('app_md_gudep as g', 'a.id_gudep', '=', 'g.id_gudep')
+                        ->leftJoin('app_md_pandulevel as l', 'a.id_pandulevel', '=', 'l.id_pandulevel')
                         ->where('a.flag_del', 0)
                         ->where(function ($query) use ($instansi): void {
                             $query->where('a.id_instansi', $instansi->id_instansi)
@@ -482,26 +534,25 @@ class AuthController extends Controller
                             'a.id_anggota',
                             'a.no_nia',
                             'a.name_anggota',
+                            'a.tempat_lahir',
+                            'a.tgl_lahir',
                             'a.jenis_kel',
                             'a.jenis_anggota',
                             'a.status_aktif',
-                            'a.unit_tugas',
-                            'a.id_kec',
-                            'a.id_kel',
-                            'a.id_gudep',
                             'a.id_pandulevel',
+                            'a.id_gudep',
                             'a.id_pandusku',
                             'a.jum_skk',
                             'a.tahun_masuk',
+                            'a.unit_tugas',
                             'a.sertifikasi',
                             'a.masa_bakti',
                             'a.comt_anggota',
-                            'a.tempat_lahir',
-                            'a.tgl_lahir',
+                            'a.addr_anggota',
                             'a.telp_anggota',
                             'a.email_anggota',
-                            'a.addr_anggota',
                             'g.name_gudep as gudep',
+                            'l.name_pandulevel as golongan_label',
                         ])
                         ->get();
                 }
@@ -518,31 +569,21 @@ class AuthController extends Controller
         $anggotaMuda = $anggotaList->filter(fn (object $item): bool => $this->isAnggotaMuda($item))->values();
         $anggotaDewasa = $anggotaList->filter(fn (object $item): bool => ! $this->isAnggotaMuda($item))->values();
 
-        $kelOptions = collect();
-        $levelOptions = collect();
-        $skuOptions = collect();
-        if ($connection) {
-            if ($instansi && Schema::connection($connection)->hasTable('app_md_kel')) {
-                $kelOptions = DB::connection($connection)
-                    ->table('app_md_kel')
-                    ->when((int) ($instansi->id_kec ?? 0) > 0, fn ($q) => $q->where('id_kec', (int) $instansi->id_kec))
-                    ->orderBy('name_kel')
-                    ->get(['id_kel', 'name_kel']);
-            }
-            if (Schema::connection($connection)->hasTable('app_md_pandulevel')) {
-                $levelOptions = DB::connection($connection)
-                    ->table('app_md_pandulevel')
-                    ->where('flag_del', 0)
-                    ->orderBy('id_pandulevel')
-                    ->get(['id_pandulevel', 'name_pandulevel', 'comt_pandulevel as jenis_anggota']);
-            }
-            if (Schema::connection($connection)->hasTable('app_md_pandusku')) {
-                $skuOptions = DB::connection($connection)
-                    ->table('app_md_pandusku')
-                    ->orderBy('id_pandusku')
-                    ->get(['id_pandusku', 'name_pandusku']);
-            }
-        }
+        $jabatanOptions = ($connection && Schema::connection($connection)->hasTable('app_md_pandujab'))
+            ? DB::connection($connection)->table('app_md_pandujab')->where('flag_del', 0)->orderBy('order_pandujab')->get(['id_pandujab', 'name_pandujab'])
+            : collect();
+
+        $gudepJenjangOptions = ($connection && Schema::connection($connection)->hasTable('app_md_gudepjenjang'))
+            ? DB::connection($connection)->table('app_md_gudepjenjang')->orderBy('id_gudepjenjang')->get(['id_gudepjenjang', 'name_gudepjenjang'])
+            : collect();
+
+        $levelOptions = ($connection && Schema::connection($connection)->hasTable('app_md_pandulevel'))
+            ? DB::connection($connection)->table('app_md_pandulevel')->where('flag_del', 0)->orderBy('id_pandulevel')->get(['id_pandulevel', 'name_pandulevel'])
+            : collect();
+
+        $skuOptions = ($connection && Schema::connection($connection)->hasTable('app_md_pandusku'))
+            ? DB::connection($connection)->table('app_md_pandusku')->where('flag_del', 0)->orderBy('id_pandusku')->get(['id_pandusku', 'name_pandusku'])
+            : collect();
 
         return [
             'kwarranName' => $kwarranName,
@@ -551,11 +592,12 @@ class AuthController extends Controller
             'gudeps' => $gudeps,
             'pengurusKwartir' => $pengurusKwartir,
             'pengurusGudep' => $pengurusGudep,
-            'anggotaMuda' => $anggotaMuda,
-            'anggotaDewasa' => $anggotaDewasa,
-            'kelOptions' => $kelOptions,
+            'jabatanOptions' => $jabatanOptions,
+            'gudepJenjangOptions' => $gudepJenjangOptions,
             'levelOptions' => $levelOptions,
             'skuOptions' => $skuOptions,
+            'anggotaMuda' => $anggotaMuda,
+            'anggotaDewasa' => $anggotaDewasa,
             'stats' => [
                 'total_kwarran' => 1,
                 'kwarran_aktif' => strtoupper((string) ($instansi->status_aktif ?? 'AKTIF')) === 'AKTIF' ? 1 : 0,
@@ -574,20 +616,28 @@ class AuthController extends Controller
                 'perempuan_muda' => $this->countGender($anggotaMuda, 'P'),
                 'laki_dewasa' => $this->countGender($anggotaDewasa, 'L'),
                 'perempuan_dewasa' => $this->countGender($anggotaDewasa, 'P'),
-                'siaga' => $this->countKeyword($anggotaList, 'siaga'),
-                'penggalang' => $this->countKeyword($anggotaList, 'penggalang'),
-                'penegak' => $this->countKeyword($anggotaList, 'penegak'),
-                'pandega' => $this->countKeyword($anggotaList, 'pandega'),
-                'andalan' => $this->countKeyword($anggotaList, 'andalan'),
-                'pembina' => $this->countKeyword($anggotaList, 'pembina'),
-                'pelatih' => $this->countKeyword($anggotaList, 'pelatih'),
-                'mabi' => $this->countKeyword($anggotaList, 'mabi'),
+                'siaga' => $this->countLevelOrKeyword($anggotaList, 1, 'siaga'),
+                'penggalang' => $this->countLevelOrKeyword($anggotaList, 2, 'penggalang'),
+                'penegak' => $this->countLevelOrKeyword($anggotaList, 3, 'penegak'),
+                'pandega' => $this->countLevelOrKeyword($anggotaList, 4, 'pandega'),
+                'andalan' => $this->countLevelOrKeyword($anggotaList, 5, 'andalan'),
+                'pembina' => $this->countLevelOrKeyword($anggotaList, 6, 'pembina'),
+                'pelatih' => $this->countLevelOrKeyword($anggotaList, 7, 'pelatih'),
+                'mabi' => $this->countLevelOrKeyword($anggotaList, 8, 'mabi'),
             ],
         ];
     }
 
     private function isAnggotaMuda(object $item): bool
     {
+        $jenis = strtoupper(trim((string) ($item->jenis_anggota ?? '')));
+        if ($jenis === 'MUDA') {
+            return true;
+        }
+        if ($jenis === 'DEWASA') {
+            return false;
+        }
+
         $haystack = strtolower(trim((string) ($item->jenis_anggota ?? '').' '.(string) ($item->unit_tugas ?? '')));
 
         return str_contains($haystack, 'siaga')
@@ -608,10 +658,16 @@ class AuthController extends Controller
     /**
      * @param  Collection<int, object>  $items
      */
-    private function countKeyword(Collection $items, string $keyword): int
+    private function countLevelOrKeyword(Collection $items, int $levelId, string $keyword): int
     {
-        return $items->filter(function (object $item) use ($keyword): bool {
-            $haystack = strtolower(trim((string) ($item->jenis_anggota ?? '').' '.(string) ($item->unit_tugas ?? '')));
+        return $items->filter(function (object $item) use ($levelId, $keyword): bool {
+            if ((int) ($item->id_pandulevel ?? 0) === $levelId) {
+                return true;
+            }
+
+            $haystack = strtolower(trim(
+                (string) ($item->golongan_label ?? '').' '.(string) ($item->jenis_anggota ?? '').' '.(string) ($item->unit_tugas ?? '')
+            ));
 
             return str_contains($haystack, $keyword);
         })->count();

@@ -3,7 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\KwarranCrudController;
+use App\Http\Controllers\KwarranController;
 use App\Http\Controllers\SatuDataController;
 use Illuminate\Support\Facades\Route;
 
@@ -64,6 +64,35 @@ Route::middleware('auth')->prefix('portal/api/admin')->name('admin.api.')->group
     Route::delete('/anggota/{id}', [AdminController::class, 'deleteAnggota'])->name('anggota.destroy');
 });
 
+// Admin Kwarran Interactive API Endpoints (Protected & Scoped to Logged-in Kwarran)
+Route::middleware('auth')->prefix('portal/api/kwarran')->name('kwarran.api.')->group(function () {
+    Route::get('/anggota-options', [KwarranController::class, 'getAnggotaOptions'])->name('anggota-options');
+
+    Route::post('/kwartir', [KwarranController::class, 'storeKwartir'])->name('kwartir.store');
+    Route::match(['put', 'post'], '/kwartir/{id?}', [KwarranController::class, 'updateKwartir'])->name('kwartir.update');
+    Route::delete('/kwartir/{id}', [KwarranController::class, 'deleteKwartir'])->name('kwartir.destroy');
+
+    Route::get('/gudeps', [KwarranController::class, 'getGudeps'])->name('gudeps.index');
+    Route::post('/gudeps', [KwarranController::class, 'storeGudep'])->name('gudeps.store');
+    Route::match(['put', 'post'], '/gudeps/{id}', [KwarranController::class, 'updateGudep'])->name('gudeps.update');
+    Route::delete('/gudeps/{id}', [KwarranController::class, 'deleteGudep'])->name('gudeps.destroy');
+
+    Route::get('/pengurus-kwartir', [KwarranController::class, 'getPengurusKwartir'])->name('pengurus-kwartir.index');
+    Route::post('/pengurus-kwartir', [KwarranController::class, 'storePengurusKwartir'])->name('pengurus-kwartir.store');
+    Route::match(['put', 'post'], '/pengurus-kwartir/{id}', [KwarranController::class, 'updatePengurusKwartir'])->name('pengurus-kwartir.update');
+    Route::delete('/pengurus-kwartir/{id}', [KwarranController::class, 'deletePengurusKwartir'])->name('pengurus-kwartir.destroy');
+
+    Route::get('/pengurus-gudep', [KwarranController::class, 'getPengurusGudep'])->name('pengurus-gudep.index');
+    Route::post('/pengurus-gudep', [KwarranController::class, 'storePengurusGudep'])->name('pengurus-gudep.store');
+    Route::match(['put', 'post'], '/pengurus-gudep/{id}', [KwarranController::class, 'updatePengurusGudep'])->name('pengurus-gudep.update');
+    Route::delete('/pengurus-gudep/{id}', [KwarranController::class, 'deletePengurusGudep'])->name('pengurus-gudep.destroy');
+
+    Route::get('/anggota', [KwarranController::class, 'getAnggota'])->name('anggota.index');
+    Route::post('/anggota', [KwarranController::class, 'storeAnggota'])->name('anggota.store');
+    Route::put('/anggota/{id}', [KwarranController::class, 'updateAnggota'])->name('anggota.update');
+    Route::delete('/anggota/{id}', [KwarranController::class, 'deleteAnggota'])->name('anggota.destroy');
+});
+
 // Portal Satu Data Profile Page & API Endpoints (Protected)
 Route::middleware('auth')->get('/portal/kwartir/{instansiId}', [SatuDataController::class, 'showInstansi'])
     ->whereNumber('instansiId')
@@ -72,17 +101,6 @@ Route::middleware('auth')->get('/portal/kwartir/{instansiId}', [SatuDataControll
 Route::middleware('auth')->prefix('portal/api/satudata')->name('satudata.api.')->group(function () {
     Route::get('/instansi/{id}', [SatuDataController::class, 'getInstansiProfile'])->name('instansi');
     Route::get('/gudep/{id}', [SatuDataController::class, 'getGudepProfile'])->name('gudep');
-});
-
-// Portal Kwarran CRUD API Endpoints (Protected & Scoped to Logged-in Kwarran)
-Route::middleware('auth')->prefix('portal/api/kwarran')->name('kwarran.api.')->group(function () {
-    Route::post('/gudeps', [KwarranCrudController::class, 'storeGudep'])->name('gudeps.store');
-    Route::put('/gudeps/{id}', [KwarranCrudController::class, 'updateGudep'])->name('gudeps.update');
-    Route::delete('/gudeps/{id}', [KwarranCrudController::class, 'deleteGudep'])->name('gudeps.destroy');
-
-    Route::post('/anggota', [KwarranCrudController::class, 'storeAnggota'])->name('anggota.store');
-    Route::put('/anggota/{id}', [KwarranCrudController::class, 'updateAnggota'])->name('anggota.update');
-    Route::delete('/anggota/{id}', [KwarranCrudController::class, 'deleteAnggota'])->name('anggota.destroy');
 });
 
 // Fallback Storage & Media File Serving (aman untuk shared hosting tanpa symlink public/storage)

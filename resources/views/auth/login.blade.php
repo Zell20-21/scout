@@ -106,9 +106,6 @@
         <!-- Bottom Quiet Institutional Line -->
         <div class="relative z-10 pt-5 border-t border-white/15 flex items-center justify-between gap-4 text-xs text-scout-300">
             <span>Gedung Graha Pandu, Komplek Pemkab Bogor</span>
-            <a href="{{ route('home') }}#kontak" class="font-bold text-amberScout-200 hover:text-white underline underline-offset-4">
-                Bantuan Sekretariat
-            </a>
         </div>
     </aside>
 

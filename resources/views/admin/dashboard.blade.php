@@ -177,7 +177,7 @@
             kwartirProfileBase: {{ \Illuminate\Support\Js::from(url('/portal/kwartir')) }},
             instansiProfileBase: {{ \Illuminate\Support\Js::from(url('/portal/api/satudata/instansi')) }},
             mediaBase: {{ \Illuminate\Support\Js::from(rtrim(asset(''), '/')) }},
-            dynamicMediaBase: {{ \Illuminate\Support\Js::from(url('/index.php/media')) }},
+            dynamicMediaBase: {{ \Illuminate\Support\Js::from('/media') }},
             pengurusKwartir: {{ \Illuminate\Support\Js::from(route('admin.api.pengurus-kwartir.index')) }},
             gudeps: {{ \Illuminate\Support\Js::from(route('admin.api.gudeps.index')) }},
             pengurusGudep: {{ \Illuminate\Support\Js::from(route('admin.api.pengurus-gudep.index')) }},
@@ -1772,10 +1772,6 @@
                     <label class="font-bold text-scout-300 block mb-1">Urutan</label>
                     <input type="number" x-model="forms.pengurusGudep.order_gudepsdm" min="0" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
                 </div>
-                <div>
-                    <label class="font-bold text-scout-300 block mb-1">Keterangan</label>
-                    <input type="text" x-model="forms.pengurusGudep.comt_gudepsdm" placeholder="-" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
-                </div>
             </div>
 
             <!-- UPLOAD FOTO -->
@@ -1956,8 +1952,8 @@
                                 <input type="number" x-model="forms.anggota.tahun_masuk" placeholder="Tahun Masuk" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white font-mono">
                             </div>
                             <div>
-                                <label class="font-bold text-scout-300 block mb-1">Tingkat SKU</label>
-                                <select x-model="forms.anggota.id_pandusku" class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
+                                <label class="font-bold text-scout-300 block mb-1">Tingkat SKU *</label>
+                                <select x-model="forms.anggota.id_pandusku" required class="w-full px-3 py-2 bg-[#17110C] border border-white/15 rounded-xl text-white">
                                     <option value="0">--- PILIH TINGKAT SKU ---</option>
                                     @foreach(($skuOptions ?? []) as $sku)
                                         <option value="{{ $sku->id_pandusku }}">{{ $sku->name_pandusku }}</option>
@@ -2874,7 +2870,6 @@ function adminPortalApp(config) {
             const clean = String(path || '').replace(/^\/+/, '');
             if (!clean || clean === '-') return '';
             if (/^https?:\/\//i.test(clean)) return clean;
-            if (clean.startsWith('upl/')) return `${config.routes.mediaBase}/${clean}`;
             return `${config.routes.dynamicMediaBase}/${clean}`;
         },
         resolveKwartirLeaderPhoto(p) {
@@ -3241,6 +3236,11 @@ function adminPortalApp(config) {
             await this.loadAnggotaKels(savedKecId, savedKelId);
         },
         async saveAnggota() {
+            const jenis = this.forms.anggota.jenis_anggota || 'MUDA';
+            if (jenis === 'MUDA' && (!this.forms.anggota.id_pandusku || Number(this.forms.anggota.id_pandusku) < 1)) {
+                this.showToast('Tingkat SKU wajib dipilih.', 'error');
+                return;
+            }
             const isEdit = Boolean(this.forms.anggota.id_anggota);
             const url = isEdit ? `${config.routes.anggota}/${this.forms.anggota.id_anggota}` : config.routes.anggota;
             await this.submitJson(url, isEdit ? 'PUT' : 'POST', this.forms.anggota, () => {

@@ -81,6 +81,9 @@ return new class extends Migration
             if (! preg_match($cfg['pattern'], $file, $m)) {
                 continue;
             }
+            if (@getimagesize($folderPath.DIRECTORY_SEPARATOR.$file) === false) {
+                continue;
+            }
 
             if ($cfg['has_slot']) {
                 $priority = $m[1] === '' ? 0 : (int) $m[1];
