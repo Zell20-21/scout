@@ -411,6 +411,7 @@
                                                         <th class="px-3.5 py-3 text-left">No. Pa / Pi</th>
                                                         <th class="px-3.5 py-3 text-left">Pangkalan</th>
                                                         <th class="px-3.5 py-3 text-left">Jenjang</th>
+                                                        <th class="px-3.5 py-3 text-right">Jumlah Anggota</th>
                                                         <th class="px-3.5 py-3 text-left">Status</th>
                                                     </tr>
                                                 </thead>
@@ -422,6 +423,7 @@
                                                             <td class="px-3.5 py-2.5 font-mono text-scout-300" x-text="`${row.no_gudep_pa || 0} / ${row.no_gudep_pi || 0}`"></td>
                                                             <td class="px-3.5 py-2.5 text-scout-200" x-text="row.st_pangkalan"></td>
                                                             <td class="px-3.5 py-2.5 text-scout-300" x-text="row.jenjang || '-'"></td>
+                                                            <td class="px-3.5 py-2.5 text-right font-mono font-bold text-amberScout-300 tabular-nums" x-text="formatNum(row.jumlah_anggota)"></td>
                                                             <td class="px-3.5 py-2.5">
                                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold" :class="row.st_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'" x-text="row.st_aktif"></span>
                                                             </td>
@@ -702,23 +704,37 @@ function satuDataApp(config) {
         filteredRows() {
             const term = this.tableSearch.trim().toLowerCase();
             const isKwarcab = Boolean(this.profile?.is_kwarcab);
-            const list = isKwarcab ? (this.profile?.kwarran_list || []) : (this.profile?.gudep_list || []);
-            if (!term) return list;
+            const list = [...(isKwarcab ? (this.profile?.kwarran_list || []) : (this.profile?.gudep_list || []))];
 
-            return list.filter(r => {
-                if (isKwarcab) {
-                    return String(r.name_instansi || '').toLowerCase().includes(term)
-                        || String(r.wilayah || '').toLowerCase().includes(term)
-                        || String(r.addr_instansi || '').toLowerCase().includes(term)
-                        || String(r.telp_instansi || '').toLowerCase().includes(term);
-                }
+            const filtered = !term
+                ? list
+                : list.filter(r => {
+                    if (isKwarcab) {
+                        return String(r.name_instansi || '').toLowerCase().includes(term)
+                            || String(r.wilayah || '').toLowerCase().includes(term)
+                            || String(r.addr_instansi || '').toLowerCase().includes(term)
+                            || String(r.telp_instansi || '').toLowerCase().includes(term);
+                    }
 
-                return String(r.name_gudep || '').toLowerCase().includes(term)
-                    || String(r.no_gudep_pa || '').toLowerCase().includes(term)
-                    || String(r.no_gudep_pi || '').toLowerCase().includes(term)
-                    || String(r.st_pangkalan || '').toLowerCase().includes(term)
-                    || String(r.jenjang || '').toLowerCase().includes(term);
-            });
+                    return String(r.name_gudep || '').toLowerCase().includes(term)
+                        || String(r.no_gudep_pa || '').toLowerCase().includes(term)
+                        || String(r.no_gudep_pi || '').toLowerCase().includes(term)
+                        || String(r.st_pangkalan || '').toLowerCase().includes(term)
+                        || String(r.jenjang || '').toLowerCase().includes(term);
+                });
+
+            if (!isKwarcab) {
+                filtered.sort((a, b) => {
+                    const countDiff = Number(b.jumlah_anggota || 0) - Number(a.jumlah_anggota || 0);
+                    if (countDiff !== 0) return countDiff;
+                    const aAktif = String(a.st_aktif || '').toUpperCase() === 'AKTIF' ? 0 : 1;
+                    const bAktif = String(b.st_aktif || '').toUpperCase() === 'AKTIF' ? 0 : 1;
+                    if (aAktif !== bAktif) return aAktif - bAktif;
+                    return String(a.name_gudep || '').localeCompare(String(b.name_gudep || ''));
+                });
+            }
+
+            return filtered;
         },
 
         totalPages() {

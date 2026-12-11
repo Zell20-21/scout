@@ -260,14 +260,24 @@ class SatuDataController extends Controller
             ];
         }
 
+        $hasAnggotaTable = Schema::connection($connection)->hasTable('app_md_anggota');
         $gudeps = ! $isKwarcab
             ? DB::connection($connection)
                 ->table('app_md_gudep as g')
                 ->leftJoin('app_md_gudepjenjang as j', 'g.id_gudepjenjang', '=', 'j.id_gudepjenjang')
+                ->when($hasAnggotaTable, function ($q) use ($connection): void {
+                    $anggotaCountSub = DB::connection($connection)
+                        ->table('app_md_anggota')
+                        ->where('flag_del', 0)
+                        ->where('id_gudep', '>', 0)
+                        ->groupBy('id_gudep')
+                        ->selectRaw('id_gudep, COUNT(id_anggota) as jumlah_anggota');
+
+                    $q->leftJoinSub($anggotaCountSub, 'ac', 'g.id_gudep', '=', 'ac.id_gudep');
+                })
                 ->where('g.flag_del', 0)
                 ->where('g.id_instansi', $instansiId)
-                ->orderBy('g.name_gudep')
-                ->get([
+                ->select([
                     'g.id_gudep',
                     'g.name_gudep',
                     'g.no_gudep_pa',
@@ -281,7 +291,12 @@ class SatuDataController extends Controller
                     'g.gps_long',
                     'g.str_desa',
                     'g.str_kec',
+                    DB::raw($hasAnggotaTable ? 'COALESCE(ac.jumlah_anggota, 0) as jumlah_anggota' : '0 as jumlah_anggota'),
                 ])
+                ->orderByDesc('jumlah_anggota')
+                ->orderByRaw("CASE WHEN UPPER(COALESCE(g.st_aktif, '')) = 'AKTIF' THEN 0 ELSE 1 END ASC")
+                ->orderBy('g.name_gudep')
+                ->get()
             : collect();
 
         // 3. Rekap Anggota Muda & Dewasa (SQL aggregate agar tidak memuat ribuan baris ke PHP)
