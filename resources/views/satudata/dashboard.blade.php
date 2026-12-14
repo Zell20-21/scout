@@ -224,27 +224,29 @@
 
                         <!-- PIMPINAN & PENGURUS -->
                         <div class="xl:col-span-8 h-full rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden flex flex-col">
-                            <div class="bg-[#2B1F16] border-b border-white/10 py-3 px-5 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400" x-text="profile.is_kwarcab ? 'PIMPINAN & PENGURUS KWARCAB' : 'PENGURUS & MABIRAN'"></div>
-                            <div class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-3.5 flex-1 content-start max-h-[420px] overflow-y-auto satudata-scroll">
-                                <template x-for="p in (profile.pengurus || [])" :key="p.id_kwartirsdm">
-                                    <div class="rounded-xl bg-[#17110C] border border-white/10 p-3 flex flex-col items-center text-center space-y-2">
-                                        <div class="w-16 h-20 rounded-xl overflow-hidden bg-[#241A12] border border-white/15 flex items-center justify-center">
-                                            <template x-if="resolveLeaderPhoto(p)">
-                                                <img :src="resolveLeaderPhoto(p)" :alt="p.nama" class="w-full h-full object-cover object-top">
-                                            </template>
-                                            <template x-if="!resolveLeaderPhoto(p)">
-                                                <svg class="w-10 h-10 text-scout-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-                                            </template>
-                                        </div>
-                                        <div>
-                                            <div class="text-xs font-bold text-white leading-snug" x-text="p.nama"></div>
-                                            <div class="text-[10px] font-semibold text-amberScout-400 uppercase mt-0.5" x-text="p.jabatan || 'PENGURUS'"></div>
-                                        </div>
-                                    </div>
-                                </template>
-                                <template x-if="(profile.pengurus || []).length === 0">
-                                    <div class="col-span-full text-center text-xs text-scout-400 py-8">Belum ada data pengurus tercatat.</div>
-                                </template>
+                            <div class="bg-[#2B1F16] border-b border-white/10 py-3 px-5 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400 shrink-0" x-text="profile.is_kwarcab ? 'PIMPINAN & PENGURUS KWARCAB' : 'PENGURUS & MABIRAN'"></div>
+                            <div class="relative flex-1 min-h-[360px]">
+                                <div class="xl:absolute xl:inset-0 p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-3.5 content-start max-h-[420px] xl:max-h-none overflow-y-auto satudata-scroll">
+                                    <template x-for="(p, pIdx) in (profile.pengurus || [])" :key="p.id_kwartirsdm || pIdx">
+                                        <button type="button" @click="openPengurusModal(pIdx)" class="rounded-xl bg-[#17110C] border border-white/10 hover:border-amberScout-400/50 hover:bg-[#1D150F] p-3 flex flex-col items-center text-center space-y-2 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberScout-400">
+                                            <div class="w-16 h-20 rounded-xl overflow-hidden bg-[#241A12] border border-white/15 flex items-center justify-center">
+                                                <template x-if="resolveLeaderPhoto(p)">
+                                                    <img :src="resolveLeaderPhoto(p)" :alt="p.nama" class="w-full h-full object-cover object-top">
+                                                </template>
+                                                <template x-if="!resolveLeaderPhoto(p)">
+                                                    <svg class="w-10 h-10 text-scout-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                                                </template>
+                                            </div>
+                                            <div>
+                                                <div class="text-xs font-bold text-white leading-snug" x-text="p.nama"></div>
+                                                <div class="text-[10px] font-semibold text-amberScout-400 uppercase mt-0.5" x-text="p.jabatan || 'PENGURUS'"></div>
+                                            </div>
+                                        </button>
+                                    </template>
+                                    <template x-if="(profile.pengurus || []).length === 0">
+                                        <div class="col-span-full text-center text-xs text-scout-400 py-8">Belum ada data pengurus tercatat.</div>
+                                    </template>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -374,27 +376,67 @@
                                             <table class="print-data-table min-w-full divide-y divide-white/10 text-xs whitespace-nowrap">
                                                 <thead class="bg-[#1B140E] text-amberScout-400 uppercase font-extrabold">
                                                     <tr>
-                                                        <th class="sticky left-0 z-20 bg-[#1B140E] w-[46px] min-w-[46px] px-3.5 py-3 text-left">#</th>
-                                                        <th class="sticky left-[46px] z-20 bg-[#1B140E] w-[96px] min-w-[96px] px-3.5 py-3 text-left">Wilayah</th>
-                                                        <th class="sticky left-[142px] z-20 bg-[#1B140E] px-3.5 py-3 text-left border-r border-white/10 shadow-[4px_0_12px_rgba(0,0,0,0.45)]">Kwartir</th>
-                                                        <th class="px-3.5 py-3 text-left">Alamat</th>
-                                                        <th class="px-3.5 py-3 text-left">Telpon</th>
-                                                        <th class="px-3.5 py-3 text-right">Jumlah Anggota</th>
-                                                        <th class="px-3.5 py-3 text-right">Jumlah Gudep Aktif</th>
-                                                        <th class="px-3.5 py-3 text-left">Status</th>
+                                                        <th class="sticky left-0 z-20 bg-[#1B140E] w-[60px] min-w-[60px] px-3 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('_row_no')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>#</span>
+                                                                <span class="w-3 inline-block text-center shrink-0 text-[10px]" x-text="sortIndicator('_row_no')"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="sticky left-[60px] z-20 bg-[#1B140E] w-[96px] min-w-[96px] px-3.5 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('wilayah')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>Wilayah</span>
+                                                                <span class="w-3 inline-block text-center shrink-0 text-[10px]" x-text="sortIndicator('wilayah')"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="sticky left-[156px] z-20 bg-[#1B140E] w-[220px] min-w-[220px] px-3.5 py-3 text-left border-r border-white/10 shadow-[4px_0_12px_rgba(0,0,0,0.45)]">
+                                                            <button type="button" @click="toggleTableSort('name_instansi')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>Kwartir</span>
+                                                                <span class="w-3 inline-block text-center shrink-0 text-[10px]" x-text="sortIndicator('name_instansi')"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="w-[300px] min-w-[300px] max-w-[300px] px-3.5 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('addr_instansi')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>Alamat</span>
+                                                                <span class="w-3 inline-block text-center shrink-0 text-[10px]" x-text="sortIndicator('addr_instansi')"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="w-[140px] min-w-[140px] px-3.5 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('telp_instansi')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>Telpon</span>
+                                                                <span class="w-3 inline-block text-center shrink-0 text-[10px]" x-text="sortIndicator('telp_instansi')"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="w-[118px] min-w-[118px] px-3.5 py-3 text-right">
+                                                            <button type="button" @click="toggleTableSort('jumlah_gudep_aktif', true)" class="inline-flex items-center justify-end gap-1 w-full uppercase font-extrabold hover:text-white transition">
+                                                                <span>Gudep Aktif</span>
+                                                                <span class="w-3 inline-block text-center shrink-0 text-[10px]" x-text="sortIndicator('jumlah_gudep_aktif', true)"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="w-[100px] min-w-[100px] px-3.5 py-3 text-right">
+                                                            <button type="button" @click="toggleTableSort('jumlah_anggota', true)" class="inline-flex items-center justify-end gap-1 w-full uppercase font-extrabold hover:text-white transition">
+                                                                <span>Anggota</span>
+                                                                <span class="w-3 inline-block text-center shrink-0 text-[10px]" x-text="sortIndicator('jumlah_anggota', true)"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="w-[96px] min-w-[96px] px-3.5 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('status_aktif')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>Status</span>
+                                                                <span class="w-3 inline-block text-center shrink-0 text-[10px]" x-text="sortIndicator('status_aktif')"></span>
+                                                            </button>
+                                                        </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="divide-y divide-white/10">
                                                     <template x-for="(row, idx) in paginatedRows()" :key="'kw-' + row.id_instansi">
                                                         <tr @click="selectInstansi(row.id_instansi)" class="group cursor-pointer hover:bg-white/[0.04]">
-                                                            <td class="sticky left-0 z-10 bg-[#17110C] group-hover:bg-[#231A12] w-[46px] min-w-[46px] px-3.5 py-2.5 font-mono text-scout-400" x-text="((currentPage - 1) * pageSize) + idx + 1"></td>
-                                                            <td class="sticky left-[46px] z-10 bg-[#17110C] group-hover:bg-[#231A12] w-[96px] min-w-[96px] px-3.5 py-2.5 text-scout-300" x-text="row.wilayah || '-'"></td>
-                                                            <td class="sticky left-[142px] z-10 bg-[#17110C] group-hover:bg-[#231A12] px-3.5 py-2.5 font-bold text-amberScout-300 underline underline-offset-2 border-r border-white/10 shadow-[4px_0_12px_rgba(0,0,0,0.45)]" x-text="row.name_instansi"></td>
-                                                            <td class="px-3.5 py-2.5 text-scout-300" x-text="row.addr_instansi || '-'"></td>
-                                                            <td class="px-3.5 py-2.5 font-mono text-scout-300" x-text="row.telp_instansi || '-'"></td>
-                                                            <td class="px-3.5 py-2.5 text-right font-mono font-bold text-amberScout-300 tabular-nums" x-text="formatNum(row.jumlah_anggota)"></td>
-                                                            <td class="px-3.5 py-2.5 text-right font-mono font-bold text-emerald-300 tabular-nums" x-text="formatNum(row.jumlah_gudep_aktif)"></td>
-                                                            <td class="px-3.5 py-2.5">
+                                                            <td class="sticky left-0 z-10 bg-[#17110C] group-hover:bg-[#231A12] w-[60px] min-w-[60px] px-3 py-2.5 font-mono text-scout-400" x-text="tableSort.key === '_row_no' ? row._row_no : (((currentPage - 1) * pageSize) + idx + 1)"></td>
+                                                            <td class="sticky left-[60px] z-10 bg-[#17110C] group-hover:bg-[#231A12] w-[96px] min-w-[96px] px-3.5 py-2.5 text-scout-300" x-text="row.wilayah || '-'"></td>
+                                                            <td class="sticky left-[156px] z-10 bg-[#17110C] group-hover:bg-[#231A12] w-[220px] min-w-[220px] px-3.5 py-2.5 font-bold text-amberScout-300 underline underline-offset-2 border-r border-white/10 shadow-[4px_0_12px_rgba(0,0,0,0.45)]" x-text="row.name_instansi"></td>
+                                                            <td class="w-[300px] min-w-[300px] max-w-[300px] truncate px-3.5 py-2.5 text-scout-300" :title="row.addr_instansi || '-'" x-text="row.addr_instansi || '-'"></td>
+                                                            <td class="w-[140px] min-w-[140px] px-3.5 py-2.5 font-mono text-scout-300" x-text="row.telp_instansi || '-'"></td>
+                                                            <td class="w-[118px] min-w-[118px] px-3.5 py-2.5 text-right font-mono font-bold text-emerald-300 tabular-nums" x-text="formatNum(row.jumlah_gudep_aktif)"></td>
+                                                            <td class="w-[100px] min-w-[100px] px-3.5 py-2.5 text-right font-mono font-bold text-amberScout-300 tabular-nums" x-text="formatNum(row.jumlah_anggota)"></td>
+                                                            <td class="w-[96px] min-w-[96px] px-3.5 py-2.5">
                                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold" :class="row.status_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'" x-text="row.status_aktif"></span>
                                                             </td>
                                                         </tr>
@@ -410,19 +452,54 @@
                                             <table class="print-data-table min-w-full divide-y divide-white/10 text-xs whitespace-nowrap">
                                                 <thead class="bg-[#1B140E] text-amberScout-400 uppercase font-extrabold">
                                                     <tr>
-                                                        <th class="px-3.5 py-3 text-left">#</th>
-                                                        <th class="px-3.5 py-3 text-left">Gudep</th>
-                                                        <th class="px-3.5 py-3 text-left">No. Pa / Pi</th>
-                                                        <th class="px-3.5 py-3 text-left">Pangkalan</th>
-                                                        <th class="px-3.5 py-3 text-left">Jenjang</th>
-                                                        <th class="px-3.5 py-3 text-right">Jumlah Anggota</th>
-                                                        <th class="px-3.5 py-3 text-left">Status</th>
+                                                        <th class="px-3.5 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('_row_no')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>#</span>
+                                                                <span class="text-[10px]" x-text="sortIndicator('_row_no')"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="px-3.5 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('name_gudep')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>Gudep</span>
+                                                                <span class="text-[10px]" x-text="sortIndicator('name_gudep')"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="px-3.5 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('no_gudep_pa')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>No. Pa / Pi</span>
+                                                                <span class="text-[10px]" x-text="sortIndicator('no_gudep_pa')"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="px-3.5 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('st_pangkalan')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>Pangkalan</span>
+                                                                <span class="text-[10px]" x-text="sortIndicator('st_pangkalan')"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="px-3.5 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('jenjang')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>Jenjang</span>
+                                                                <span class="text-[10px]" x-text="sortIndicator('jenjang')"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="px-3.5 py-3 text-right">
+                                                            <button type="button" @click="toggleTableSort('jumlah_anggota', true)" class="inline-flex items-center justify-end gap-1 w-full uppercase font-extrabold hover:text-white transition">
+                                                                <span>Anggota</span>
+                                                                <span class="text-[10px]" x-text="sortIndicator('jumlah_anggota', true)"></span>
+                                                            </button>
+                                                        </th>
+                                                        <th class="px-3.5 py-3 text-left">
+                                                            <button type="button" @click="toggleTableSort('st_aktif')" class="inline-flex items-center gap-1 uppercase font-extrabold hover:text-white transition">
+                                                                <span>Status</span>
+                                                                <span class="text-[10px]" x-text="sortIndicator('st_aktif')"></span>
+                                                            </button>
+                                                        </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="divide-y divide-white/10">
                                                     <template x-for="(row, idx) in paginatedRows()" :key="'gd-' + row.id_gudep">
                                                         <tr @click="selectGudep(row.id_gudep)" class="cursor-pointer hover:bg-white/[0.04]">
-                                                            <td class="px-3.5 py-2.5 font-mono text-scout-400" x-text="((currentPage - 1) * pageSize) + idx + 1"></td>
+                                                            <td class="px-3.5 py-2.5 font-mono text-scout-400" x-text="tableSort.key === '_row_no' ? row._row_no : (((currentPage - 1) * pageSize) + idx + 1)"></td>
                                                             <td class="px-3.5 py-2.5 font-bold text-amberScout-300 underline underline-offset-2" x-text="row.name_gudep"></td>
                                                             <td class="px-3.5 py-2.5 font-mono text-scout-300" x-text="`${row.no_gudep_pa || 0} / ${row.no_gudep_pi || 0}`"></td>
                                                             <td class="px-3.5 py-2.5 text-scout-200" x-text="row.st_pangkalan"></td>
@@ -599,6 +676,125 @@
         </main>
     </div>
 
+    <!-- Modal Detail Pimpinan & Pengurus -->
+    <div
+        x-show="pengurusModalOpen"
+        x-cloak
+        @keydown.escape.window="if (pengurusModalOpen) closePengurusModal()"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        role="dialog"
+        aria-modal="true"
+        class="fixed inset-0 z-[1200] overflow-y-auto overscroll-contain flex items-end sm:items-center justify-center p-0 sm:p-6 bg-scout-950/75 backdrop-blur-sm"
+    >
+        <div
+            @click.outside="closePengurusModal()"
+            x-show="pengurusModalOpen"
+            x-transition:enter="transition ease-out duration-250"
+            x-transition:enter-start="opacity-0 translate-y-6 sm:translate-y-3 sm:scale-[0.96]"
+            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+            class="relative max-w-3xl w-full max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-2xl sm:rounded-2xl bg-white text-scout-950 border border-scout-200/90 shadow-2xl sm:my-auto"
+        >
+            <div class="grid grid-cols-1 md:grid-cols-12 items-stretch">
+                <!-- Left 5 Columns: Portrait -->
+                <div class="md:col-span-5 relative h-56 sm:h-64 md:h-auto md:min-h-[400px] pt-6 md:pt-8 overflow-hidden flex items-end justify-center bg-gradient-to-b from-stone-50 to-stone-100 border-b md:border-b-0 md:border-r border-scout-200/80 select-none">
+                    <template x-if="selectedPengurus().portraitUrl">
+                        <img
+                            :src="selectedPengurus().portraitUrl"
+                            :alt="selectedPengurus().nama ? ('Potret Resmi ' + selectedPengurus().nama) : 'Potret Pimpinan'"
+                            class="w-full h-full max-h-[220px] sm:max-h-[260px] md:max-h-[370px] object-contain object-bottom"
+                        >
+                    </template>
+                    <template x-if="!selectedPengurus().portraitUrl">
+                        <div class="my-auto w-24 h-24 rounded-2xl bg-scout-950 text-amberScout-200 flex items-center justify-center text-2xl font-extrabold" x-text="selectedPengurus().initials || 'KB'"></div>
+                    </template>
+                </div>
+
+                <!-- Right 7 Columns: Dossier Content -->
+                <div class="md:col-span-7 p-5 sm:p-7 md:p-8 flex flex-col justify-between gap-5 sm:gap-6 bg-white">
+                    <div class="space-y-4 sm:space-y-5">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2 text-xs min-w-0">
+                                <span
+                                    class="font-mono font-bold text-scout-900 tabular-nums flex-shrink-0"
+                                    x-text="String(activePengurusIndex + 1).padStart(2, '0') + ' / ' + String((profile.pengurus || []).length || 1).padStart(2, '0')"
+                                ></span>
+                                <span class="text-scout-300" aria-hidden="true">&middot;</span>
+                                <span class="font-semibold text-scout-600 truncate" x-text="selectedPengurus().unitLabel"></span>
+                            </div>
+
+                            <button
+                                type="button"
+                                @click="closePengurusModal()"
+                                aria-label="Tutup profil pengurus"
+                                class="w-9 h-9 rounded-full bg-stone-100 hover:bg-scout-950 border border-scout-200 hover:border-scout-950 text-scout-700 hover:text-white flex items-center justify-center flex-shrink-0 transition-all"
+                            >
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="space-y-1">
+                            <h3 class="text-xl sm:text-2xl md:text-[1.7rem] font-extrabold text-scout-950 tracking-[-0.025em] leading-[1.18]" x-text="selectedPengurus().nama"></h3>
+                            <p class="text-sm sm:text-base font-bold text-scout-700 leading-snug" x-text="selectedPengurus().jabatan"></p>
+                        </div>
+
+                        <dl class="grid grid-cols-2 gap-4 py-3.5 sm:py-4 border-y border-scout-200/80">
+                            <div class="min-w-0">
+                                <dt class="text-[11px] font-semibold text-stone-500">Unsur Pimpinan</dt>
+                                <dd class="mt-1 text-xs sm:text-sm font-bold text-scout-950 leading-snug" x-text="selectedPengurus().unitFullName"></dd>
+                            </div>
+                            <div class="min-w-0">
+                                <dt class="text-[11px] font-semibold text-stone-500">Masa Bakti</dt>
+                                <dd class="mt-1 text-xs sm:text-sm font-bold text-scout-950 tabular-nums" x-text="selectedPengurus().periode"></dd>
+                            </div>
+                        </dl>
+
+                        <div class="space-y-1.5">
+                            <p class="text-xs font-bold text-scout-900">Profil Singkat</p>
+                            <p class="text-[13px] sm:text-sm leading-relaxed text-stone-500" x-text="selectedPengurus().bio"></p>
+                        </div>
+                    </div>
+
+                    <div class="pt-3.5 sm:pt-4 border-t border-scout-100 grid grid-cols-2 gap-2.5 sm:gap-3" x-show="(profile.pengurus || []).length > 1">
+                        <button
+                            type="button"
+                            @click="stepPengurus(-1)"
+                            class="group/nav text-left min-h-[48px] px-3 py-2 rounded-xl hover:bg-stone-100 border border-transparent hover:border-scout-200/80 transition-all min-w-0"
+                        >
+                            <span class="flex items-center gap-1 text-[11px] font-semibold text-stone-500 group-hover/nav:text-scout-700">
+                                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M15 19l-7-7 7-7"></path>
+                                </svg>
+                                <span>Sebelumnya</span>
+                            </span>
+                            <span class="mt-0.5 block text-xs font-extrabold text-scout-950 truncate" x-text="formatJabatanTitle(adjacentPengurus(-1)?.jabatan)"></span>
+                        </button>
+
+                        <button
+                            type="button"
+                            @click="stepPengurus(1)"
+                            class="group/nav text-right min-h-[48px] px-3 py-2 rounded-xl hover:bg-stone-100 border border-transparent hover:border-scout-200/80 transition-all min-w-0"
+                        >
+                            <span class="flex items-center justify-end gap-1 text-[11px] font-semibold text-stone-500 group-hover/nav:text-scout-700">
+                                <span>Berikutnya</span>
+                                <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </span>
+                            <span class="mt-0.5 block text-xs font-extrabold text-scout-950 truncate" x-text="formatJabatanTitle(adjacentPengurus(1)?.jabatan)"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 @push('scripts')
@@ -620,11 +816,14 @@ function satuDataApp(config) {
         profile: config.initialProfile,
         gudepProfile: null,
         tableSearch: '',
+        tableSort: { key: '', dir: 'asc', isCount: false },
         pageSize: 10,
         currentPage: 1,
         anggotaSearch: '',
         anggotaPageSize: 10,
         anggotaPage: 1,
+        pengurusModalOpen: false,
+        activePengurusIndex: 0,
 
         init() {
             this.$nextTick(() => this.renderMainMap());
@@ -654,7 +853,7 @@ function satuDataApp(config) {
 
         resolveLeaderPhoto(p) {
             if (p?.foto && p.foto !== '-') return this.resolveMediaUrl(p.foto);
-            const jab = String(p.jabatan || '').toLowerCase();
+            const jab = String(p?.jabatan || '').toLowerCase();
             if (jab.includes('wakil') && jab.includes('mabicab')) return '{{ asset('images/leaders/waka_mabicab.png') }}';
             if (jab.includes('sekretaris') && jab.includes('mabicab')) return '{{ asset('images/leaders/sek_mabicab.png') }}';
             if (jab.includes('mabicab')) return '{{ asset('images/leaders/ka_mabicab.png') }}';
@@ -662,6 +861,91 @@ function satuDataApp(config) {
             if (jab.includes('harian')) return '{{ asset('images/leaders/ka_harian.png') }}';
             if (jab.includes('ketua kwarcab')) return '{{ asset('images/leaders/ka_kwarcab.png') }}';
             return null;
+        },
+
+        openPengurusModal(idx) {
+            const list = this.profile?.pengurus || [];
+            if (!list.length) return;
+            this.activePengurusIndex = Math.max(0, Math.min(list.length - 1, Number(idx) || 0));
+            this.pengurusModalOpen = true;
+        },
+
+        closePengurusModal() {
+            this.pengurusModalOpen = false;
+        },
+
+        stepPengurus(delta) {
+            const list = this.profile?.pengurus || [];
+            if (!list.length) return;
+            this.activePengurusIndex = (this.activePengurusIndex + delta + list.length) % list.length;
+        },
+
+        adjacentPengurus(delta) {
+            const list = this.profile?.pengurus || [];
+            if (!list.length) return null;
+            return list[(this.activePengurusIndex + delta + list.length) % list.length] || null;
+        },
+
+        formatJabatanTitle(text) {
+            const raw = String(text || '').trim();
+            if (!raw) return '-';
+            return raw
+                .toLowerCase()
+                .split(/\s+/)
+                .map((word) => {
+                    if (word === 'lpk' || word === 'bpk' || word === 'sd' || word === 'smp' || word === 'sma' || word === 'smk') {
+                        return word.toUpperCase();
+                    }
+                    if (word === '&' || word === 'dan') return word;
+                    return word.charAt(0).toUpperCase() + word.slice(1);
+                })
+                .join(' ');
+        },
+
+        selectedPengurus() {
+            const list = this.profile?.pengurus || [];
+            const p = list[this.activePengurusIndex] || {};
+            const jab = this.formatJabatanTitle(p.jabatan || 'PENGURUS');
+            const jabLower = jab.toLowerCase();
+            const instansiName = String(this.profile?.instansi?.name_instansi || 'Kwartir Cabang Kabupaten Bogor');
+            const kwarranShort = this.formatJabatanTitle(instansiName.replace(/^KWARRAN\s+/i, ''));
+            const start = this.profile?.instansi?.masabakti_start || 2025;
+            const end = this.profile?.instansi?.masabakti_end || 2030;
+
+            let unitFullName = this.profile?.is_kwarcab ? 'Kwartir Cabang' : 'Kwartir Ranting';
+            let unitLabel = this.profile?.is_kwarcab ? 'Kwarcab Kab. Bogor' : `Kwarran ${kwarranShort}`;
+
+            if (jabLower.includes('mabicab')) {
+                unitFullName = 'Majelis Pembimbing Cabang';
+                unitLabel = 'Mabicab Kab. Bogor';
+            } else if (jabLower.includes('mabiran')) {
+                unitFullName = 'Majelis Pembimbing Ranting';
+                unitLabel = `Mabiran ${kwarranShort}`;
+            } else if (jabLower.includes('lpk')) {
+                unitFullName = 'Lembaga Pemeriksa Keuangan';
+                unitLabel = 'LPK Kab. Bogor';
+            }
+
+            const nama = String(p.nama || '-').trim();
+            const initials = nama
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((part) => part[0]?.toUpperCase() || '')
+                .join('') || 'KB';
+
+            return {
+                nama,
+                jabatan: jab,
+                portraitUrl: this.resolveLeaderPhoto(p),
+                initials,
+                unitLabel,
+                unitFullName,
+                periode: `${start} - ${end}`,
+                bio: this.profile?.is_kwarcab
+                    ? 'Catatan biografi resmi pimpinan sedang dalam penyelarasan arsip Kwartir Cabang Gerakan Pramuka Kabupaten Bogor.'
+                    : `Catatan biografi resmi pengurus sedang dalam penyelarasan arsip Kwartir Ranting ${kwarranShort}.`,
+            };
         },
 
         async selectInstansi(id) {
@@ -672,6 +956,7 @@ function satuDataApp(config) {
             this.gudepProfile = null;
             this.selectedInstansiId = id;
             this.tableSearch = '';
+            this.tableSort = { key: '', dir: 'asc', isCount: false };
             this.currentPage = 1;
             this.errorMessage = '';
             this.anggotaSearch = '';
@@ -734,10 +1019,47 @@ function satuDataApp(config) {
             this.$nextTick(() => this.renderMainMap());
         },
 
+        toggleTableSort(key, isCount = false) {
+            if (this.tableSort.key === key) {
+                this.tableSort = {
+                    key,
+                    dir: this.tableSort.dir === 'asc' ? 'desc' : 'asc',
+                    isCount,
+                };
+            } else {
+                const startDesc = isCount || key === '_row_no' || (key === 'wilayah' && Boolean(this.profile?.is_kwarcab));
+                this.tableSort = {
+                    key,
+                    dir: startDesc ? 'desc' : 'asc',
+                    isCount,
+                };
+            }
+            this.currentPage = 1;
+        },
+
+        sortIndicator(key, isCount = false) {
+            if (this.tableSort.key !== key) return '⇅';
+            if (isCount) {
+                return this.tableSort.dir === 'desc' ? '▲' : '▼';
+            }
+            return this.tableSort.dir === 'asc' ? '▲' : '▼';
+        },
+
         filteredRows() {
             const term = this.tableSearch.trim().toLowerCase();
             const isKwarcab = Boolean(this.profile?.is_kwarcab);
-            const list = [...(isKwarcab ? (this.profile?.kwarran_list || []) : (this.profile?.gudep_list || []))];
+            const rawList = [...(isKwarcab ? (this.profile?.kwarran_list || []) : (this.profile?.gudep_list || []))];
+            if (!isKwarcab) {
+                rawList.sort((a, b) => {
+                    const countDiff = Number(b.jumlah_anggota || 0) - Number(a.jumlah_anggota || 0);
+                    if (countDiff !== 0) return countDiff;
+                    const aAktif = String(a.st_aktif || '').toUpperCase() === 'AKTIF' ? 0 : 1;
+                    const bAktif = String(b.st_aktif || '').toUpperCase() === 'AKTIF' ? 0 : 1;
+                    if (aAktif !== bAktif) return aAktif - bAktif;
+                    return String(a.name_gudep || '').localeCompare(String(b.name_gudep || ''));
+                });
+            }
+            const list = rawList.map((item, idx) => ({ ...item, _row_no: idx + 1 }));
 
             const filtered = !term
                 ? list
@@ -756,14 +1078,14 @@ function satuDataApp(config) {
                         || String(r.jenjang || '').toLowerCase().includes(term);
                 });
 
-            if (!isKwarcab) {
+            if (this.tableSort.key) {
+                const { key, dir, isCount } = this.tableSort;
+                const factor = dir === 'asc' ? 1 : -1;
                 filtered.sort((a, b) => {
-                    const countDiff = Number(b.jumlah_anggota || 0) - Number(a.jumlah_anggota || 0);
-                    if (countDiff !== 0) return countDiff;
-                    const aAktif = String(a.st_aktif || '').toUpperCase() === 'AKTIF' ? 0 : 1;
-                    const bAktif = String(b.st_aktif || '').toUpperCase() === 'AKTIF' ? 0 : 1;
-                    if (aAktif !== bAktif) return aAktif - bAktif;
-                    return String(a.name_gudep || '').localeCompare(String(b.name_gudep || ''));
+                    if (isCount || key === '_row_no') {
+                        return (Number(a[key] || 0) - Number(b[key] || 0)) * factor;
+                    }
+                    return String(a[key] || '').localeCompare(String(b[key] || ''), 'id', { numeric: true, sensitivity: 'base' }) * factor;
                 });
             }
 

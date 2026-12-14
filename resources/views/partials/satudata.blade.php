@@ -29,7 +29,34 @@
             'keterangan' => 'Peserta didik tingkat perguruan tinggi',
         ],
     ];
+    $dewasaRows = [
+        [
+            'nama' => 'Andalan',
+            'total' => $stats['total_andalan'] ?? 0,
+            'percent' => $stats['persen_andalan'] ?? 0,
+            'keterangan' => 'Anggota dewasa untuk Andalan',
+        ],
+        [
+            'nama' => 'Pembina',
+            'total' => $stats['total_pembina'] ?? 0,
+            'percent' => $stats['persen_pembina'] ?? 0,
+            'keterangan' => 'Anggota dewasa untuk Pembina',
+        ],
+        [
+            'nama' => 'Pelatih',
+            'total' => $stats['total_pelatih'] ?? 0,
+            'percent' => $stats['persen_pelatih'] ?? 0,
+            'keterangan' => 'Anggota dewasa untuk Pelatih',
+        ],
+        [
+            'nama' => 'Mabi',
+            'total' => $stats['total_mabi'] ?? 0,
+            'percent' => $stats['persen_mabi'] ?? 0,
+            'keterangan' => 'Anggota dewasa untuk Mabi',
+        ],
+    ];
     $hasMemberTotals = (int) $stats['grand_total'] > 0;
+    $hasDewasaTotals = (int) ($stats['dewasa_total'] ?? 0) > 0;
 @endphp
 
 <!-- ================= 4. SATU DATA PRAMUKA (ASYMMETRIC VERIFIED-DATA EDITORIAL) ================= -->
@@ -49,8 +76,8 @@
         <!-- Asymmetric Two-Pane Data Architecture (Zero Identical 0% Card Soup) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-stretch">
 
-            <!-- Left Pane (6 cols): Verified Gugus Depan Distribution across 4 Wilayah -->
-            <div data-lazy-reveal class="lg:col-span-6 h-full bg-[#241A12] rounded-2xl border border-white/10 p-5 sm:p-6 shadow-lg flex flex-col justify-between gap-6">
+            <!-- Left Pane (5 cols): Verified Gugus Depan Distribution across 4 Wilayah -->
+            <div data-lazy-reveal class="lg:col-span-5 h-full bg-[#241A12] rounded-2xl border border-white/10 p-5 sm:p-6 shadow-lg flex flex-col justify-between gap-6">
                 <div class="pb-6 sm:pb-7 border-b border-white/10">
                     <p class="text-xs font-bold text-amberScout-400">Satuan Gugus Depan Terverifikasi</p>
                     <div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -99,43 +126,105 @@
                 </div>
             </div>
 
-            <!-- Right Pane (6 cols): Compact Golongan Ledger + Honest GAP-1 Transparency -->
-            <div data-lazy-reveal data-reveal-delay="80ms" class="lg:col-span-6 h-full bg-[#241A12] rounded-2xl border border-white/10 overflow-hidden shadow-lg flex flex-col">
+            <!-- Right Pane (7 cols): Golongan Muda & Anggota Dewasa Ledger -->
+            <div data-lazy-reveal data-reveal-delay="80ms" class="lg:col-span-7 h-full bg-[#241A12] rounded-2xl border border-white/10 overflow-hidden shadow-lg flex flex-col">
                 <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-white/10">
                     <div class="min-w-0">
                         <h3 class="text-base font-extrabold text-white tracking-tight">Rekap Anggota per Golongan</h3>
-                        <p class="text-xs text-scout-300 mt-0.5">Klasifikasi peserta didik Gerakan Pramuka</p>
+                        <p class="text-xs text-scout-300 mt-0.5">Klasifikasi peserta didik &amp; anggota dewasa Gerakan Pramuka</p>
                     </div>
                 </div>
 
-                <!-- Clean Architectural 4-Row Index (No Hollow 0% Progress Tracks) -->
-                <div class="flex-1 grid grid-rows-4 divide-y divide-white/10">
-                    @foreach($golonganRows as $row)
-                        <div class="px-4 sm:px-6 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.04] transition-colors">
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                    <h4 class="text-sm font-extrabold text-white">{{ $row['nama'] }}</h4>
-                                    <span class="text-xs font-mono font-medium text-amberScout-400">{{ $row['usia'] }}</span>
-                                </div>
-                                <p class="text-xs text-scout-300 mt-0.5">{{ $row['keterangan'] }}</p>
-                            </div>
+                <!-- Two-Column Split with Center Divider (Left: Muda, Right: Dewasa) -->
+                <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+                    <!-- Left Column: Siaga hingga Pandega -->
+                    <div class="flex flex-col divide-y divide-white/10">
+                        <div class="flex-1 grid grid-rows-4 divide-y divide-white/10">
+                            @foreach($golonganRows as $row)
+                                <div class="px-4 sm:px-5 py-4 flex items-center justify-between gap-3 hover:bg-white/[0.04] transition-colors">
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                            <h4 class="text-sm font-extrabold text-white">{{ $row['nama'] }}</h4>
+                                            <span class="text-xs font-mono font-medium text-amberScout-400">{{ $row['usia'] }}</span>
+                                        </div>
+                                        <p class="text-xs text-scout-300 mt-0.5">{{ $row['keterangan'] }}</p>
+                                    </div>
 
+                                    <div class="text-right flex-shrink-0">
+                                        <div class="text-xl font-extrabold text-white tabular-nums leading-none">
+                                            {{ number_format($row['total']) }}
+                                        </div>
+                                        @if($hasMemberTotals)
+                                            <div class="mt-1 text-[11px] font-mono font-semibold text-amberScout-400 tabular-nums">
+                                                {{ $row['percent'] }}%
+                                            </div>
+                                        @else
+                                            <div class="mt-1 text-[11px] font-medium text-scout-400">
+                                                Belum tersedia
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="px-4 sm:px-5 py-4 bg-[#1B140E]/60 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-extrabold text-amberScout-400">&Sigma; Anggota Muda</h4>
+                                <p class="text-xs text-scout-300 mt-0.5">Akumulasi peserta didik</p>
+                            </div>
                             <div class="text-right flex-shrink-0">
                                 <div class="text-xl font-extrabold text-white tabular-nums leading-none">
-                                    {{ number_format($row['total']) }}
+                                    {{ number_format($stats['grand_total']) }}
                                 </div>
-                                @if($hasMemberTotals)
-                                    <div class="mt-1 text-[11px] font-mono font-semibold text-amberScout-400 tabular-nums">
-                                        {{ $row['percent'] }}%
-                                    </div>
-                                @else
-                                    <div class="mt-1 text-[11px] font-medium text-scout-400">
-                                        Belum tersedia
-                                    </div>
-                                @endif
+                                <div class="mt-1 text-[11px] font-mono font-semibold text-amberScout-400 tabular-nums">
+                                    {{ $hasMemberTotals ? '100%' : '0%' }}
+                                </div>
                             </div>
                         </div>
-                    @endforeach
+                    </div>
+
+                    <!-- Right Column: Anggota Dewasa (Andalan, Pembina, Pelatih, Mabi) -->
+                    <div class="flex flex-col divide-y divide-white/10">
+                        <div class="flex-1 grid grid-rows-4 divide-y divide-white/10">
+                            @foreach($dewasaRows as $row)
+                                <div class="px-4 sm:px-5 py-4 flex items-center justify-between gap-3 hover:bg-white/[0.04] transition-colors">
+                                    <div class="min-w-0">
+                                        <h4 class="text-sm font-extrabold text-white">{{ $row['nama'] }}</h4>
+                                        <p class="text-xs text-scout-300 mt-0.5">{{ $row['keterangan'] }}</p>
+                                    </div>
+
+                                    <div class="text-right flex-shrink-0">
+                                        <div class="text-xl font-extrabold text-white tabular-nums leading-none">
+                                            {{ number_format($row['total']) }}
+                                        </div>
+                                        @if($hasDewasaTotals)
+                                            <div class="mt-1 text-[11px] font-mono font-semibold text-amberScout-400 tabular-nums">
+                                                {{ $row['percent'] }}%
+                                            </div>
+                                        @else
+                                            <div class="mt-1 text-[11px] font-medium text-scout-400">
+                                                Belum tersedia
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="px-4 sm:px-5 py-4 bg-[#1B140E]/60 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-extrabold text-amberScout-400">&Sigma; Anggota Dewasa</h4>
+                                <p class="text-xs text-scout-300 mt-0.5">Akumulasi anggota dewasa</p>
+                            </div>
+                            <div class="text-right flex-shrink-0">
+                                <div class="text-xl font-extrabold text-white tabular-nums leading-none">
+                                    {{ number_format($stats['dewasa_total'] ?? 0) }}
+                                </div>
+                                <div class="mt-1 text-[11px] font-mono font-semibold text-amberScout-400 tabular-nums">
+                                    {{ $hasDewasaTotals ? '100%' : '0%' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 

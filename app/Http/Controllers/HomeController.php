@@ -88,6 +88,11 @@ class HomeController extends Controller
         $grandTotal = (int) $kwarrans->sum('total_anggota');
         $totalAnggotaDb = $grandTotal;
 
+        $totalAndalan = 0;
+        $totalPembina = 0;
+        $totalPelatih = 0;
+        $totalMabi = 0;
+
         if (Schema::connection($connection)->hasTable('app_md_anggota')) {
             $anggotaCounts = DB::connection($connection)->table('app_md_anggota')
                 ->where('flag_del', 0)
@@ -99,11 +104,17 @@ class HomeController extends Controller
             $totalPenggalang = (int) ($anggotaCounts[2] ?? 0);
             $totalPenegak = (int) ($anggotaCounts[3] ?? 0);
             $totalPandega = (int) ($anggotaCounts[4] ?? 0);
+            $totalAndalan = (int) ($anggotaCounts[5] ?? 0);
+            $totalPembina = (int) ($anggotaCounts[6] ?? 0);
+            $totalPelatih = (int) ($anggotaCounts[7] ?? 0);
+            $totalMabi = (int) ($anggotaCounts[8] ?? 0);
             $totalAnggotaDb = (int) $anggotaCounts->sum();
             $grandTotal = $totalSiaga + $totalPenggalang + $totalPenegak + $totalPandega;
         }
 
         $memberDivisor = max(1, $grandTotal);
+        $dewasaTotal = $totalAndalan + $totalPembina + $totalPelatih + $totalMabi;
+        $dewasaDivisor = max(1, $dewasaTotal);
 
         $totalGudepAktif = $totalGudep;
         $totalGudepTidakAktif = 0;
@@ -216,12 +227,21 @@ class HomeController extends Controller
             'total_penggalang' => $totalPenggalang,
             'total_penegak' => $totalPenegak,
             'total_pandega' => $totalPandega,
+            'total_andalan' => $totalAndalan,
+            'total_pembina' => $totalPembina,
+            'total_pelatih' => $totalPelatih,
+            'total_mabi' => $totalMabi,
+            'dewasa_total' => $dewasaTotal,
             'grand_total' => $grandTotal,
             'total_anggota_db' => $totalAnggotaDb,
             'persen_siaga' => round(($totalSiaga / $memberDivisor) * 100, 1),
             'persen_penggalang' => round(($totalPenggalang / $memberDivisor) * 100, 1),
             'persen_penegak' => round(($totalPenegak / $memberDivisor) * 100, 1),
             'persen_pandega' => round(($totalPandega / $memberDivisor) * 100, 1),
+            'persen_andalan' => round(($totalAndalan / $dewasaDivisor) * 100, 1),
+            'persen_pembina' => round(($totalPembina / $dewasaDivisor) * 100, 1),
+            'persen_pelatih' => round(($totalPelatih / $dewasaDivisor) * 100, 1),
+            'persen_mabi' => round(($totalMabi / $dewasaDivisor) * 100, 1),
             'max_gudep' => max(1, (int) $kwarrans->max('jumlah_gudep')),
         ];
 
