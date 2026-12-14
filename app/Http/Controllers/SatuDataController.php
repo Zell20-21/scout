@@ -361,8 +361,27 @@ class SatuDataController extends Controller
         ]);
 
         // 4. Data Kwarran (jika Profil Kwarcab) atau Data Gudep (jika Profil Kwarran)
-        $kwarranList = $isKwarcab
-            ? DB::connection($connection)
+        $kwarranList = collect();
+        if ($isKwarcab) {
+            $gudepAktifByInstansi = DB::connection($connection)
+                ->table('app_md_gudep')
+                ->where('flag_del', 0)
+                ->whereRaw("UPPER(COALESCE(st_aktif, '')) = 'AKTIF'")
+                ->selectRaw('id_instansi, COUNT(*) as total')
+                ->groupBy('id_instansi')
+                ->pluck('total', 'id_instansi');
+
+            $anggotaByInstansi = $hasAnggotaTable
+                ? DB::connection($connection)
+                    ->table('app_md_anggota as a')
+                    ->leftJoin('app_md_gudep as g', 'a.id_gudep', '=', 'g.id_gudep')
+                    ->where('a.flag_del', 0)
+                    ->selectRaw('COALESCE(NULLIF(a.id_instansi, 0), g.id_instansi, 0) as instansi_key, COUNT(*) as total')
+                    ->groupBy('instansi_key')
+                    ->pluck('total', 'instansi_key')
+                : collect();
+
+            $kwarranList = DB::connection($connection)
                 ->table('app_md_instansi as i')
                 ->leftJoin('app_md_panduwil as w', 'i.id_panduwil', '=', 'w.id_panduwil')
                 ->leftJoin('app_md_kec as k', 'i.id_kec', '=', 'k.id_kec')
@@ -382,7 +401,13 @@ class SatuDataController extends Controller
                     'i.gps_lat',
                     'i.gps_long',
                 ])
-            : collect();
+                ->map(function (object $item) use ($anggotaByInstansi, $gudepAktifByInstansi): object {
+                    $item->jumlah_anggota = (int) ($anggotaByInstansi[$item->id_instansi] ?? 0);
+                    $item->jumlah_gudep_aktif = (int) ($gudepAktifByInstansi[$item->id_instansi] ?? 0);
+
+                    return $item;
+                });
+        }
 
         return [
             'is_kwarcab' => $isKwarcab,

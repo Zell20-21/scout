@@ -167,13 +167,15 @@ class KwarranController extends Controller
             }
         }
 
-        $items = DB::connection($connection)
+        $rawItems = DB::connection($connection)
             ->table('app_md_gudep as g')
             ->leftJoin('app_md_gudepjenjang as j', 'g.id_gudepjenjang', '=', 'j.id_gudepjenjang')
             ->where('g.flag_del', 0)
             ->where('g.id_instansi', $instansi->id_instansi)
             ->orderBy('g.name_gudep')
-            ->get($selects)
+            ->get($selects);
+
+        $items = $this->attachGudepPembinaPelatihCounts($connection, $rawItems)
             ->map(function (object $item) use ($instansi): array {
                 return [
                     'id' => (int) $item->id_gudep,

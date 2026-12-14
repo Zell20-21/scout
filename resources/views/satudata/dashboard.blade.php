@@ -374,22 +374,26 @@
                                             <table class="print-data-table min-w-full divide-y divide-white/10 text-xs whitespace-nowrap">
                                                 <thead class="bg-[#1B140E] text-amberScout-400 uppercase font-extrabold">
                                                     <tr>
-                                                        <th class="px-3.5 py-3 text-left">#</th>
-                                                        <th class="px-3.5 py-3 text-left">Wilayah</th>
-                                                        <th class="px-3.5 py-3 text-left">Kwartir</th>
+                                                        <th class="sticky left-0 z-20 bg-[#1B140E] w-[46px] min-w-[46px] px-3.5 py-3 text-left">#</th>
+                                                        <th class="sticky left-[46px] z-20 bg-[#1B140E] w-[96px] min-w-[96px] px-3.5 py-3 text-left">Wilayah</th>
+                                                        <th class="sticky left-[142px] z-20 bg-[#1B140E] px-3.5 py-3 text-left border-r border-white/10 shadow-[4px_0_12px_rgba(0,0,0,0.45)]">Kwartir</th>
                                                         <th class="px-3.5 py-3 text-left">Alamat</th>
                                                         <th class="px-3.5 py-3 text-left">Telpon</th>
+                                                        <th class="px-3.5 py-3 text-right">Jumlah Anggota</th>
+                                                        <th class="px-3.5 py-3 text-right">Jumlah Gudep Aktif</th>
                                                         <th class="px-3.5 py-3 text-left">Status</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody class="divide-y divide-white/10">
                                                     <template x-for="(row, idx) in paginatedRows()" :key="'kw-' + row.id_instansi">
-                                                        <tr @click="selectInstansi(row.id_instansi)" class="cursor-pointer hover:bg-white/[0.04]">
-                                                            <td class="px-3.5 py-2.5 font-mono text-scout-400" x-text="((currentPage - 1) * pageSize) + idx + 1"></td>
-                                                            <td class="px-3.5 py-2.5 text-scout-300" x-text="row.wilayah || '-'"></td>
-                                                            <td class="px-3.5 py-2.5 font-bold text-amberScout-300 underline underline-offset-2" x-text="row.name_instansi"></td>
+                                                        <tr @click="selectInstansi(row.id_instansi)" class="group cursor-pointer hover:bg-white/[0.04]">
+                                                            <td class="sticky left-0 z-10 bg-[#17110C] group-hover:bg-[#231A12] w-[46px] min-w-[46px] px-3.5 py-2.5 font-mono text-scout-400" x-text="((currentPage - 1) * pageSize) + idx + 1"></td>
+                                                            <td class="sticky left-[46px] z-10 bg-[#17110C] group-hover:bg-[#231A12] w-[96px] min-w-[96px] px-3.5 py-2.5 text-scout-300" x-text="row.wilayah || '-'"></td>
+                                                            <td class="sticky left-[142px] z-10 bg-[#17110C] group-hover:bg-[#231A12] px-3.5 py-2.5 font-bold text-amberScout-300 underline underline-offset-2 border-r border-white/10 shadow-[4px_0_12px_rgba(0,0,0,0.45)]" x-text="row.name_instansi"></td>
                                                             <td class="px-3.5 py-2.5 text-scout-300" x-text="row.addr_instansi || '-'"></td>
                                                             <td class="px-3.5 py-2.5 font-mono text-scout-300" x-text="row.telp_instansi || '-'"></td>
+                                                            <td class="px-3.5 py-2.5 text-right font-mono font-bold text-amberScout-300 tabular-nums" x-text="formatNum(row.jumlah_anggota)"></td>
+                                                            <td class="px-3.5 py-2.5 text-right font-mono font-bold text-emerald-300 tabular-nums" x-text="formatNum(row.jumlah_gudep_aktif)"></td>
                                                             <td class="px-3.5 py-2.5">
                                                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold" :class="row.status_aktif === 'AKTIF' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'" x-text="row.status_aktif"></span>
                                                             </td>
@@ -537,8 +541,18 @@
                             </div>
 
                             <div class="rounded-2xl bg-[#241A12] border border-white/10 overflow-hidden">
-                                <div class="bg-[#2B1F16] border-b border-white/10 py-2.5 px-4 text-center text-xs font-extrabold uppercase tracking-wider text-amberScout-400">DATA ANGGOTA</div>
-                                <div class="p-4 overflow-x-auto">
+                                <div class="bg-[#2B1F16] border-b border-white/10 py-2.5 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-amberScout-400">DATA ANGGOTA</span>
+                                    <div class="flex items-center gap-2">
+                                        <select x-model.number="anggotaPageSize" @change="anggotaPage = 1" class="px-2.5 py-1 rounded-lg bg-[#17110C] border border-white/15 text-[11px] text-white focus:border-amberScout-400 focus:outline-none">
+                                            <option value="10">Show 10</option>
+                                            <option value="25">Show 25</option>
+                                            <option value="50">Show 50</option>
+                                        </select>
+                                        <input type="text" x-model.debounce.150ms="anggotaSearch" @input="anggotaPage = 1" placeholder="Cari nama / NIA..." class="w-40 sm:w-48 px-2.5 py-1 rounded-lg bg-[#17110C] border border-white/15 text-[11px] text-white placeholder:text-scout-400 focus:border-amberScout-400 focus:outline-none">
+                                    </div>
+                                </div>
+                                <div class="p-4 overflow-x-auto space-y-3">
                                     <table class="print-data-table min-w-full divide-y divide-white/10 text-xs">
                                         <thead class="bg-[#17110C] text-amberScout-400 uppercase font-extrabold">
                                             <tr>
@@ -550,20 +564,32 @@
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-white/10">
-                                            <template x-for="(ag, idx) in (gudepProfile?.anggota || [])" :key="ag.id_anggota">
+                                            <template x-for="(ag, idx) in paginatedGudepAnggota()" :key="ag.id_anggota">
                                                 <tr>
-                                                    <td class="px-3 py-2 font-mono text-scout-400" x-text="idx + 1"></td>
+                                                    <td class="px-3 py-2 font-mono text-scout-400" x-text="((anggotaPage - 1) * anggotaPageSize) + idx + 1"></td>
                                                     <td class="px-3 py-2 font-mono text-scout-300" x-text="ag.no_nia || '-'"></td>
                                                     <td class="px-3 py-2 font-bold text-white" x-text="ag.name_anggota"></td>
                                                     <td class="px-3 py-2 text-scout-300" x-text="ag.jenis_kel"></td>
                                                     <td class="px-3 py-2 text-amberScout-300" x-text="ag.jenjang || '-'"></td>
                                                 </tr>
                                             </template>
-                                            <template x-if="(gudepProfile?.anggota || []).length === 0">
+                                            <template x-if="filteredGudepAnggota().length === 0">
                                                 <tr><td colspan="5" class="px-3 py-4 text-center text-scout-400">Belum ada data anggota terdaftar di Gudep ini.</td></tr>
                                             </template>
                                         </tbody>
                                     </table>
+                                    <div x-show="filteredGudepAnggota().length > 0" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs text-scout-300">
+                                        <span x-text="gudepAnggotaSummary()"></span>
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" @click="if (anggotaPage > 1) anggotaPage--" :disabled="anggotaPage <= 1" class="px-3 py-1.5 rounded-lg bg-[#17110C] border border-white/10 text-white disabled:opacity-40">Previous</button>
+                                            <div class="inline-flex items-center gap-1.5 font-mono">
+                                                <span>Hal</span>
+                                                <input type="number" min="1" :max="totalGudepAnggotaPages()" :value="anggotaPage" @keydown.enter.prevent="anggotaPage = Math.min(totalGudepAnggotaPages(), Math.max(1, parseInt($event.target.value || '1', 10) || 1)); $event.target.blur()" @change="anggotaPage = Math.min(totalGudepAnggotaPages(), Math.max(1, parseInt($event.target.value || '1', 10) || 1))" aria-label="Nomor halaman anggota" class="w-12 px-1.5 py-1 rounded-lg bg-[#17110C] border border-white/15 text-center text-white focus:border-amberScout-400 focus:outline-none">
+                                                <span x-text="'/ ' + totalGudepAnggotaPages()"></span>
+                                            </div>
+                                            <button type="button" @click="if (anggotaPage < totalGudepAnggotaPages()) anggotaPage++" :disabled="anggotaPage >= totalGudepAnggotaPages()" class="px-3 py-1.5 rounded-lg bg-[#17110C] border border-white/10 text-white disabled:opacity-40">Next</button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -596,6 +622,9 @@ function satuDataApp(config) {
         tableSearch: '',
         pageSize: 10,
         currentPage: 1,
+        anggotaSearch: '',
+        anggotaPageSize: 10,
+        anggotaPage: 1,
 
         init() {
             this.$nextTick(() => this.renderMainMap());
@@ -645,6 +674,8 @@ function satuDataApp(config) {
             this.tableSearch = '';
             this.currentPage = 1;
             this.errorMessage = '';
+            this.anggotaSearch = '';
+            this.anggotaPage = 1;
             this.loading = true;
 
             try {
@@ -673,6 +704,8 @@ function satuDataApp(config) {
             activeController = new AbortController();
 
             this.errorMessage = '';
+            this.anggotaSearch = '';
+            this.anggotaPage = 1;
             this.loading = true;
 
             try {
@@ -753,6 +786,39 @@ function satuDataApp(config) {
             const start = ((this.currentPage - 1) * this.pageSize) + 1;
             const end = Math.min(total, this.currentPage * this.pageSize);
             return `Showing ${start} to ${end} of ${total} entries`;
+        },
+
+        filteredGudepAnggota() {
+            const rows = this.gudepProfile?.anggota || [];
+            const term = this.anggotaSearch.trim().toLowerCase();
+            if (!term) return rows;
+            return rows.filter((ag) =>
+                String(ag.name_anggota || '').toLowerCase().includes(term)
+                || String(ag.no_nia || '').toLowerCase().includes(term)
+                || String(ag.jenjang || '').toLowerCase().includes(term)
+            );
+        },
+
+        totalGudepAnggotaPages() {
+            return Math.max(1, Math.ceil(this.filteredGudepAnggota().length / Math.max(1, Number(this.anggotaPageSize || 10))));
+        },
+
+        paginatedGudepAnggota() {
+            const rows = this.filteredGudepAnggota();
+            const size = Math.max(1, Number(this.anggotaPageSize || 10));
+            const safePage = Math.min(this.totalGudepAnggotaPages(), Math.max(1, Number(this.anggotaPage || 1)));
+            const start = (safePage - 1) * size;
+            return rows.slice(start, start + size);
+        },
+
+        gudepAnggotaSummary() {
+            const total = this.filteredGudepAnggota().length;
+            if (total === 0) return 'Menampilkan 0 dari 0 anggota';
+            const size = Math.max(1, Number(this.anggotaPageSize || 10));
+            const safePage = Math.min(this.totalGudepAnggotaPages(), Math.max(1, Number(this.anggotaPage || 1)));
+            const start = ((safePage - 1) * size) + 1;
+            const end = Math.min(total, safePage * size);
+            return `Menampilkan ${start}–${end} dari ${total} anggota`;
         },
 
         normalizeBogorCoords(latRaw, lngRaw) {

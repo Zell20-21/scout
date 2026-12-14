@@ -1060,9 +1060,13 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2">
-                        <button type="button" :disabled="pengurusKwartirMeta.current_page <= 1" @click="loadPengurusKwartir(pengurusKwartirMeta.current_page - 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Previous</button>
-                        <span class="text-xs font-bold text-scout-300" x-text="`Hal ${pengurusKwartirMeta.current_page} / ${pengurusKwartirMeta.last_page}`"></span>
-                        <button type="button" :disabled="pengurusKwartirMeta.current_page >= pengurusKwartirMeta.last_page" @click="loadPengurusKwartir(pengurusKwartirMeta.current_page + 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Next</button>
+                        <button type="button" :disabled="Number(pengurusKwartirMeta.current_page) <= 1" @click="loadPengurusKwartir(Number(pengurusKwartirMeta.current_page) - 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Previous</button>
+                        <div class="inline-flex items-center gap-1.5 text-xs font-bold text-scout-300">
+                            <span>Hal</span>
+                            <input type="number" min="1" :max="Math.max(1, Number(pengurusKwartirMeta.last_page || 1))" :value="pengurusKwartirMeta.current_page" @keydown.enter.prevent="jumpToPage(pengurusKwartirMeta, (p) => loadPengurusKwartir(p), $event.target.value); $event.target.blur()" @change="jumpToPage(pengurusKwartirMeta, (p) => loadPengurusKwartir(p), $event.target.value)" aria-label="Nomor halaman pengurus kwartir" class="w-14 px-2 py-1 rounded-lg bg-[#17110C] border border-white/15 text-center font-mono text-white focus:border-amberScout-400 focus:outline-none">
+                            <span x-text="`/ ${pengurusKwartirMeta.last_page}`"></span>
+                        </div>
+                        <button type="button" :disabled="Number(pengurusKwartirMeta.current_page) >= Number(pengurusKwartirMeta.last_page)" @click="loadPengurusKwartir(Number(pengurusKwartirMeta.current_page) + 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Next</button>
                     </div>
                 </div>
             </section>
@@ -1208,9 +1212,13 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2">
-                        <button type="button" :disabled="gudepMeta.current_page <= 1" @click="loadGudeps(gudepMeta.current_page - 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Previous</button>
-                        <span class="text-xs font-bold text-scout-300" x-text="`Hal ${gudepMeta.current_page} / ${gudepMeta.last_page}`"></span>
-                        <button type="button" :disabled="gudepMeta.current_page >= gudepMeta.last_page" @click="loadGudeps(gudepMeta.current_page + 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Next</button>
+                        <button type="button" :disabled="Number(gudepMeta.current_page) <= 1" @click="loadGudeps(Number(gudepMeta.current_page) - 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Previous</button>
+                        <div class="inline-flex items-center gap-1.5 text-xs font-bold text-scout-300">
+                            <span>Hal</span>
+                            <input type="number" min="1" :max="Math.max(1, Number(gudepMeta.last_page || 1))" :value="gudepMeta.current_page" @keydown.enter.prevent="jumpToPage(gudepMeta, (p) => loadGudeps(p), $event.target.value); $event.target.blur()" @change="jumpToPage(gudepMeta, (p) => loadGudeps(p), $event.target.value)" aria-label="Nomor halaman gudep" class="w-14 px-2 py-1 rounded-lg bg-[#17110C] border border-white/15 text-center font-mono text-white focus:border-amberScout-400 focus:outline-none">
+                            <span x-text="`/ ${gudepMeta.last_page}`"></span>
+                        </div>
+                        <button type="button" :disabled="Number(gudepMeta.current_page) >= Number(gudepMeta.last_page)" @click="loadGudeps(Number(gudepMeta.current_page) + 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Next</button>
                     </div>
                 </div>
             </section>
@@ -1280,9 +1288,13 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2">
-                        <button type="button" :disabled="pengurusGudepMeta.current_page <= 1" @click="loadPengurusGudep(pengurusGudepMeta.current_page - 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Previous</button>
-                        <span class="text-xs font-bold text-scout-300" x-text="`Hal ${pengurusGudepMeta.current_page} / ${pengurusGudepMeta.last_page}`"></span>
-                        <button type="button" :disabled="pengurusGudepMeta.current_page >= pengurusGudepMeta.last_page" @click="loadPengurusGudep(pengurusGudepMeta.current_page + 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Next</button>
+                        <button type="button" :disabled="Number(pengurusGudepMeta.current_page) <= 1" @click="loadPengurusGudep(Number(pengurusGudepMeta.current_page) - 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Previous</button>
+                        <div class="inline-flex items-center gap-1.5 text-xs font-bold text-scout-300">
+                            <span>Hal</span>
+                            <input type="number" min="1" :max="Math.max(1, Number(pengurusGudepMeta.last_page || 1))" :value="pengurusGudepMeta.current_page" @keydown.enter.prevent="jumpToPage(pengurusGudepMeta, (p) => loadPengurusGudep(p), $event.target.value); $event.target.blur()" @change="jumpToPage(pengurusGudepMeta, (p) => loadPengurusGudep(p), $event.target.value)" aria-label="Nomor halaman pengurus gudep" class="w-14 px-2 py-1 rounded-lg bg-[#17110C] border border-white/15 text-center font-mono text-white focus:border-amberScout-400 focus:outline-none">
+                            <span x-text="`/ ${pengurusGudepMeta.last_page}`"></span>
+                        </div>
+                        <button type="button" :disabled="Number(pengurusGudepMeta.current_page) >= Number(pengurusGudepMeta.last_page)" @click="loadPengurusGudep(Number(pengurusGudepMeta.current_page) + 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Next</button>
                     </div>
                 </div>
             </section>
@@ -1362,9 +1374,13 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-2">
-                        <button type="button" :disabled="anggotaMeta.current_page <= 1" @click="loadAnggota(anggotaMeta.current_page - 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Previous</button>
-                        <span class="text-xs font-bold text-scout-300" x-text="`Hal ${anggotaMeta.current_page} / ${anggotaMeta.last_page}`"></span>
-                        <button type="button" :disabled="anggotaMeta.current_page >= anggotaMeta.last_page" @click="loadAnggota(anggotaMeta.current_page + 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Next</button>
+                        <button type="button" :disabled="Number(anggotaMeta.current_page) <= 1" @click="loadAnggota(Number(anggotaMeta.current_page) - 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Previous</button>
+                        <div class="inline-flex items-center gap-1.5 text-xs font-bold text-scout-300">
+                            <span>Hal</span>
+                            <input type="number" min="1" :max="Math.max(1, Number(anggotaMeta.last_page || 1))" :value="anggotaMeta.current_page" @keydown.enter.prevent="jumpToPage(anggotaMeta, (p) => loadAnggota(p), $event.target.value); $event.target.blur()" @change="jumpToPage(anggotaMeta, (p) => loadAnggota(p), $event.target.value)" aria-label="Nomor halaman anggota" class="w-14 px-2 py-1 rounded-lg bg-[#17110C] border border-white/15 text-center font-mono text-white focus:border-amberScout-400 focus:outline-none">
+                            <span x-text="`/ ${anggotaMeta.last_page}`"></span>
+                        </div>
+                        <button type="button" :disabled="Number(anggotaMeta.current_page) >= Number(anggotaMeta.last_page)" @click="loadAnggota(Number(anggotaMeta.current_page) + 1)" class="px-3 py-1.5 rounded-xl bg-[#241A12] border border-white/10 text-xs font-bold text-scout-200 disabled:opacity-40">Next</button>
                     </div>
                 </div>
             </section>
@@ -2785,40 +2801,73 @@ function adminPortalApp(config) {
             this.loadGudeps(1);
         },
 
-        async loadGudeps(page = 1, loadAll = false) {
-            const params = new URLSearchParams({ ...this.gudepFilter, page, ...(loadAll ? { all: 1 } : {}) });
-            const res = await fetch(`${config.routes.gudeps}?${params}`);
-            const json = await res.json();
-            this.gudeps = json.data || [];
-            this.gudepMeta = json.meta || this.gudepMeta;
-            if (Array.isArray(json.desa_options)) {
-                this.gudepDesaOptions = json.desa_options;
+        jumpToPage(meta, loaderFn, rawVal) {
+            const last = Math.max(1, Number(meta?.last_page || 1));
+            const parsed = parseInt(String(rawVal || '').trim(), 10);
+            const target = Number.isNaN(parsed) ? Number(meta?.current_page || 1) : Math.min(last, Math.max(1, parsed));
+            loaderFn(target);
+        },
+
+        async fetchPaginatedResource(key, url, onSuccess) {
+            this._reqSeq = this._reqSeq || {};
+            this._abortControllers = this._abortControllers || {};
+            const seq = (this._reqSeq[key] = (this._reqSeq[key] || 0) + 1);
+            if (this._abortControllers[key]) {
+                this._abortControllers[key].abort();
+            }
+            const controller = new AbortController();
+            this._abortControllers[key] = controller;
+
+            try {
+                const res = await fetch(url, { signal: controller.signal });
+                const json = await res.json();
+                if (seq !== this._reqSeq[key]) return;
+                onSuccess(json);
+            } catch (err) {
+                if (err?.name !== 'AbortError') {
+                    console.error(`Failed loading ${key}:`, err);
+                }
             }
         },
 
+        async loadGudeps(page = 1, loadAll = false) {
+            const safePage = Math.max(1, Number(page) || 1);
+            const params = new URLSearchParams({ ...this.gudepFilter, page: safePage, ...(loadAll ? { all: 1 } : {}) });
+            await this.fetchPaginatedResource('gudeps', `${config.routes.gudeps}?${params}`, (json) => {
+                this.gudeps = json.data || [];
+                this.gudepMeta = json.meta || this.gudepMeta;
+                if (Array.isArray(json.desa_options)) {
+                    this.gudepDesaOptions = json.desa_options;
+                }
+            });
+        },
+
         async loadPengurusKwartir(page = 1, loadAll = false) {
-            const params = new URLSearchParams({ ...this.pengurusKwartirFilter, page, ...(loadAll ? { all: 1 } : {}) });
-            const res = await fetch(`${config.routes.pengurusKwartir}?${params}`);
-            const json = await res.json();
-            this.pengurusKwartir = json.data || [];
-            this.pengurusKwartirMeta = json.meta || this.pengurusKwartirMeta;
+            const safePage = Math.max(1, Number(page) || 1);
+            const params = new URLSearchParams({ ...this.pengurusKwartirFilter, page: safePage, ...(loadAll ? { all: 1 } : {}) });
+            await this.fetchPaginatedResource('pengurusKwartir', `${config.routes.pengurusKwartir}?${params}`, (json) => {
+                this.pengurusKwartir = json.data || [];
+                this.pengurusKwartirMeta = json.meta || this.pengurusKwartirMeta;
+            });
         },
 
         async loadPengurusGudep(page = 1, loadAll = false) {
-            const params = new URLSearchParams({ ...this.pengurusGudepFilter, page, ...(loadAll ? { all: 1 } : {}) });
-            const res = await fetch(`${config.routes.pengurusGudep}?${params}`);
-            const json = await res.json();
-            this.pengurusGudep = json.data || [];
-            this.pengurusGudepMeta = json.meta || this.pengurusGudepMeta;
+            const safePage = Math.max(1, Number(page) || 1);
+            const params = new URLSearchParams({ ...this.pengurusGudepFilter, page: safePage, ...(loadAll ? { all: 1 } : {}) });
+            await this.fetchPaginatedResource('pengurusGudep', `${config.routes.pengurusGudep}?${params}`, (json) => {
+                this.pengurusGudep = json.data || [];
+                this.pengurusGudepMeta = json.meta || this.pengurusGudepMeta;
+            });
         },
 
         async loadAnggota(page = 1, loadAll = false) {
+            const safePage = Math.max(1, Number(page) || 1);
             const jenis = this.activeTab === 'anggota_dewasa' ? 'DEWASA' : 'MUDA';
-            const params = new URLSearchParams({ ...this.anggotaFilter, jenis, page, ...(loadAll ? { all: 1 } : {}) });
-            const res = await fetch(`${config.routes.anggota}?${params}`);
-            const json = await res.json();
-            this.anggotaList = json.data || [];
-            this.anggotaMeta = json.meta || this.anggotaMeta;
+            const params = new URLSearchParams({ ...this.anggotaFilter, jenis, page: safePage, ...(loadAll ? { all: 1 } : {}) });
+            await this.fetchPaginatedResource('anggota', `${config.routes.anggota}?${params}`, (json) => {
+                this.anggotaList = json.data || [];
+                this.anggotaMeta = json.meta || this.anggotaMeta;
+            });
         },
 
         async printCurrentTab() {

@@ -457,6 +457,7 @@ class AuthController extends Controller
                         ->orderBy('g.name_gudep')
                         ->select($gdSelects)
                         ->get();
+                    $gudeps = $this->attachGudepPembinaPelatihCounts($connection, $gudeps);
                 }
 
                 if (Schema::connection($connection)->hasTable('app_md_kwartirsdm')) {

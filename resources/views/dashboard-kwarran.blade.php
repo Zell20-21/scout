@@ -597,7 +597,10 @@
                         <span>Menampilkan <strong class="text-white" x-text="paginatedPk.length"></strong> dari <strong class="text-white" x-text="filteredPk.length"></strong> entri</span>
                         <div class="flex items-center gap-2">
                             <button type="button" @click="if (pkPage > 1) pkPage--" :disabled="pkPage <= 1" class="px-3 py-1.5 rounded-lg bg-[#241A12] border border-white/10 text-white disabled:opacity-40">Previous</button>
-                            <span class="font-mono" x-text="pkPage + ' / ' + totalPkPages"></span>
+                            <div class="inline-flex items-center gap-1.5 font-mono">
+                                <input type="number" min="1" :max="totalPkPages" :value="pkPage" @keydown.enter.prevent="pkPage = Math.min(totalPkPages, Math.max(1, parseInt($event.target.value || '1', 10) || 1)); $event.target.blur()" @change="pkPage = Math.min(totalPkPages, Math.max(1, parseInt($event.target.value || '1', 10) || 1))" aria-label="Nomor halaman pengurus kwartir" class="w-12 px-1.5 py-1 rounded-lg bg-[#17110C] border border-white/15 text-center text-white focus:border-amberScout-400 focus:outline-none">
+                                <span x-text="'/ ' + totalPkPages"></span>
+                            </div>
                             <button type="button" @click="if (pkPage < totalPkPages) pkPage++" :disabled="pkPage >= totalPkPages" class="px-3 py-1.5 rounded-lg bg-[#241A12] border border-white/10 text-white disabled:opacity-40">Next</button>
                         </div>
                     </div>
@@ -723,7 +726,10 @@
                         </span>
                         <div class="flex items-center gap-2">
                             <button type="button" @click="if (gudepPage > 1) gudepPage--" :disabled="gudepPage <= 1" class="px-3 py-1.5 rounded-lg bg-[#241A12] border border-white/10 text-white disabled:opacity-40">Previous</button>
-                            <span class="font-mono" x-text="gudepPage + ' / ' + totalGudepPages"></span>
+                            <div class="inline-flex items-center gap-1.5 font-mono">
+                                <input type="number" min="1" :max="totalGudepPages" :value="gudepPage" @keydown.enter.prevent="gudepPage = Math.min(totalGudepPages, Math.max(1, parseInt($event.target.value || '1', 10) || 1)); $event.target.blur()" @change="gudepPage = Math.min(totalGudepPages, Math.max(1, parseInt($event.target.value || '1', 10) || 1))" aria-label="Nomor halaman gudep" class="w-12 px-1.5 py-1 rounded-lg bg-[#17110C] border border-white/15 text-center text-white focus:border-amberScout-400 focus:outline-none">
+                                <span x-text="'/ ' + totalGudepPages"></span>
+                            </div>
                             <button type="button" @click="if (gudepPage < totalGudepPages) gudepPage++" :disabled="gudepPage >= totalGudepPages" class="px-3 py-1.5 rounded-lg bg-[#241A12] border border-white/10 text-white disabled:opacity-40">Next</button>
                         </div>
                     </div>
@@ -805,7 +811,10 @@
                         </span>
                         <div class="flex items-center gap-2">
                             <button type="button" @click="if (pgPage > 1) pgPage--" :disabled="pgPage <= 1" class="px-3 py-1.5 rounded-lg bg-[#241A12] border border-white/10 text-white disabled:opacity-40">Previous</button>
-                            <span class="font-mono" x-text="pgPage + ' / ' + totalPgPages"></span>
+                            <div class="inline-flex items-center gap-1.5 font-mono">
+                                <input type="number" min="1" :max="totalPgPages" :value="pgPage" @keydown.enter.prevent="pgPage = Math.min(totalPgPages, Math.max(1, parseInt($event.target.value || '1', 10) || 1)); $event.target.blur()" @change="pgPage = Math.min(totalPgPages, Math.max(1, parseInt($event.target.value || '1', 10) || 1))" aria-label="Nomor halaman pengurus gudep" class="w-12 px-1.5 py-1 rounded-lg bg-[#17110C] border border-white/15 text-center text-white focus:border-amberScout-400 focus:outline-none">
+                                <span x-text="'/ ' + totalPgPages"></span>
+                            </div>
                             <button type="button" @click="if (pgPage < totalPgPages) pgPage++" :disabled="pgPage >= totalPgPages" class="px-3 py-1.5 rounded-lg bg-[#241A12] border border-white/10 text-white disabled:opacity-40">Next</button>
                         </div>
                     </div>

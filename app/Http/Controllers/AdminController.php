@@ -619,6 +619,8 @@ class AdminController extends Controller
                 ])
                 ->get();
 
+            $pins = $this->attachGudepPembinaPelatihCounts($connection, $pins);
+
             return response()->json([
                 'status' => 'success',
                 'pins' => $pins,
@@ -673,7 +675,7 @@ class AdminController extends Controller
         $query->select($selects);
 
         if ($request->boolean('all')) {
-            $items = $query->limit(5000)->get();
+            $items = $this->attachGudepPembinaPelatihCounts($connection, $query->limit(5000)->get());
 
             return response()->json([
                 'status' => 'success',
@@ -692,6 +694,7 @@ class AdminController extends Controller
 
         $perPage = min(100, max(10, $request->integer('per_page', 25)));
         $paginator = $query->paginate($perPage);
+        $paginator->setCollection($this->attachGudepPembinaPelatihCounts($connection, $paginator->getCollection()));
 
         return response()->json([
             'status' => 'success',
@@ -1619,8 +1622,13 @@ class AdminController extends Controller
                 $nama = '-';
             } else {
                 $normalizedNama = strtolower($nama);
-                if (isset($existingNamesMap[$normalizedNama]) || isset($seenNames[$normalizedNama])) {
-                    $errors[] = "Baris {$rowNumber}: Nama \"{$nama}\" sudah terdaftar sebelumnya (tidak dapat diimpor ulang).";
+                if (isset($existingNamesMap[$normalizedNama])) {
+                    $errors[] = "Baris Excel {$rowNumber}: Nama \"{$nama}\" sudah ada di database.";
+
+                    continue;
+                }
+                if (isset($seenNames[$normalizedNama])) {
+                    $errors[] = "Baris Excel {$rowNumber}: Nama \"{$nama}\" duplikat di file Excel.";
 
                     continue;
                 }
